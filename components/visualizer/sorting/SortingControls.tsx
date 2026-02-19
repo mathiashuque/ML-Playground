@@ -12,10 +12,6 @@ import {
 } from "lucide-react";
 
 export function SortingControls({
-  size,
-  setSize,
-  speed,
-  setSpeed,
   isPlaying,
   onShuffle,
   onReset,
@@ -23,10 +19,6 @@ export function SortingControls({
   onStepBack,
   onPlayPause,
 }: {
-  size: number;
-  setSize: (n: number) => void;
-  speed: number;
-  setSpeed: (ms: number) => void;
   isPlaying: boolean;
   onShuffle: () => void;
   onReset: () => void;
@@ -34,8 +26,6 @@ export function SortingControls({
   onStepBack: () => void;
   onPlayPause: () => void;
 }) {
-  const t = useTranslations("sorting.controls");
-
   const controlBtn = cn(
     "flex items-center justify-center",
     "h-10 w-10 rounded-full",
@@ -46,57 +36,8 @@ export function SortingControls({
     "active:scale-95",
   );
 
-  const MAX_DELAY = 1500;
-  const MIN_DELAY = 10;
-
-  const handleSpeedChange = (value: number) => {
-    const normalized = value / 100; // 0 → 1
-    const invertedDelay = MAX_DELAY - normalized * (MAX_DELAY - MIN_DELAY);
-
-    setSpeed(Math.round(invertedDelay));
-  };
-
-  const sliderValue =
-    100 - ((speed - MIN_DELAY) / (MAX_DELAY - MIN_DELAY)) * 100;
-
   return (
     <div className="rounded-2xl border border-border bg-surface p-4 space-y-4">
-      <div>
-        <div className="text-xs font-mono text-slate-600 dark:text-slate-400">
-          {t("arraySize")}
-        </div>
-        <input
-          type="range"
-          min={10}
-          max={100}
-          value={size}
-          onChange={(e) => setSize(Number(e.target.value))}
-          className="w-full"
-        />
-        <div className="text-xs font-mono text-slate-600 dark:text-slate-400">
-          {size}
-        </div>
-      </div>
-
-      <div>
-        <div className="text-xs font-mono text-slate-600 dark:text-slate-400">
-          {t("speed")}
-        </div>
-
-        <input
-          type="range"
-          min={0}
-          max={100}
-          value={sliderValue}
-          onChange={(e) => handleSpeedChange(Number(e.target.value))}
-          className="w-full"
-        />
-
-        <div className="text-xs font-mono text-slate-600 dark:text-slate-400">
-          {Math.round(sliderValue)}%
-        </div>
-      </div>
-
       <div className="flex items-center justify-center gap-3 pt-2">
         <button type="button" onClick={onShuffle} className={controlBtn}>
           <Shuffle size={18} />

@@ -15,7 +15,7 @@ type UseSortingRunArgs = {
 
 export function useSortingRun({
   algorithmKey,
-  initialSize = 40,
+  initialSize = 15,
   initialSeed = 1337,
   initialSpeed = 120,
 }: UseSortingRunArgs) {

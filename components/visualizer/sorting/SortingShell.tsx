@@ -53,37 +53,44 @@ export function SortingShell({ algorithmKey }: { algorithmKey: string }) {
     stepBack,
     playPause,
   } = useSortingRun({ algorithmKey });
+
   const statusText = describe(t, run);
 
   return (
     <div className="space-y-6">
       <SortingAlgorithmInfo algorithmKey={algorithmKey} />
 
-      <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr_320px] gap-4">
-        <div className="rounded-2xl border border-border bg-surface p-4 space-y-4">
-          <SortingStats metrics={run.metrics} />
-          <SortingControls
-            size={size}
-            setSize={setSize}
-            speed={speed}
-            setSpeed={setSpeed}
-            isPlaying={isPlaying}
-            onShuffle={shuffle}
-            onReset={reset}
-            onStepBack={stepBack}
-            onStep={step}
-            onPlayPause={playPause}
-          />
-        </div>
+      {/* 2 columns now: main (stretches) + pseudocode */}
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-4">
+        {/* Main card: bars on top, controls at bottom */}
+        <div className="rounded-2xl border border-border bg-surface p-4 flex flex-col min-w-0">
+          <div className="flex-1 min-h-90">
+            <BarsCanvas
+              array={run.array}
+              compare={run.highlights.compare}
+              swap={run.highlights.swap}
+              sorted={run.highlights.sorted}
+              cursor={run.highlights.cursor}
+              statusText={statusText}
+              size={size}
+              setSize={setSize}
+              speed={speed}
+              setSpeed={setSpeed}
+            />
+          </div>
 
-        <BarsCanvas
-          array={run.array}
-          compare={run.highlights.compare}
-          swap={run.highlights.swap}
-          sorted={run.highlights.sorted}
-          cursor={run.highlights.cursor}
-          statusText={statusText}
-        />
+          {/* Bottom controls area */}
+          <div className="mt-4 space-y-4">
+            <SortingControls
+              isPlaying={isPlaying}
+              onShuffle={shuffle}
+              onReset={reset}
+              onStepBack={stepBack}
+              onStep={step}
+              onPlayPause={playPause}
+            />
+          </div>
+        </div>
 
         <SortingPseudocode
           algorithmKey={algorithmKey}
