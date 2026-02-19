@@ -35,5 +35,27 @@
     "dark": "oscuro",
     "light": "claro",
     "toggle": "Cambiar tema"
+  },
+  "sorting": {
+    "controls": {
+      "arraySize": "Tamaño del arreglo",
+      "speed": "Velocidad",
+      "shuffle": "Mezclar",
+      "reset": "Reiniciar",
+      "step": "Paso",
+      "play": "Reproducir",
+      "pause": "Pausar"
+    },
+    "stats": {
+      "title": "Estadísticas",
+      "comparisons": "Comparaciones",
+      "swaps": "Intercambios",
+      "writes": "Escrituras",
+      "steps": "Pasos"
+    },
+    "bubble": {
+      "title": "Ordenamiento Burbuja",
+      "summary": "Compara elementos adyacentes y los intercambia si están en el orden incorrecto."
+    }
   }
 }

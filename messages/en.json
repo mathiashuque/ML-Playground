@@ -36,5 +36,28 @@
     "dark": "dark",
     "light": "light",
     "toggle": "Toggle theme"
+  },
+
+  "sorting": {
+    "controls": {
+      "arraySize": "Array size",
+      "speed": "Speed",
+      "shuffle": "Shuffle",
+      "reset": "Reset",
+      "step": "Step",
+      "play": "Play",
+      "pause": "Pause"
+    },
+    "stats": {
+      "title": "Stats",
+      "comparisons": "Comparisons",
+      "swaps": "Swaps",
+      "writes": "Writes",
+      "steps": "Steps"
+    },
+    "bubble": {
+      "title": "Bubble Sort",
+      "summary": "Repeatedly compares adjacent elements and swaps them if they are in the wrong order."
+    }
   }
 }
