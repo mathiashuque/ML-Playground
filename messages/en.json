@@ -2,40 +2,30 @@
   "nav": {
     "home": "Home",
     "visualizer": "Visualizer",
-    "about": "About",
     "categories": "Categories",
+    "about": "About",
     "tip": "tip: press {key} to search (wire it later)"
   },
+
   "category": {
     "sorting": "Sorting",
     "pathfinding": "Pathfinding",
     "graph": "Graph"
   },
+
   "algo": {
-    "bubble": "Bubble",
-    "selection": "Selection",
-    "insertion": "Insertion",
-    "merge": "Merge",
-    "quick": "Quick",
+    "astar": "A*",
     "bfs": "BFS",
+    "bubble": "Bubble",
     "dfs": "DFS",
     "dijkstra": "Dijkstra",
-    "astar": "A*",
-    "prim": "Prim",
+    "insertion": "Insertion",
     "kruskal": "Kruskal",
+    "merge": "Merge",
+    "prim": "Prim",
+    "quick": "Quick",
+    "selection": "Selection",
     "topologicalSort": "Topological Sort"
-  },
-  "status": {
-    "status": "status:",
-    "build": "build:",
-    "stable": "stable",
-    "dev": "dev"
-  },
-
-  "theme": {
-    "dark": "dark",
-    "light": "light",
-    "toggle": "Toggle theme"
   },
 
   "sorting": {
@@ -58,6 +48,49 @@
     "bubble": {
       "title": "Bubble Sort",
       "summary": "Repeatedly compares adjacent elements and swaps them if they are in the wrong order."
+    },
+    "canvas": {
+      "legend": {
+        "unsorted": "Unsorted",
+        "comparing": "Comparing",
+        "swapping": "Swapping",
+        "sorted": "Sorted"
+      }
+    },
+    "status": {
+      "waiting": "Waiting to start…",
+      "passStart": "Starting a new pass.",
+      "nextPair": "Moving to the next adjacent pair.",
+      "markSorted": "This bar is now in its final position.",
+      "done": "Sorted.",
+      "processing": "Processing…",
+      "compare": "Comparing {a} and {b}.",
+      "swap": "{left} is greater than {right} → swapping."
+    },
+    "pseudocode": {
+      "title": "Pseudocode",
+      "empty": "No pseudocode available",
+      "bubble": {
+        "lines": {
+          "bubble_outer": "for i from 0 to n-1",
+          "bubble_inner": "  for j from 0 to n-i-2",
+          "bubble_compare": "    if arr[j] > arr[j+1]",
+          "bubble_swap": "      swap arr[j], arr[j+1]"
+        }
+      }
     }
+  },
+
+  "status": {
+    "status": "status:",
+    "build": "build:",
+    "stable": "stable",
+    "dev": "dev"
+  },
+
+  "theme": {
+    "light": "light",
+    "dark": "dark",
+    "toggle": "Toggle theme"
   }
 }

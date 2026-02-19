@@ -2,40 +2,32 @@
   "nav": {
     "home": "Inicio",
     "visualizer": "Visualizador",
-    "about": "Acerca de",
     "categories": "Categorías",
+    "about": "Acerca de",
     "tip": "tip: presiona {key} para buscar (conéctalo luego)"
   },
+
   "category": {
     "sorting": "Ordenamiento",
     "pathfinding": "Búsqueda de caminos",
     "graph": "Grafos"
   },
+
   "algo": {
-    "bubble": "Burbuja",
-    "selection": "Selección",
-    "insertion": "Inserción",
-    "merge": "Mezcla",
-    "quick": "Rápido",
+    "astar": "A*",
     "bfs": "BFS",
+    "bubble": "Burbuja",
     "dfs": "DFS",
     "dijkstra": "Dijkstra",
-    "astar": "A*",
-    "prim": "Prim",
+    "insertion": "Inserción",
     "kruskal": "Kruskal",
+    "merge": "Mezcla",
+    "prim": "Prim",
+    "quick": "Rápido",
+    "selection": "Selección",
     "topologicalSort": "Orden topológico"
   },
-  "status": {
-    "status": "estado:",
-    "build": "build:",
-    "stable": "estable",
-    "dev": "dev"
-  },
-  "theme": {
-    "dark": "oscuro",
-    "light": "claro",
-    "toggle": "Cambiar tema"
-  },
+
   "sorting": {
     "controls": {
       "arraySize": "Tamaño del arreglo",
@@ -56,6 +48,49 @@
     "bubble": {
       "title": "Ordenamiento Burbuja",
       "summary": "Compara elementos adyacentes y los intercambia si están en el orden incorrecto."
+    },
+    "canvas": {
+      "legend": {
+        "unsorted": "Sin ordenar",
+        "comparing": "Comparando",
+        "swapping": "Intercambiando",
+        "sorted": "Ordenado"
+      }
+    },
+    "status": {
+      "waiting": "Esperando para iniciar…",
+      "passStart": "Comenzando una nueva pasada.",
+      "nextPair": "Avanzando al siguiente par adyacente.",
+      "markSorted": "Esta barra está ahora en su posición final.",
+      "done": "Ordenado.",
+      "processing": "Procesando…",
+      "compare": "Comparando {a} y {b}.",
+      "swap": "{left} es mayor que {right} → intercambiando."
+    },
+    "pseudocode": {
+      "title": "Pseudocódigo",
+      "empty": "No hay pseudocódigo disponible",
+      "bubble": {
+        "lines": {
+          "bubble_outer": "para i desde 0 hasta n-1",
+          "bubble_inner": "  para j desde 0 hasta n-i-2",
+          "bubble_compare": "    si arr[j] > arr[j+1]",
+          "bubble_swap": "      intercambiar arr[j], arr[j+1]"
+        }
+      }
     }
+  },
+
+  "status": {
+    "status": "estado:",
+    "build": "build:",
+    "stable": "estable",
+    "dev": "dev"
+  },
+
+  "theme": {
+    "light": "claro",
+    "dark": "oscuro",
+    "toggle": "Cambiar tema"
   }
 }

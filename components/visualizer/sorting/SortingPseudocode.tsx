@@ -1,45 +1,45 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { cn } from "@/components/navbar/utils";
 
 type Props = {
   algorithmKey: string;
   activeLine?: string;
-  array: number[];
-  compare?: [number, number];
-  swap?: [number, number];
 };
 
-const PSEUDOCODE: Record<
-  string,
-  { title: string; lines: { id: string; text: string }[] }
-> = {
+const PSEUDOCODE_IDS: Record<string, { lineIds: string[] }> = {
   bubble: {
-    title: "Pseudocode",
-    lines: [
-      { id: "bubble.outer", text: "for i from 0 to n-1" },
-      { id: "bubble.inner", text: "  for j from 0 to n-i-2" },
-      { id: "bubble.compare", text: "    if arr[j] > arr[j+1]" },
-      { id: "bubble.swap", text: "      swap arr[j], arr[j+1]" },
-    ],
+    lineIds: ["bubble.outer", "bubble.inner", "bubble.compare", "bubble.swap"],
   },
 };
 
+function toMessageKey(lineId: string) {
+  // next-intl keys can't contain "."
+  return lineId.replaceAll(".", "_");
+}
+
 export function SortingPseudocode({ algorithmKey, activeLine }: Props) {
-  const entry = PSEUDOCODE[algorithmKey] ?? {
-    title: "Pseudocode",
-    lines: [{ id: "none", text: "No pseudocode available" }],
-  };
+  const t = useTranslations("sorting.pseudocode");
+
+  const entry = PSEUDOCODE_IDS[algorithmKey];
+
+  const lines = entry?.lineIds?.length
+    ? entry.lineIds.map((id) => ({
+        id,
+        text: t(`${algorithmKey}.lines.${toMessageKey(id)}`),
+      }))
+    : [{ id: "none", text: t("empty") }];
 
   return (
     <div className="rounded-2xl border border-border bg-surface p-4 space-y-4">
       <div className="text-lg font-mono text-slate-900 dark:text-slate-100">
-        {entry.title}
+        {t("title")}
       </div>
 
       <div className="rounded-lg bg-slate-900/5 dark:bg-slate-800/40 p-3">
         <pre className="text-sm font-mono text-slate-800 dark:text-slate-200 leading-6">
-          {entry.lines.map((line) => (
+          {lines.map((line) => (
             <div
               key={line.id}
               className={cn(

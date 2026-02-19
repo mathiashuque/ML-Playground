@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { cn } from "@/components/navbar/utils";
 
 export function BarsCanvas({
@@ -17,6 +18,7 @@ export function BarsCanvas({
   cursor?: [number, number];
   statusText?: string;
 }) {
+  const t = useTranslations("sorting");
   const max = Math.max(...array, 1);
 
   return (
@@ -36,9 +38,7 @@ export function BarsCanvas({
         </div>
       )}
 
-      {/* Bars */}
       <div className="pt-16">
-        {" "}
         <div className="flex items-end gap-1 h-80 md:h-105">
           {array.map((v, idx) => {
             const h = (v / max) * 100;
@@ -57,6 +57,7 @@ export function BarsCanvas({
                   : isSorted
                     ? "sorted"
                     : "unsorted";
+
             return (
               <div
                 key={idx}
@@ -79,15 +80,14 @@ export function BarsCanvas({
         </div>
       </div>
 
-      {/* Legend */}
       <div className="flex flex-wrap gap-4 text-xs font-mono text-slate-600 dark:text-slate-400">
         <LegendItem
           color="bg-slate-400/60 dark:bg-slate-500/50"
-          label="Unsorted"
+          label={t("canvas.legend.unsorted")}
         />
-        <LegendItem color="bg-amber-400" label="Comparing" />
-        <LegendItem color="bg-red-500" label="Swapping" />
-        <LegendItem color="bg-emerald-500" label="Sorted" />
+        <LegendItem color="bg-amber-400" label={t("canvas.legend.comparing")} />
+        <LegendItem color="bg-red-500" label={t("canvas.legend.swapping")} />
+        <LegendItem color="bg-emerald-500" label={t("canvas.legend.sorted")} />
       </div>
     </div>
   );

@@ -7,31 +7,33 @@ import { SortingStats } from "./SortingStats";
 import { useSortingRun } from "@/hooks/useSortingRun";
 import { SortingPseudocode } from "@/components/visualizer/sorting/SortingPseudocode";
 
-function describe(run: {
-  activeLine?: string;
-  array: number[];
-  highlights: { compare?: [number, number]; swap?: [number, number] };
-}) {
+function describe(
+  t: ReturnType<typeof useTranslations<"sorting">>,
+  run: {
+    activeLine?: string;
+    array: number[];
+    highlights: { compare?: [number, number]; swap?: [number, number] };
+  },
+) {
   const { activeLine, array } = run;
   const { compare, swap } = run.highlights;
 
   if (swap) {
     const [i, j] = swap;
-    return `${array[j]} is greater than ${array[i]} → swapping.`;
+    return t("status.swap", { left: array[j], right: array[i] });
   }
 
   if (compare) {
     const [i, j] = compare;
-    return `Comparing ${array[i]} and ${array[j]}.`;
+    return t("status.compare", { a: array[i], b: array[j] });
   }
 
-  if (!activeLine) return "Waiting to start…";
-  if (activeLine === "bubble.outer") return "Starting a new pass.";
-  if (activeLine === "bubble.inner") return "Moving to the next adjacent pair.";
-  if (activeLine === "bubble.markSorted")
-    return "This bar is now in its final position.";
-  if (activeLine === "bubble.done") return "Sorted.";
-  return "Processing…";
+  if (!activeLine) return t("status.waiting");
+  if (activeLine === "bubble.outer") return t("status.passStart");
+  if (activeLine === "bubble.inner") return t("status.nextPair");
+  if (activeLine === "bubble.markSorted") return t("status.markSorted");
+  if (activeLine === "bubble.done") return t("status.done");
+  return t("status.processing");
 }
 
 export function SortingShell({ algorithmKey }: { algorithmKey: string }) {
@@ -50,7 +52,7 @@ export function SortingShell({ algorithmKey }: { algorithmKey: string }) {
     stepBack,
     playPause,
   } = useSortingRun({ algorithmKey });
-  const statusText = describe(run);
+  const statusText = describe(t, run);
 
   return (
     <div className="space-y-6">
@@ -94,7 +96,6 @@ export function SortingShell({ algorithmKey }: { algorithmKey: string }) {
         <SortingPseudocode
           algorithmKey={algorithmKey}
           activeLine={run.activeLine}
-          array={run.array}
         />
       </div>
     </div>
