@@ -7,10 +7,14 @@ import { categories, topLinks } from "./nav-data";
 import { cn } from "./utils";
 import { ThemeToggle } from "./theme-toggle";
 import { CategoriesDropdown } from "./dropdown";
+import { useLocale, useTranslations } from "next-intl";
+import { withLocale } from "@/i18n/path";
 
 export function DesktopNav({ pathname }: { pathname: string }) {
-  const allCategoryItems = useMemo(() => categories.flatMap((c) => c.items), []);
+  const tLinks = useTranslations("nav");
+  const locale = useLocale();
 
+  const allCategoryItems = useMemo(() => categories.flatMap((c) => c.items), []);
   const isActive = (href: string) => pathname === href;
   const isInCategories = allCategoryItems.some((x) => x.href === pathname);
 
@@ -19,7 +23,7 @@ export function DesktopNav({ pathname }: { pathname: string }) {
       {topLinks.map((l) => (
         <Link
           key={l.href}
-          href={l.href}
+          href={withLocale(locale, l.href)}
           className={cn(
             "relative rounded-lg px-3 py-2 text-sm font-mono transition-colors",
             "hover:bg-accent/10",
@@ -33,7 +37,7 @@ export function DesktopNav({ pathname }: { pathname: string }) {
               transition={{ type: "spring", stiffness: 380, damping: 30 }}
             />
           )}
-          <span className="relative z-10">{l.name}</span>
+          <span className="relative z-10">{tLinks(l.key)}</span>
         </Link>
       ))}
 

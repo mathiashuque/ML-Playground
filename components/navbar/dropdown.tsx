@@ -7,6 +7,8 @@ import { ChevronDown } from "lucide-react";
 import { categories } from "./nav-data";
 import { cn } from "./utils";
 import { useOnClickOutside } from "./use-on-click-outside";
+import { useLocale, useTranslations } from "next-intl";
+import { withLocale } from "@/i18n/path";
 
 export function CategoriesDropdown({
   pathname,
@@ -16,9 +18,12 @@ export function CategoriesDropdown({
   active: boolean;
 }) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const dropdownRef = useOnClickOutside<HTMLDivElement>(() =>
-    setDropdownOpen(false),
-  );
+  const dropdownRef = useOnClickOutside<HTMLDivElement>(() => setDropdownOpen(false));
+
+  const locale = useLocale();
+  const tNav = useTranslations("nav");
+  const tCategory = useTranslations("category");
+  const tAlgo = useTranslations("algo");
 
   const isActive = (href: string) => pathname === href;
 
@@ -36,7 +41,7 @@ export function CategoriesDropdown({
         aria-haspopup="menu"
       >
         <span className="inline-flex items-center gap-1">
-          Categories
+          {tNav("categories")}
           <motion.span
             animate={{ rotate: dropdownOpen ? 180 : 0 }}
             transition={{ duration: 0.18 }}
@@ -63,15 +68,15 @@ export function CategoriesDropdown({
           >
             <div className="grid grid-cols-3 gap-0">
               {categories.map((cat) => (
-                <div key={cat.label} className="p-3">
+                <div key={cat.labelKey} className="p-3">
                   <div className="mb-2 text-xs font-mono text-accent/90">
-                    {cat.label}
+                    {tCategory(cat.labelKey)}
                   </div>
                   <div className="flex flex-col gap-1">
                     {cat.items.map((item) => (
                       <Link
                         key={item.href}
-                        href={item.href}
+                        href={withLocale(locale, item.href)}
                         onClick={() => setDropdownOpen(false)}
                         className={cn(
                           "rounded-lg px-2 py-1.5 text-sm font-mono transition-colors",
@@ -82,7 +87,7 @@ export function CategoriesDropdown({
                         )}
                         role="menuitem"
                       >
-                        {item.name}
+                        {tAlgo(item.key)}
                       </Link>
                     ))}
                   </div>
@@ -91,7 +96,7 @@ export function CategoriesDropdown({
             </div>
 
             <div className="px-3 py-2 border-t border-nav-border/30 text-xs font-mono text-slate-600 dark:text-slate-400">
-              tip: press <span className="text-accent">/</span> to search (wire it later)
+              {tNav("tip", { key: "/" })}
             </div>
           </motion.div>
         )}

@@ -1,37 +1,37 @@
-export type NavLink = { name: string; href: string };
+export type NavLink = { key: string; href: string };
 
 export const topLinks: NavLink[] = [
-  { name: "Home", href: "/" },
-  { name: "Visualizer", href: "/visualizer" },
-  { name: "About", href: "/about" },
+  { key: "home", href: "/" },
+  { key: "visualizer", href: "/visualizer" },
+  { key: "about", href: "/about" },
 ];
 
-export const categories: { label: string; items: NavLink[] }[] = [
+export const categories: { labelKey: string; items: NavLink[] }[] = [
   {
-    label: "Sorting",
+    labelKey: "sorting",
     items: [
-      { name: "Bubble", href: "/sorting/bubble" },
-      { name: "Selection", href: "/sorting/selection" },
-      { name: "Insertion", href: "/sorting/insertion" },
-      { name: "Merge", href: "/sorting/merge" },
-      { name: "Quick", href: "/sorting/quick" },
+      { key: "bubble", href: "/sorting/bubble" },
+      { key: "selection", href: "/sorting/selection" },
+      { key: "insertion", href: "/sorting/insertion" },
+      { key: "merge", href: "/sorting/merge" },
+      { key: "quick", href: "/sorting/quick" },
     ],
   },
   {
-    label: "Pathfinding",
+    labelKey: "pathfinding",
     items: [
-      { name: "BFS", href: "/pathfinding/bfs" },
-      { name: "DFS", href: "/pathfinding/dfs" },
-      { name: "Dijkstra", href: "/pathfinding/dijkstra" },
-      { name: "A*", href: "/pathfinding/astar" },
+      { key: "bfs", href: "/pathfinding/bfs" },
+      { key: "dfs", href: "/pathfinding/dfs" },
+      { key: "dijkstra", href: "/pathfinding/dijkstra" },
+      { key: "astar", href: "/pathfinding/astar" },
     ],
   },
   {
-    label: "Graph",
+    labelKey: "graph",
     items: [
-      { name: "Prim", href: "/graph/prim" },
-      { name: "Kruskal", href: "/graph/kruskal" },
-      { name: "Topological Sort", href: "/graph/topological-sort" },
+      { key: "prim", href: "/graph/prim" },
+      { key: "kruskal", href: "/graph/kruskal" },
+      { key: "topologicalSort", href: "/graph/topological-sort" },
     ],
   },
 ];
