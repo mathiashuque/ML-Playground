@@ -9,12 +9,16 @@ import { ThemeToggle } from "./theme-toggle";
 import { CategoriesDropdown } from "./dropdown";
 import { useLocale, useTranslations } from "next-intl";
 import { withLocale } from "@/i18n/path";
+import { LocaleSwitch } from "./locale-switch";
 
 export function DesktopNav({ pathname }: { pathname: string }) {
   const tLinks = useTranslations("nav");
   const locale = useLocale();
 
-  const allCategoryItems = useMemo(() => categories.flatMap((c) => c.items), []);
+  const allCategoryItems = useMemo(
+    () => categories.flatMap((c) => c.items),
+    [],
+  );
   const isActive = (href: string) => pathname === href;
   const isInCategories = allCategoryItems.some((x) => x.href === pathname);
 
@@ -27,7 +31,9 @@ export function DesktopNav({ pathname }: { pathname: string }) {
           className={cn(
             "relative rounded-lg px-3 py-2 text-sm font-mono transition-colors",
             "hover:bg-accent/10",
-            isActive(l.href) ? "text-accent" : "text-slate-700 dark:text-slate-300",
+            isActive(l.href)
+              ? "text-accent"
+              : "text-slate-700 dark:text-slate-300",
           )}
         >
           {isActive(l.href) && (
@@ -43,7 +49,8 @@ export function DesktopNav({ pathname }: { pathname: string }) {
 
       <CategoriesDropdown pathname={pathname} active={isInCategories} />
 
-      <div className="ml-2">
+      <div className="ml-2 flex items-center gap-2">
+        <LocaleSwitch />
         <ThemeToggle />
       </div>
     </nav>

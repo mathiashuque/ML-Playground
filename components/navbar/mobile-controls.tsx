@@ -3,6 +3,7 @@
 import { Menu, X } from "lucide-react";
 import { cn } from "./utils";
 import { ThemeToggle } from "./theme-toggle";
+import { LocaleSwitch } from "./locale-switch";
 
 export function MobileControls({
   mobileOpen,
@@ -13,7 +14,9 @@ export function MobileControls({
 }) {
   return (
     <div className="md:hidden flex items-center gap-2">
-      <ThemeToggle />
+      <LocaleSwitch compact />
+      <ThemeToggle compact />
+
       <button
         type="button"
         aria-label="Toggle menu"
