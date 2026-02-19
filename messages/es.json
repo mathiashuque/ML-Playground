@@ -45,9 +45,57 @@
       "writes": "Escrituras",
       "steps": "Pasos"
     },
+    "info": {
+      "timeBest": "Mejor",
+      "timeAvg": "Promedio",
+      "timeWorst": "Peor",
+      "space": "Espacio",
+      "stable": "Estable",
+      "inPlace": "In-place",
+      "whenToUse": "Cuándo usarlo",
+      "pros": "Ventajas",
+      "cons": "Desventajas",
+      "references": "Referencias",
+      "more": "Más detalles"
+    },
     "bubble": {
       "title": "Ordenamiento Burbuja",
-      "summary": "Compara elementos adyacentes y los intercambia si están en el orden incorrecto."
+      "summary": "Compara elementos adyacentes y los intercambia si están en el orden incorrecto.",
+      "details": {
+        "whenToUse": [
+          "Principalmente educativo; casi no se usa en producción.",
+          "Aceptable para arreglos muy pequeños o casi ordenados (con optimización de salida temprana)."
+        ],
+        "pros": [
+          "Muy simple de implementar",
+          "In-place (O(1) de espacio extra)"
+        ],
+        "cons": ["Lento para entradas grandes (O(n²) en promedio/peor caso)"],
+        "complexity": {
+          "time": {
+            "best": "O(n) (con salida temprana)",
+            "average": "O(n²)",
+            "worst": "O(n²)"
+          },
+          "space": "O(1)",
+          "stable": "Sí",
+          "inPlace": "Sí"
+        },
+        "references": [
+          {
+            "label": "Wikipedia: Bubble sort",
+            "url": "https://en.wikipedia.org/wiki/Bubble_sort"
+          },
+          {
+            "label": "VisuAlgo (Ordenamiento)",
+            "url": "https://visualgo.net/en/sorting"
+          },
+          {
+            "label": "CP-Algorithms (Resumen)",
+            "url": "https://cp-algorithms.com/"
+          }
+        ]
+      }
     },
     "canvas": {
       "legend": {
@@ -80,7 +128,6 @@
       }
     }
   },
-
   "status": {
     "status": "estado:",
     "build": "build:",

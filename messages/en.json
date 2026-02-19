@@ -45,9 +45,54 @@
       "writes": "Writes",
       "steps": "Steps"
     },
+    "info": {
+      "timeBest": "Best",
+      "timeAvg": "Average",
+      "timeWorst": "Worst",
+      "space": "Space",
+      "stable": "Stable",
+      "inPlace": "In-place",
+      "whenToUse": "When to use",
+      "pros": "Pros",
+      "cons": "Cons",
+      "references": "References",
+      "more": "More details"
+    },
     "bubble": {
       "title": "Bubble Sort",
-      "summary": "Repeatedly compares adjacent elements and swaps them if they are in the wrong order."
+      "summary": "Repeatedly compares adjacent elements and swaps them if they are in the wrong order.",
+      "details": {
+        "whenToUse": [
+          "Mostly educational; rarely used in production.",
+          "Okay for tiny arrays or nearly-sorted data (with early-exit optimization)."
+        ],
+        "pros": ["Very simple to implement", "In-place (O(1) extra space)"],
+        "cons": ["Slow on large inputs (O(n²) average/worst-case)"],
+        "complexity": {
+          "time": {
+            "best": "O(n) (with early-exit)",
+            "average": "O(n²)",
+            "worst": "O(n²)"
+          },
+          "space": "O(1)",
+          "stable": "Yes",
+          "inPlace": "Yes"
+        },
+        "references": [
+          {
+            "label": "Wikipedia: Bubble sort",
+            "url": "https://en.wikipedia.org/wiki/Bubble_sort"
+          },
+          {
+            "label": "VisuAlgo (Sorting)",
+            "url": "https://visualgo.net/en/sorting"
+          },
+          {
+            "label": "CP-Algorithms (Sorting overview)",
+            "url": "https://cp-algorithms.com/"
+          }
+        ]
+      }
     },
     "canvas": {
       "legend": {
@@ -80,7 +125,6 @@
       }
     }
   },
-
   "status": {
     "status": "status:",
     "build": "build:",

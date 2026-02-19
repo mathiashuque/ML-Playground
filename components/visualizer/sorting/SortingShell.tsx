@@ -6,6 +6,7 @@ import { SortingControls } from "./SortingControls";
 import { SortingStats } from "./SortingStats";
 import { useSortingRun } from "@/hooks/useSortingRun";
 import { SortingPseudocode } from "@/components/visualizer/sorting/SortingPseudocode";
+import { SortingAlgorithmInfo } from "./SortingAlgorithmInfo";
 
 function describe(
   t: ReturnType<typeof useTranslations<"sorting">>,
@@ -56,16 +57,7 @@ export function SortingShell({ algorithmKey }: { algorithmKey: string }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <div className="text-xl font-mono text-slate-900 dark:text-slate-100">
-            {t(`${algorithmKey}.title`)}
-          </div>
-          <div className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            {t(`${algorithmKey}.summary`)}
-          </div>
-        </div>
-      </div>
+      <SortingAlgorithmInfo algorithmKey={algorithmKey} />
 
       <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr_320px] gap-4">
         <div className="rounded-2xl border border-border bg-surface p-4 space-y-4">
