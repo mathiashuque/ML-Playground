@@ -25,56 +25,7 @@ const PSEUDOCODE: Record<
   },
 };
 
-function getDescription({
-  activeLine,
-  array,
-  compare,
-  swap,
-}: {
-  activeLine?: string;
-  array: number[];
-  compare?: [number, number];
-  swap?: [number, number];
-}) {
-  // ✅ Highest priority: swap frame
-  if (swap) {
-    const [i, j] = swap;
-    const left = array[i];
-    const right = array[j];
-    return `${right} is smaller than ${left}, so we swap them.`;
-  }
-
-  // ✅ Next priority: compare frame
-  if (compare) {
-    const [i, j] = compare;
-    const left = array[i];
-    const right = array[j];
-    return `Comparing ${left} and ${right}.`;
-  }
-
-  // Otherwise fall back to activeLine narration
-  if (!activeLine) return "Waiting to start...";
-
-  if (activeLine === "bubble.outer")
-    return "Starting a new pass. The largest unsorted element will bubble to the end.";
-
-  if (activeLine === "bubble.inner") return "Moving to the next adjacent pair.";
-
-  if (activeLine === "bubble.markSorted")
-    return "One element is now in its final sorted position.";
-
-  if (activeLine === "bubble.done") return "Array is fully sorted.";
-
-  return "Processing...";
-}
-
-export function SortingPseudocode({
-  algorithmKey,
-  activeLine,
-  array,
-  compare,
-  swap,
-}: Props) {
+export function SortingPseudocode({ algorithmKey, activeLine }: Props) {
   const entry = PSEUDOCODE[algorithmKey] ?? {
     title: "Pseudocode",
     lines: [{ id: "none", text: "No pseudocode available" }],
@@ -101,10 +52,6 @@ export function SortingPseudocode({
             </div>
           ))}
         </pre>
-      </div>
-
-      <div className="text-xs font-mono text-slate-600 dark:text-slate-400 leading-relaxed">
-        {getDescription({ activeLine, array, compare, swap })}
       </div>
     </div>
   );

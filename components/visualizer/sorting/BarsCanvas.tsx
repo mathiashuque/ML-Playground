@@ -7,16 +7,17 @@ export function BarsCanvas({
   compare,
   swap,
   sorted,
+  cursor,
   statusText,
 }: {
   array: number[];
   compare?: [number, number];
   swap?: [number, number];
   sorted: Set<number>;
+  cursor?: [number, number];
   statusText?: string;
 }) {
   const max = Math.max(...array, 1);
-  console.log("compare", compare, "swap", swap, "sortedSize", sorted.size);
 
   return (
     <div className="relative w-full rounded-2xl border border-border bg-surface p-4 space-y-4">
@@ -45,26 +46,30 @@ export function BarsCanvas({
             const isCompare = compare?.includes(idx);
             const isSwap = swap?.includes(idx);
             const isSorted = sorted.has(idx);
+            const isCursor = cursor?.includes(idx);
 
+            const state = isSwap
+              ? "swap"
+              : isCompare
+                ? "compare"
+                : isCursor
+                  ? "cursor"
+                  : isSorted
+                    ? "sorted"
+                    : "unsorted";
             return (
               <div
                 key={idx}
                 className={cn(
                   "flex-1 rounded-md transition-all duration-150",
-                  // Unsorted base
-                  !isCompare &&
-                    !isSwap &&
-                    !isSorted &&
+                  state === "unsorted" &&
                     "bg-slate-400/40 dark:bg-slate-500/30",
-
-                  // Comparing
-                  isCompare && "bg-amber-400 ring-2 ring-amber-300/70",
-
-                  // Swapping (should override comparing if both ever happen)
-                  isSwap && "bg-red-500 ring-2 ring-red-400/70",
-
-                  // Sorted
-                  isSorted && "bg-emerald-500 ring-2 ring-emerald-400/60",
+                  state === "sorted" &&
+                    "bg-emerald-500 ring-2 ring-emerald-400/60",
+                  state === "cursor" && "bg-sky-400/60 ring-2 ring-sky-300/40",
+                  state === "compare" &&
+                    "bg-amber-400 ring-2 ring-amber-300/70",
+                  state === "swap" && "bg-red-500 ring-2 ring-red-400/70",
                 )}
                 style={{ height: `${h}%` }}
                 title={`${v}`}

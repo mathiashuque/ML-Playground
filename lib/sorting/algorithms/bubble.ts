@@ -6,28 +6,44 @@ export const bubbleSort: SortAlgorithm = {
     const a = input.slice();
     const n = a.length;
 
-    function step(actions: SortStep["actions"], line?: string): SortStep {
-      return { actions, meta: line ? { line } : undefined };
+    function step(
+      actions: SortStep["actions"],
+      meta?: SortStep["meta"],
+    ): SortStep {
+      return { actions, meta };
     }
 
     for (let end = n - 1; end > 0; end--) {
-      yield step([], "bubble.outer"); // highlight outer loop line
+      yield step([], { line: "bubble.outer" });
 
       for (let i = 0; i < end; i++) {
-        yield step([], "bubble.inner"); // highlight inner loop line
+        // ✅ inner cursor step
+        yield step([], { line: "bubble.inner", i, j: i + 1 });
 
-        yield step([{ type: "compare", i, j: i + 1 }], "bubble.compare");
+        yield step([{ type: "compare", i, j: i + 1 }], {
+          line: "bubble.compare",
+          i,
+          j: i + 1,
+        });
 
         if (a[i] > a[i + 1]) {
           [a[i], a[i + 1]] = [a[i + 1], a[i]];
-          yield step([{ type: "swap", i, j: i + 1 }], "bubble.swap");
+          yield step([{ type: "swap", i, j: i + 1 }], {
+            line: "bubble.swap",
+            i,
+            j: i + 1,
+          });
         }
       }
 
-      yield step([{ type: "markSorted", index: end }], "bubble.markSorted");
+      yield step([{ type: "markSorted", index: end }], {
+        line: "bubble.markSorted",
+      });
     }
 
-    yield step([{ type: "markSorted", index: 0 }], "bubble.markSorted");
-    yield step([{ type: "done" }], "bubble.done");
+    yield step([{ type: "markSorted", index: 0 }], {
+      line: "bubble.markSorted",
+    });
+    yield step([{ type: "done" }], { line: "bubble.done" });
   },
 };

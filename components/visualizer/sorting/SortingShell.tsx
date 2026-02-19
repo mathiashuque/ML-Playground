@@ -17,7 +17,7 @@ function describe(run: {
 
   if (swap) {
     const [i, j] = swap;
-    return `${array[j]} is smaller than ${array[i]} → swapping.`;
+    return `${array[j]} is greater than ${array[i]} → swapping.`;
   }
 
   if (compare) {
@@ -87,6 +87,7 @@ export function SortingShell({ algorithmKey }: { algorithmKey: string }) {
           compare={run.highlights.compare}
           swap={run.highlights.swap}
           sorted={run.highlights.sorted}
+          cursor={run.highlights.cursor}
           statusText={statusText}
         />
 
@@ -94,8 +95,6 @@ export function SortingShell({ algorithmKey }: { algorithmKey: string }) {
           algorithmKey={algorithmKey}
           activeLine={run.activeLine}
           array={run.array}
-          compare={run.highlights.compare}
-          swap={run.highlights.swap}
         />
       </div>
     </div>

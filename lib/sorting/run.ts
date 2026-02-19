@@ -7,11 +7,27 @@ export function applyStep(state: SortRunState, step: SortStep): SortRunState {
     highlights: {
       compare: undefined,
       swap: undefined,
+      cursor: undefined,
       sorted: new Set(state.highlights.sorted),
     },
     metrics: { ...state.metrics, steps: state.metrics.steps + 1 },
-    activeLine: step.meta?.line ?? state.activeLine, 
+    activeLine: step.meta?.line ?? state.activeLine,
   };
+
+  // ✅ Set cursor highlight for "movement" steps (and optionally compare steps too)
+  const mi = step.meta?.i;
+  const mj = step.meta?.j;
+
+  if (mi != null && mj != null) {
+    // Show cursor when we're traversing pairs (bubble.inner), and also during compare/swap
+    if (
+      step.meta?.line === "bubble.inner" ||
+      step.meta?.line === "bubble.compare" ||
+      step.meta?.line === "bubble.swap"
+    ) {
+      next.highlights.cursor = [mi, mj];
+    }
+  }
 
   for (const action of step.actions) {
     switch (action.type) {
@@ -51,7 +67,6 @@ export function applyStep(state: SortRunState, step: SortStep): SortRunState {
   return next;
 }
 
-
 export function makeArray(size: number, seed: number) {
   const rng = mulberry32(seed);
   return randomArray(size, 5, 100, rng);
@@ -60,7 +75,13 @@ export function makeArray(size: number, seed: number) {
 export function makeRunFromArray(arr: number[]): SortRunState {
   return {
     array: arr,
-    highlights: { sorted: new Set() },
+    highlights: {
+      compare: undefined,
+      swap: undefined,
+      cursor: undefined,
+      sorted: new Set(),
+    },
     metrics: { comparisons: 0, swaps: 0, writes: 0, steps: 0 },
+    activeLine: undefined,
   };
 }

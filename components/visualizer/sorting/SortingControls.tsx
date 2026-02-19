@@ -46,14 +46,18 @@ export function SortingControls({
     "active:scale-95",
   );
 
-  const playBtn = cn(
-    "flex items-center justify-center",
-    "h-12 w-12 rounded-full",
-    "bg-accent text-white",
-    "shadow-md hover:scale-105",
-    "transition-all duration-200",
-    "active:scale-95",
-  );
+  const MAX_DELAY = 1500;
+  const MIN_DELAY = 10;
+
+  const handleSpeedChange = (value: number) => {
+    const normalized = value / 100; // 0 → 1
+    const invertedDelay = MAX_DELAY - normalized * (MAX_DELAY - MIN_DELAY);
+
+    setSpeed(Math.round(invertedDelay));
+  };
+
+  const sliderValue =
+    100 - ((speed - MIN_DELAY) / (MAX_DELAY - MIN_DELAY)) * 100;
 
   return (
     <div className="rounded-2xl border border-border bg-surface p-4 space-y-4">
@@ -78,17 +82,18 @@ export function SortingControls({
         <div className="text-xs font-mono text-slate-600 dark:text-slate-400">
           {t("speed")}
         </div>
+
         <input
           type="range"
-          min={10}
-          max={1500}
-          step={10}
-          value={speed}
-          onChange={(e) => setSpeed(Number(e.target.value))}
+          min={0}
+          max={100}
+          value={sliderValue}
+          onChange={(e) => handleSpeedChange(Number(e.target.value))}
           className="w-full"
         />
+
         <div className="text-xs font-mono text-slate-600 dark:text-slate-400">
-          {speed}ms
+          {Math.round(sliderValue)}%
         </div>
       </div>
 

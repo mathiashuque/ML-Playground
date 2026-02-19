@@ -9,6 +9,8 @@ export type SortStep = {
   actions: SortAction[];
   meta?: {
     line?: string;
+    i?: number;
+    j?: number;
   };
 };
 
@@ -22,6 +24,7 @@ export type SortMetrics = {
 export type SortRunState = {
   array: number[];
   highlights: {
+    cursor?: [number, number];
     compare?: [number, number];
     swap?: [number, number];
     sorted: Set<number>;
