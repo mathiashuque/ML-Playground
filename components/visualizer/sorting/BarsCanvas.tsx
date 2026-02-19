@@ -7,40 +7,92 @@ export function BarsCanvas({
   compare,
   swap,
   sorted,
+  statusText,
 }: {
   array: number[];
   compare?: [number, number];
   swap?: [number, number];
   sorted: Set<number>;
+  statusText?: string;
 }) {
   const max = Math.max(...array, 1);
+  console.log("compare", compare, "swap", swap, "sortedSize", sorted.size);
 
   return (
-    <div className="w-full rounded-2xl border border-border bg-surface p-4">
-      <div className="flex items-end gap-1 h-[320px] md:h-[420px]">
-        {array.map((v, idx) => {
-          const h = (v / max) * 100;
+    <div className="relative w-full rounded-2xl border border-border bg-surface p-4 space-y-4">
+      {!!statusText && (
+        <div className="pointer-events-none absolute left-4 top-4 z-10">
+          <div
+            className={cn(
+              "inline-flex max-w-full items-center rounded-xl px-3 py-2",
+              "bg-slate-900/70 text-white backdrop-blur",
+              "text-xs md:text-sm font-mono",
+              "ring-1 ring-white/10",
+            )}
+          >
+            {statusText}
+          </div>
+        </div>
+      )}
 
-          const isCompare = compare?.includes(idx);
-          const isSwap = swap?.includes(idx);
-          const isSorted = sorted.has(idx);
+      {/* Bars */}
+      <div className="pt-16">
+        {" "}
+        <div className="flex items-end gap-1 h-80 md:h-105">
+          {array.map((v, idx) => {
+            const h = (v / max) * 100;
 
-          return (
-            <div
-              key={idx}
-              className={cn(
-                "flex-1 rounded-md transition-colors",
-                "bg-slate-400/40 dark:bg-slate-500/30",
-                isCompare && "bg-accent/60",
-                isSwap && "bg-accent",
-                isSorted && "bg-accent/30",
-              )}
-              style={{ height: `${h}%` }}
-              title={`${v}`}
-            />
-          );
-        })}
+            const isCompare = compare?.includes(idx);
+            const isSwap = swap?.includes(idx);
+            const isSorted = sorted.has(idx);
+
+            return (
+              <div
+                key={idx}
+                className={cn(
+                  "flex-1 rounded-md transition-all duration-150",
+                  // Unsorted base
+                  !isCompare &&
+                    !isSwap &&
+                    !isSorted &&
+                    "bg-slate-400/40 dark:bg-slate-500/30",
+
+                  // Comparing
+                  isCompare && "bg-amber-400 ring-2 ring-amber-300/70",
+
+                  // Swapping (should override comparing if both ever happen)
+                  isSwap && "bg-red-500 ring-2 ring-red-400/70",
+
+                  // Sorted
+                  isSorted && "bg-emerald-500 ring-2 ring-emerald-400/60",
+                )}
+                style={{ height: `${h}%` }}
+                title={`${v}`}
+              />
+            );
+          })}
+        </div>
       </div>
+
+      {/* Legend */}
+      <div className="flex flex-wrap gap-4 text-xs font-mono text-slate-600 dark:text-slate-400">
+        <LegendItem
+          color="bg-slate-400/60 dark:bg-slate-500/50"
+          label="Unsorted"
+        />
+        <LegendItem color="bg-amber-400" label="Comparing" />
+        <LegendItem color="bg-red-500" label="Swapping" />
+        <LegendItem color="bg-emerald-500" label="Sorted" />
+      </div>
+    </div>
+  );
+}
+
+function LegendItem({ color, label }: { color: string; label: string }) {
+  return (
+    <div className="flex items-center gap-2">
+      <div className={cn("w-4 h-4 rounded-sm", color)} />
+      <span>{label}</span>
     </div>
   );
 }

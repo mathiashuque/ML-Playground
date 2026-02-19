@@ -1,0 +1,66 @@
+import type { SortRunState, SortStep } from "@/lib/sorting/types";
+import { randomArray, mulberry32 } from "@/lib/sorting/utils";
+
+export function applyStep(state: SortRunState, step: SortStep): SortRunState {
+  const next: SortRunState = {
+    array: state.array.slice(),
+    highlights: {
+      compare: undefined,
+      swap: undefined,
+      sorted: new Set(state.highlights.sorted),
+    },
+    metrics: { ...state.metrics, steps: state.metrics.steps + 1 },
+    activeLine: step.meta?.line ?? state.activeLine, 
+  };
+
+  for (const action of step.actions) {
+    switch (action.type) {
+      case "compare":
+        next.highlights.compare = [action.i, action.j];
+        next.metrics.comparisons += 1;
+        break;
+
+      case "swap": {
+        next.highlights.swap = [action.i, action.j];
+        next.metrics.swaps += 1;
+        const a = next.array;
+        [a[action.i], a[action.j]] = [a[action.j], a[action.i]];
+        break;
+      }
+
+      case "set":
+        next.metrics.writes += 1;
+        next.array[action.index] = action.value;
+        break;
+
+      case "markSorted":
+        next.highlights.sorted.add(action.index);
+        break;
+
+      case "done": {
+        next.highlights.compare = undefined;
+        next.highlights.swap = undefined;
+        next.highlights.sorted = new Set(
+          Array.from({ length: next.array.length }, (_, i) => i),
+        );
+        break;
+      }
+    }
+  }
+
+  return next;
+}
+
+
+export function makeArray(size: number, seed: number) {
+  const rng = mulberry32(seed);
+  return randomArray(size, 5, 100, rng);
+}
+
+export function makeRunFromArray(arr: number[]): SortRunState {
+  return {
+    array: arr,
+    highlights: { sorted: new Set() },
+    metrics: { comparisons: 0, swaps: 0, writes: 0, steps: 0 },
+  };
+}

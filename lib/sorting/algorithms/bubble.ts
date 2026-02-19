@@ -3,28 +3,31 @@ import type { SortAlgorithm, SortStep } from "../types";
 export const bubbleSort: SortAlgorithm = {
   key: "bubble",
   *generate(input) {
-    // Work on a copy so the generator can simulate operations
     const a = input.slice();
     const n = a.length;
 
-    function step(actions: SortStep["actions"]) {
-      return { actions };
+    function step(actions: SortStep["actions"], line?: string): SortStep {
+      return { actions, meta: line ? { line } : undefined };
     }
 
     for (let end = n - 1; end > 0; end--) {
+      yield step([], "bubble.outer"); // highlight outer loop line
+
       for (let i = 0; i < end; i++) {
-        yield step([{ type: "compare", i, j: i + 1 }]);
+        yield step([], "bubble.inner"); // highlight inner loop line
+
+        yield step([{ type: "compare", i, j: i + 1 }], "bubble.compare");
 
         if (a[i] > a[i + 1]) {
-          // Swap in the simulation array
           [a[i], a[i + 1]] = [a[i + 1], a[i]];
-          yield step([{ type: "swap", i, j: i + 1 }]);
+          yield step([{ type: "swap", i, j: i + 1 }], "bubble.swap");
         }
       }
-      yield step([{ type: "markSorted", index: end }]);
+
+      yield step([{ type: "markSorted", index: end }], "bubble.markSorted");
     }
 
-    yield step([{ type: "markSorted", index: 0 }]);
-    yield step([{ type: "done" }]);
+    yield step([{ type: "markSorted", index: 0 }], "bubble.markSorted");
+    yield step([{ type: "done" }], "bubble.done");
   },
 };

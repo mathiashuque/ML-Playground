@@ -2,6 +2,14 @@
 
 import { useTranslations } from "next-intl";
 import { cn } from "@/components/navbar/utils";
+import {
+  Shuffle,
+  RotateCcw,
+  StepForward,
+  StepBack,
+  Play,
+  Pause,
+} from "lucide-react";
 
 export function SortingControls({
   size,
@@ -12,6 +20,7 @@ export function SortingControls({
   onShuffle,
   onReset,
   onStep,
+  onStepBack,
   onPlayPause,
 }: {
   size: number;
@@ -22,9 +31,29 @@ export function SortingControls({
   onShuffle: () => void;
   onReset: () => void;
   onStep: () => void;
+  onStepBack: () => void;
   onPlayPause: () => void;
 }) {
   const t = useTranslations("sorting.controls");
+
+  const controlBtn = cn(
+    "flex items-center justify-center",
+    "h-10 w-10 rounded-full",
+    "border border-accent/30",
+    "bg-surface hover:bg-accent/10",
+    "text-slate-700 dark:text-slate-200",
+    "transition-all duration-200",
+    "active:scale-95",
+  );
+
+  const playBtn = cn(
+    "flex items-center justify-center",
+    "h-12 w-12 rounded-full",
+    "bg-accent text-white",
+    "shadow-md hover:scale-105",
+    "transition-all duration-200",
+    "active:scale-95",
+  );
 
   return (
     <div className="rounded-2xl border border-border bg-surface p-4 space-y-4">
@@ -35,7 +64,7 @@ export function SortingControls({
         <input
           type="range"
           min={10}
-          max={120}
+          max={100}
           value={size}
           onChange={(e) => setSize(Number(e.target.value))}
           className="w-full"
@@ -52,7 +81,7 @@ export function SortingControls({
         <input
           type="range"
           min={10}
-          max={1000}
+          max={1500}
           step={10}
           value={speed}
           onChange={(e) => setSpeed(Number(e.target.value))}
@@ -63,49 +92,37 @@ export function SortingControls({
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={onShuffle}
-          className={cn(
-            "rounded-lg px-3 py-2 text-sm font-mono transition-colors",
-            "border border-accent/30 bg-surface hover:bg-accent/10 text-slate-700 dark:text-slate-200",
-          )}
-        >
-          {t("shuffle")}
+      <div className="flex items-center justify-center gap-3 pt-2">
+        <button type="button" onClick={onShuffle} className={controlBtn}>
+          <Shuffle size={18} />
         </button>
 
-        <button
-          type="button"
-          onClick={onReset}
-          className={cn(
-            "rounded-lg px-3 py-2 text-sm font-mono transition-colors",
-            "border border-accent/30 bg-surface hover:bg-accent/10 text-slate-700 dark:text-slate-200",
-          )}
-        >
-          {t("reset")}
-        </button>
-
-        <button
-          type="button"
-          onClick={onStep}
-          className={cn(
-            "rounded-lg px-3 py-2 text-sm font-mono transition-colors",
-            "border border-accent/30 bg-surface hover:bg-accent/10 text-slate-700 dark:text-slate-200",
-          )}
-        >
-          {t("step")}
+        <button type="button" onClick={onStepBack} className={controlBtn}>
+          <StepBack size={18} />
         </button>
 
         <button
           type="button"
           onClick={onPlayPause}
           className={cn(
-            "rounded-lg px-3 py-2 text-sm font-mono transition-colors",
-            "border border-accent/30 bg-accent/10 hover:bg-accent/15 text-accent",
+            "flex items-center justify-center",
+            "h-12 w-12 rounded-full",
+            "transition-all duration-200",
+            "shadow-md hover:scale-105 active:scale-95",
+            isPlaying
+              ? "bg-red-500 text-white hover:bg-red-600"
+              : "bg-accent text-white hover:bg-accent/90",
           )}
         >
-          {isPlaying ? t("pause") : t("play")}
+          {isPlaying ? <Pause size={20} /> : <Play size={20} />}
+        </button>
+
+        <button type="button" onClick={onStep} className={controlBtn}>
+          <StepForward size={18} />
+        </button>
+
+        <button type="button" onClick={onReset} className={controlBtn}>
+          <RotateCcw size={18} />
         </button>
       </div>
     </div>
