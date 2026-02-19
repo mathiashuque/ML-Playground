@@ -1,0 +1,39 @@
+{
+  "nav": {
+    "home": "Inicio",
+    "visualizer": "Visualizador",
+    "about": "Acerca de",
+    "categories": "Categorías",
+    "tip": "tip: presiona {key} para buscar (conéctalo luego)"
+  },
+  "category": {
+    "sorting": "Ordenamiento",
+    "pathfinding": "Búsqueda de caminos",
+    "graph": "Grafos"
+  },
+  "algo": {
+    "bubble": "Burbuja",
+    "selection": "Selección",
+    "insertion": "Inserción",
+    "merge": "Mezcla",
+    "quick": "Rápido",
+    "bfs": "BFS",
+    "dfs": "DFS",
+    "dijkstra": "Dijkstra",
+    "astar": "A*",
+    "prim": "Prim",
+    "kruskal": "Kruskal",
+    "topologicalSort": "Orden topológico"
+  },
+  "status": {
+    "status": "estado:",
+    "build": "build:",
+    "stable": "estable",
+    "dev": "dev"
+  },
+  "theme": {
+    "dark": "oscuro",
+    "light": "claro",
+    "toggle": "Cambiar tema"
+  }
+}
