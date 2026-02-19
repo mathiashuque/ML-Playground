@@ -19,8 +19,8 @@ export function MobileControls({
         aria-label="Toggle menu"
         onClick={() => setMobileOpen((v) => !v)}
         className={cn(
-          "rounded-lg p-2",
-          "border border-emerald-500/25 bg-emerald-500/5 hover:bg-emerald-500/10 transition-colors",
+          "rounded-lg p-2 transition-colors",
+          "border border-accent/25 bg-accent/5 hover:bg-accent/10",
         )}
       >
         {mobileOpen ? <X size={20} /> : <Menu size={20} />}

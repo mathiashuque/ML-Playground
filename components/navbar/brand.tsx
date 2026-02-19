@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { cn } from "./utils";
+import { APP_VERSION } from "@/lib/version";
 
 export function Brand() {
+  const version = APP_VERSION;
+
   return (
     <Link
       href="/"
@@ -10,14 +13,15 @@ export function Brand() {
         "font-mono tracking-tight",
       )}
     >
-      <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-500/25 bg-emerald-500/10">
-        <span className="text-emerald-400 dark:text-emerald-400">&gt;_</span>
+      <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-accent/25 bg-accent/10">
+        <span className="text-accent">&gt;_</span>
       </span>
+
       <span className="text-base md:text-lg">
-        <span className="text-emerald-600 dark:text-emerald-300">Algo</span>
+        <span className="text-accent">Algo</span>
         <span className="text-slate-900 dark:text-slate-100">Visualizer</span>
-        <span className="ml-2 text-xs text-emerald-500/70 group-hover:text-emerald-500 transition-colors">
-          v0.1
+        <span className="ml-2 text-xs text-accent/70 group-hover:text-accent transition-colors">
+          v{version}
         </span>
       </span>
     </Link>

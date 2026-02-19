@@ -20,11 +20,15 @@ export function MobilePanel({
     <AnimatePresence>
       {mobileOpen && (
         <motion.div
-          initial={{ height: 0, opacity: 0 }}
-          animate={{ height: "auto", opacity: 1 }}
-          exit={{ height: 0, opacity: 0 }}
+          initial={{ opacity: 0, scaleY: 0.98, transformOrigin: "top" }}
+          animate={{ opacity: 1, scaleY: 1 }}
+          exit={{ opacity: 0, scaleY: 0.98 }}
           transition={{ duration: 0.2 }}
-          className="md:hidden overflow-hidden border-t border-emerald-500/15"
+          className={cn(
+            "md:hidden absolute left-0 right-0 top-full z-50",
+            "border-t border-nav-border/40 bg-panel",
+            "backdrop-blur-md",
+          )}
         >
           <div className="mx-auto max-w-7xl px-6 py-4">
             <div className="flex flex-col gap-2">
@@ -34,19 +38,17 @@ export function MobilePanel({
                   href={l.href}
                   onClick={() => setMobileOpen(false)}
                   className={cn(
-                    "rounded-lg px-3 py-2 font-mono text-sm",
-                    "border border-emerald-500/10 bg-emerald-500/5 hover:bg-emerald-500/10 transition-colors",
-                    isActive(l.href)
-                      ? "text-emerald-600 dark:text-emerald-300"
-                      : "text-slate-700 dark:text-slate-300",
+                    "rounded-lg px-3 py-2 font-mono text-sm transition-colors",
+                    "border border-border bg-surface hover:bg-accent/10",
+                    isActive(l.href) ? "text-accent" : "text-slate-700 dark:text-slate-300",
                   )}
                 >
                   {l.name}
                 </Link>
               ))}
 
-              <div className="mt-2 rounded-xl border border-emerald-500/15 bg-white/60 dark:bg-[#060a10]/60 backdrop-blur-md">
-                <div className="px-3 py-2 text-xs font-mono text-emerald-600 dark:text-emerald-300/90">
+              <div className="mt-2 rounded-xl border border-border bg-surface/70 backdrop-blur-md">
+                <div className="px-3 py-2 text-xs font-mono text-accent/90">
                   Categories
                 </div>
 
@@ -63,10 +65,10 @@ export function MobilePanel({
                             href={item.href}
                             onClick={() => setMobileOpen(false)}
                             className={cn(
-                              "rounded-lg px-2.5 py-1.5 text-sm font-mono",
-                              "border border-emerald-500/15 bg-emerald-500/5 hover:bg-emerald-500/10 transition-colors",
+                              "rounded-lg px-2.5 py-1.5 text-sm font-mono transition-colors",
+                              "border border-border bg-surface hover:bg-accent/10",
                               isActive(item.href)
-                                ? "text-emerald-600 dark:text-emerald-300"
+                                ? "text-accent"
                                 : "text-slate-700 dark:text-slate-300",
                             )}
                           >
@@ -80,14 +82,8 @@ export function MobilePanel({
               </div>
 
               <div className="pt-1 text-xs font-mono text-slate-600 dark:text-slate-400">
-                <span className="text-emerald-600 dark:text-emerald-300">
-                  status:
-                </span>{" "}
-                stable •{" "}
-                <span className="text-emerald-600 dark:text-emerald-300">
-                  build:
-                </span>{" "}
-                dev
+                <span className="text-accent">status:</span> stable •{" "}
+                <span className="text-accent">build:</span> dev
               </div>
             </div>
           </div>

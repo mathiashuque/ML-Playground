@@ -12,23 +12,28 @@ export function ThemeToggle() {
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setMounted(true), []);
 
-  const isDark = mounted ? theme === "dark" || resolvedTheme === "dark" : true;
+  const isDark = mounted
+    ? theme === "dark" || resolvedTheme === "dark"
+    : true;
 
   return (
     <button
       aria-label="Toggle theme"
       onClick={() => setTheme(isDark ? "light" : "dark")}
       className={cn(
-        "relative inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm",
-        "border border-emerald-500/25 bg-emerald-500/5",
-        "hover:bg-emerald-500/10 transition-colors",
+        "relative inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-mono",
+        "border border-accent/30",
+        "bg-surface",
+        "hover:bg-accent/10",
+        "transition-colors"
       )}
       type="button"
     >
-      <span className="font-mono text-emerald-300/90 dark:text-emerald-300/90">
+      <span className="text-accent">
         {isDark ? "dark" : "light"}
       </span>
-      <span className="dark:text-emerald-400 text-emerald-700">
+
+      <span className="text-accent">
         {isDark ? <Moon size={16} /> : <Sun size={16} />}
       </span>
     </button>

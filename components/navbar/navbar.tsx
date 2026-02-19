@@ -13,27 +13,35 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50">
+    <header className="sticky top-4 z-50 px-25">
       <div className="relative scanline">
         <div
           className={cn(
-            "terminal-grid",
-            "backdrop-blur-md",
-            "border-b border-emerald-500/15",
-            "bg-white/70 dark:bg-[#05070a]/70",
+            "terminal-grid backdrop-blur-md",
+            "border border-nav-border/40",
+            "bg-nav/80",
+            "rounded-2xl overflow-hidden",
+            "shadow-[0_1px_0_rgba(255,255,255,0.06)_inset,0_8px_30px_rgba(0,0,0,0.15)]",
           )}
         >
-          <div className="mx-auto max-w-7xl px-6 py-3 flex items-center justify-between">
-            <Brand />
-            <DesktopNav pathname={pathname} />
-            <MobileControls mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} />
-          </div>
+          {/* Make this relative so the absolute panel anchors correctly */}
+          <div className="relative">
+            <div className="mx-auto max-w-7xl px-6 py-3 flex items-center justify-between">
+              <Brand />
+              <DesktopNav pathname={pathname} />
+              <MobileControls
+                mobileOpen={mobileOpen}
+                setMobileOpen={setMobileOpen}
+              />
+            </div>
 
-          <MobilePanel
-            mobileOpen={mobileOpen}
-            setMobileOpen={setMobileOpen}
-            pathname={pathname}
-          />
+            {/* Overlay panel */}
+            <MobilePanel
+              mobileOpen={mobileOpen}
+              setMobileOpen={setMobileOpen}
+              pathname={pathname}
+            />
+          </div>
         </div>
       </div>
     </header>

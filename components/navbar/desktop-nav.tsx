@@ -9,10 +9,7 @@ import { ThemeToggle } from "./theme-toggle";
 import { CategoriesDropdown } from "./dropdown";
 
 export function DesktopNav({ pathname }: { pathname: string }) {
-  const allCategoryItems = useMemo(
-    () => categories.flatMap((c) => c.items),
-    [],
-  );
+  const allCategoryItems = useMemo(() => categories.flatMap((c) => c.items), []);
 
   const isActive = (href: string) => pathname === href;
   const isInCategories = allCategoryItems.some((x) => x.href === pathname);
@@ -25,16 +22,14 @@ export function DesktopNav({ pathname }: { pathname: string }) {
           href={l.href}
           className={cn(
             "relative rounded-lg px-3 py-2 text-sm font-mono transition-colors",
-            "hover:bg-emerald-500/10",
-            isActive(l.href)
-              ? "text-emerald-600 dark:text-emerald-300"
-              : "text-slate-700 dark:text-slate-300",
+            "hover:bg-accent/10",
+            isActive(l.href) ? "text-accent" : "text-slate-700 dark:text-slate-300",
           )}
         >
           {isActive(l.href) && (
             <motion.span
               layoutId="navActivePill"
-              className="absolute inset-0 rounded-lg bg-emerald-500/10 border border-emerald-500/20"
+              className="absolute inset-0 rounded-lg bg-accent/10 border border-accent/20"
               transition={{ type: "spring", stiffness: 380, damping: 30 }}
             />
           )}

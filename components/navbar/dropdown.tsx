@@ -29,10 +29,8 @@ export function CategoriesDropdown({
         onClick={() => setDropdownOpen((v) => !v)}
         className={cn(
           "relative rounded-lg px-3 py-2 text-sm font-mono",
-          "transition-colors hover:bg-emerald-500/10",
-          active
-            ? "text-emerald-600 dark:text-emerald-300"
-            : "text-slate-700 dark:text-slate-300",
+          "transition-colors hover:bg-accent/10",
+          active ? "text-accent" : "text-slate-700 dark:text-slate-300",
         )}
         aria-expanded={dropdownOpen}
         aria-haspopup="menu"
@@ -58,15 +56,15 @@ export function CategoriesDropdown({
             transition={{ duration: 0.18 }}
             className={cn(
               "absolute right-0 mt-2 w-105 overflow-hidden rounded-xl",
-              "border border-emerald-500/20",
-              "bg-white/90 dark:bg-[#060a10]/90 backdrop-blur-md shadow-lg",
+              "border border-nav-border/40",
+              "bg-panel/95 backdrop-blur-md shadow-lg",
             )}
             role="menu"
           >
             <div className="grid grid-cols-3 gap-0">
               {categories.map((cat) => (
                 <div key={cat.label} className="p-3">
-                  <div className="mb-2 text-xs font-mono text-emerald-600 dark:text-emerald-300/90">
+                  <div className="mb-2 text-xs font-mono text-accent/90">
                     {cat.label}
                   </div>
                   <div className="flex flex-col gap-1">
@@ -77,9 +75,9 @@ export function CategoriesDropdown({
                         onClick={() => setDropdownOpen(false)}
                         className={cn(
                           "rounded-lg px-2 py-1.5 text-sm font-mono transition-colors",
-                          "hover:bg-emerald-500/10",
+                          "hover:bg-accent/10",
                           isActive(item.href)
-                            ? "text-emerald-600 dark:text-emerald-300"
+                            ? "text-accent"
                             : "text-slate-700 dark:text-slate-300",
                         )}
                         role="menuitem"
@@ -92,10 +90,8 @@ export function CategoriesDropdown({
               ))}
             </div>
 
-            <div className="px-3 py-2 border-t border-emerald-500/15 text-xs font-mono text-slate-600 dark:text-slate-400">
-              tip: press{" "}
-              <span className="text-emerald-600 dark:text-emerald-300">/</span>{" "}
-              to search (wire it later)
+            <div className="px-3 py-2 border-t border-nav-border/30 text-xs font-mono text-slate-600 dark:text-slate-400">
+              tip: press <span className="text-accent">/</span> to search (wire it later)
             </div>
           </motion.div>
         )}
