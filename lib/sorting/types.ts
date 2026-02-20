@@ -11,9 +11,13 @@ export type SortStep = {
     line?: string;
     i?: number;
     j?: number;
+
+    pivotIndex?: number;
+    pivotValue?: number;
+
+    [key: string]: unknown;
   };
 };
-
 export type SortMetrics = {
   comparisons: number;
   swaps: number;
@@ -36,6 +40,7 @@ export type SortRunState = {
     steps: number;
   };
   activeLine?: string; // ✅ add this
+  meta?: SortStep["meta"];
 };
 
 export type SortAlgorithm = {

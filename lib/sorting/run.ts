@@ -14,19 +14,10 @@ export function applyStep(state: SortRunState, step: SortStep): SortRunState {
     activeLine: step.meta?.line ?? state.activeLine,
   };
 
-  // ✅ Set cursor highlight for "movement" steps (and optionally compare steps too)
   const mi = step.meta?.i;
   const mj = step.meta?.j;
-
   if (mi != null && mj != null) {
-    // Show cursor when we're traversing pairs (bubble.inner), and also during compare/swap
-    if (
-      step.meta?.line === "bubble.inner" ||
-      step.meta?.line === "bubble.compare" ||
-      step.meta?.line === "bubble.swap"
-    ) {
-      next.highlights.cursor = [mi, mj];
-    }
+    next.highlights.cursor = [mi, mj];
   }
 
   for (const action of step.actions) {
@@ -64,7 +55,11 @@ export function applyStep(state: SortRunState, step: SortStep): SortRunState {
     }
   }
 
-  return next;
+  return {
+    ...next,
+    activeLine: step.meta?.line ?? next.activeLine,
+    meta: step.meta, // ✅ store meta for UI interpolation
+  };
 }
 
 export function makeArray(size: number, seed: number) {

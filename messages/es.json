@@ -38,6 +38,7 @@
       "play": "Reproducir",
       "pause": "Pausar"
     },
+
     "stats": {
       "title": "Estadísticas",
       "comparisons": "Comparaciones",
@@ -45,6 +46,7 @@
       "writes": "Escrituras",
       "steps": "Pasos"
     },
+
     "info": {
       "complexity": "Complejidad",
       "timeBest": "Mejor",
@@ -59,45 +61,7 @@
       "references": "Referencias",
       "more": "Más detalles"
     },
-    "bubble": {
-      "title": "Ordenamiento Burbuja",
-      "summary": "Compara elementos adyacentes y los intercambia si están en el orden incorrecto.",
-      "details": {
-        "whenToUse": [
-          "Principalmente educativo; casi no se usa en producción.",
-          "Aceptable para arreglos muy pequeños o casi ordenados (con optimización de salida temprana)."
-        ],
-        "pros": [
-          "Muy simple de implementar",
-          "In-place (O(1) de espacio extra)"
-        ],
-        "cons": ["Lento para entradas grandes (O(n²) en promedio/peor caso)"],
-        "complexity": {
-          "time": {
-            "best": "O(n) (con salida temprana)",
-            "average": "O(n²)",
-            "worst": "O(n²)"
-          },
-          "space": "O(1)",
-          "stable": "Sí",
-          "inPlace": "Sí"
-        },
-        "references": [
-          {
-            "label": "Wikipedia: Bubble sort",
-            "url": "https://en.wikipedia.org/wiki/Bubble_sort"
-          },
-          {
-            "label": "VisuAlgo (Ordenamiento)",
-            "url": "https://visualgo.net/en/sorting"
-          },
-          {
-            "label": "CP-Algorithms (Resumen)",
-            "url": "https://cp-algorithms.com/"
-          }
-        ]
-      }
-    },
+
     "canvas": {
       "legend": {
         "unsorted": "Sin ordenar",
@@ -106,29 +70,184 @@
         "sorted": "Ordenado"
       }
     },
+
     "status": {
       "waiting": "Esperando para iniciar…",
+      "processing": "Procesando…",
+      "done": "Ordenado.",
+
+      "compare": "Comparando {a} y {b}.",
+      "swap": "{left} es mayor que {right} → intercambiando.",
+
       "passStart": "Comenzando una nueva pasada.",
       "nextPair": "Avanzando al siguiente par adyacente.",
       "markSorted": "Esta barra está ahora en su posición final.",
-      "done": "Ordenado.",
-      "processing": "Procesando…",
-      "compare": "Comparando {a} y {b}.",
-      "swap": "{left} es mayor que {right} → intercambiando."
+
+      "recurse": "Ordenando recursivamente un subarreglo.",
+      "recurseLeft": "Ordenando recursivamente la partición izquierda.",
+      "recurseRight": "Ordenando recursivamente la partición derecha.",
+      "choosePivot": "Eligiendo un elemento pivote.",
+      "partition": "Particionando elementos alrededor del pivote."
     },
+
     "pseudocode": {
       "title": "Pseudocódigo",
-      "empty": "No hay pseudocódigo disponible",
+      "empty": "No hay pseudocódigo disponible"
+    },
+
+    "algorithms": {
       "bubble": {
-        "lines": {
-          "bubble_outer": "para i desde 0 hasta n-1",
-          "bubble_inner": "  para j desde 0 hasta n-i-2",
-          "bubble_compare": "    si arr[j] > arr[j+1]",
-          "bubble_swap": "      intercambiar arr[j], arr[j+1]"
+        "title": "Ordenamiento Burbuja",
+        "summary": "Compara elementos adyacentes y los intercambia si están en el orden incorrecto.",
+        "details": {
+          "whenToUse": [
+            "Principalmente educativo; casi no se usa en producción.",
+            "Aceptable para arreglos muy pequeños o casi ordenados (con optimización de salida temprana)."
+          ],
+          "pros": [
+            "Muy simple de implementar",
+            "In-place (O(1) de espacio extra)"
+          ],
+          "cons": ["Lento para entradas grandes (O(n²) en promedio/peor caso)"],
+          "complexity": {
+            "time": {
+              "best": "O(n) (con salida temprana)",
+              "average": "O(n²)",
+              "worst": "O(n²)"
+            },
+            "space": "O(1)",
+            "stable": "Sí",
+            "inPlace": "Sí"
+          },
+          "references": [
+            {
+              "label": "Wikipedia: Bubble sort",
+              "url": "https://en.wikipedia.org/wiki/Bubble_sort"
+            },
+            {
+              "label": "VisuAlgo (Ordenamiento)",
+              "url": "https://visualgo.net/en/sorting"
+            },
+            {
+              "label": "CP-Algorithms (Resumen)",
+              "url": "https://cp-algorithms.com/"
+            }
+          ]
+        },
+        "pseudocode": {
+          "title": "Pseudocódigo",
+          "empty": "No hay pseudocódigo disponible",
+          "order": ["outer", "inner", "compare", "swap"],
+          "lines": {
+            "outer": "para i desde 0 hasta n-1",
+            "inner": "  para j desde 0 hasta n-i-2",
+            "compare": "    si arr[j] > arr[j+1]",
+            "swap": "      intercambiar arr[j], arr[j+1]"
+          }
+        }
+      },
+
+      "quick": {
+        "title": "Ordenamiento Rápido (Quicksort)",
+        "summary": "Particiona el arreglo alrededor de un pivote y luego ordena recursivamente los subarreglos.",
+        "details": {
+          "whenToUse": [
+            "Excelente como ordenamiento general en memoria.",
+            "Muy rápido en promedio; común en la práctica."
+          ],
+          "pros": [
+            "Excelente rendimiento promedio",
+            "In-place (en implementaciones típicas)"
+          ],
+          "cons": [
+            "Peor caso O(n²) sin una buena estrategia de pivote",
+            "No es estable por defecto"
+          ],
+          "complexity": {
+            "time": {
+              "best": "O(n log n)",
+              "average": "O(n log n)",
+              "worst": "O(n²)"
+            },
+            "space": "O(log n) (recursión)",
+            "stable": "No",
+            "inPlace": "Sí"
+          },
+          "references": [
+            {
+              "label": "Wikipedia: Quicksort",
+              "url": "https://en.wikipedia.org/wiki/Quicksort"
+            }
+          ]
+        },
+        "pseudocode": {
+          "title": "Pseudocódigo",
+          "empty": "No hay pseudocódigo disponible",
+          "order": [
+            "choosePivot",
+            "partition",
+            "compare",
+            "swap",
+            "swapPivot",
+            "markSorted",
+            "recurseLeft",
+            "recurseRight",
+            "done"
+          ],
+          "lines": {
+            "choosePivot": "p = a[high]",
+            "partition": "i = low - 1",
+            "compare": "for j from low to high - 1: if a[j] < p",
+            "swap": "  i++; swap a[i], a[j]",
+            "swapPivot": "swap a[i + 1], a[high]",
+            "markSorted": "pivot is in final position",
+            "recurseLeft": "quicksort(low, i)",
+            "recurseRight": "quicksort(i + 2, high)",
+            "done": "done"
+          }
+        }
+      },
+
+      "merge": {
+        "title": "Ordenamiento por Mezcla (Merge sort)",
+        "summary": "Divide recursivamente el arreglo y luego combina (mezcla) las mitades ordenadas.",
+        "details": {
+          "whenToUse": [
+            "Cuando necesitas O(n log n) garantizado.",
+            "Buena opción si la estabilidad importa."
+          ],
+          "pros": ["Estable", "O(n log n) garantizado"],
+          "cons": [
+            "Requiere memoria extra para mezclar (versión típica con arreglos)"
+          ],
+          "complexity": {
+            "time": {
+              "best": "O(n log n)",
+              "average": "O(n log n)",
+              "worst": "O(n log n)"
+            },
+            "space": "O(n)",
+            "stable": "Sí",
+            "inPlace": "No"
+          },
+          "references": [
+            {
+              "label": "Wikipedia: Merge sort",
+              "url": "https://en.wikipedia.org/wiki/Merge_sort"
+            }
+          ]
+        },
+        "pseudocode": {
+          "lines": {
+            "split": "dividir el arreglo en mitades izquierda y derecha",
+            "recurse": "mergeSort(izquierda); mergeSort(derecha)",
+            "merge": "mezclar(izquierda, derecha) en el arreglo"
+          }
         }
       }
     }
   },
+
   "status": {
     "status": "estado:",
     "build": "build:",

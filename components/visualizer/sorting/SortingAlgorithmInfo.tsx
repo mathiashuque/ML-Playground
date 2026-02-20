@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 
 export function SortingAlgorithmInfo({ algorithmKey }: { algorithmKey: string }) {
-  const t = useTranslations("sorting");
+  const t = useTranslations("sorting.algorithms");
   const ti = useTranslations("sorting.info");
 
   const details = t.raw(`${algorithmKey}.details`) as {

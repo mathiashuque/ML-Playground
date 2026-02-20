@@ -38,6 +38,7 @@
       "play": "Play",
       "pause": "Pause"
     },
+
     "stats": {
       "title": "Stats",
       "comparisons": "Comparisons",
@@ -45,6 +46,7 @@
       "writes": "Writes",
       "steps": "Steps"
     },
+
     "info": {
       "complexity": "Complexity",
       "timeBest": "Best",
@@ -59,42 +61,7 @@
       "references": "References",
       "more": "More details"
     },
-    "bubble": {
-      "title": "Bubble Sort",
-      "summary": "Repeatedly compares adjacent elements and swaps them if they are in the wrong order.",
-      "details": {
-        "whenToUse": [
-          "Mostly educational; rarely used in production.",
-          "Okay for tiny arrays or nearly-sorted data (with early-exit optimization)."
-        ],
-        "pros": ["Very simple to implement", "In-place (O(1) extra space)"],
-        "cons": ["Slow on large inputs (O(n²) average/worst-case)"],
-        "complexity": {
-          "time": {
-            "best": "O(n) (with early-exit)",
-            "average": "O(n²)",
-            "worst": "O(n²)"
-          },
-          "space": "O(1)",
-          "stable": "Yes",
-          "inPlace": "Yes"
-        },
-        "references": [
-          {
-            "label": "Wikipedia: Bubble sort",
-            "url": "https://en.wikipedia.org/wiki/Bubble_sort"
-          },
-          {
-            "label": "VisuAlgo (Sorting)",
-            "url": "https://visualgo.net/en/sorting"
-          },
-          {
-            "label": "CP-Algorithms (Sorting overview)",
-            "url": "https://cp-algorithms.com/"
-          }
-        ]
-      }
-    },
+
     "canvas": {
       "legend": {
         "unsorted": "Unsorted",
@@ -103,29 +70,203 @@
         "sorted": "Sorted"
       }
     },
+
     "status": {
       "waiting": "Waiting to start…",
+      "processing": "Processing…",
+      "done": "Sorted.",
+      "compare": "Comparing {a} and {b}.",
+      "swap": "{left} is greater than {right} → swapping.",
       "passStart": "Starting a new pass.",
       "nextPair": "Moving to the next adjacent pair.",
       "markSorted": "This bar is now in its final position.",
-      "done": "Sorted.",
-      "processing": "Processing…",
-      "compare": "Comparing {a} and {b}.",
-      "swap": "{left} is greater than {right} → swapping."
+      "recurse": "Recursively sorting a subarray.",
+      "recurseLeft": "Recursively sorting the left partition.",
+      "recurseRight": "Recursively sorting the right partition.",
+      "choosePivot": "Choosing a pivot element.",
+      "partition": "Partitioning elements around the pivot."
     },
+
     "pseudocode": {
       "title": "Pseudocode",
-      "empty": "No pseudocode available",
+      "empty": "No pseudocode available"
+    },
+
+    "algorithms": {
       "bubble": {
-        "lines": {
-          "bubble_outer": "for i from 0 to n-1",
-          "bubble_inner": "  for j from 0 to n-i-2",
-          "bubble_compare": "    if arr[j] > arr[j+1]",
-          "bubble_swap": "      swap arr[j], arr[j+1]"
+        "title": "Bubble Sort",
+        "summary": "Repeatedly compares adjacent elements and swaps them if they are in the wrong order.",
+        "status": {
+          "outer": "Starting pass {pass}.",
+          "inner": "Checking adjacent pair.",
+          "compare": "Comparing {a} and {b}.",
+          "swap": "{left} is greater than {right} → swapping.",
+          "markSorted": "Element {value} is now sorted.",
+          "done": "Array sorted."
+        },
+        "details": {
+          "whenToUse": [
+            "Mostly educational; rarely used in production.",
+            "Okay for tiny arrays or nearly-sorted data (with early-exit optimization)."
+          ],
+          "pros": ["Very simple to implement", "In-place (O(1) extra space)"],
+          "cons": ["Slow on large inputs (O(n²) average/worst-case)"],
+          "complexity": {
+            "time": {
+              "best": "O(n) (with early-exit)",
+              "average": "O(n²)",
+              "worst": "O(n²)"
+            },
+            "space": "O(1)",
+            "stable": "Yes",
+            "inPlace": "Yes"
+          },
+          "references": [
+            {
+              "label": "Wikipedia: Bubble sort",
+              "url": "https://en.wikipedia.org/wiki/Bubble_sort"
+            },
+            {
+              "label": "VisuAlgo (Sorting)",
+              "url": "https://visualgo.net/en/sorting"
+            },
+            {
+              "label": "CP-Algorithms (Sorting overview)",
+              "url": "https://cp-algorithms.com/"
+            }
+          ]
+        },
+        "pseudocode": {
+          "title": "Pseudocode",
+          "empty": "No pseudocode available",
+          "order": ["outer", "inner", "compare", "swap"],
+          "lines": {
+            "outer": "for i from 0 to n-1",
+            "inner": "  for j from 0 to n-i-2",
+            "compare": "    if arr[j] > arr[j+1]",
+            "swap": "      swap arr[j], arr[j+1]"
+          }
+        }
+      },
+
+      "quick": {
+        "title": "Quick Sort",
+        "summary": "Partitions the array around a pivot element, then recursively sorts the resulting subarrays.",
+        "status": {
+          "choosePivot": "Choosing pivot {pivot}.",
+          "initI": "Initializing i pointer.",
+          "loopJ": "Scanning element {a} against pivot {pivot}.",
+          "compare": "Comparing {a} with pivot {pivot}.",
+          "swap": "Swapping {left} and {right}.",
+          "swapPivot": "Placing pivot in its final position.",
+          "markSorted": "Pivot {pivot} is now in its final position.",
+          "recurse": "Recursively sorting subarray.",
+          "recurseLeft": "Recursively sorting left partition.",
+          "recurseRight": "Recursively sorting right partition.",
+          "done": "Array sorted."
+        },
+        "details": {
+          "whenToUse": [
+            "Great general-purpose in-memory sorting algorithm.",
+            "Very fast on average and commonly used in real-world implementations."
+          ],
+          "pros": [
+            "Excellent average-case performance (O(n log n))",
+            "In-place in typical implementations"
+          ],
+          "cons": [
+            "Worst-case O(n²) with poor pivot selection",
+            "Not stable by default"
+          ],
+          "complexity": {
+            "time": {
+              "best": "O(n log n)",
+              "average": "O(n log n)",
+              "worst": "O(n²)"
+            },
+            "space": "O(log n) (recursion stack)",
+            "stable": "No",
+            "inPlace": "Yes"
+          },
+          "references": [
+            {
+              "label": "Wikipedia: Quicksort",
+              "url": "https://en.wikipedia.org/wiki/Quicksort"
+            },
+            {
+              "label": "VisuAlgo (Sorting)",
+              "url": "https://visualgo.net/en/sorting"
+            }
+          ]
+        },
+        "pseudocode": {
+          "title": "Pseudocode",
+          "empty": "No pseudocode available",
+          "order": [
+            "choosePivot",
+            "initI",
+            "loopJ",
+            "compare",
+            "swap",
+            "swapPivot",
+            "markSorted",
+            "recurseLeft",
+            "recurseRight",
+            "done"
+          ],
+          "lines": {
+            "choosePivot": "p = a[high]",
+            "initI": "i = low - 1",
+            "loopJ": "for j from low to high - 1",
+            "compare": "  if a[j] < p",
+            "swap": "    i++; swap a[i], a[j]",
+            "swapPivot": "swap a[i + 1], a[high]",
+            "markSorted": "pivot is in final position",
+            "recurseLeft": "quicksort(low, pivotIndex - 1)",
+            "recurseRight": "quicksort(pivotIndex + 1, high)",
+            "done": "done"
+          }
+        }
+      },
+
+      "merge": {
+        "title": "Merge Sort",
+        "summary": "Recursively splits the array, then merges sorted halves.",
+        "details": {
+          "whenToUse": [
+            "When you need guaranteed O(n log n) performance.",
+            "Good choice when stability matters."
+          ],
+          "pros": ["Stable", "Guaranteed O(n log n)"],
+          "cons": ["Requires extra memory for merging (typical array version)"],
+          "complexity": {
+            "time": {
+              "best": "O(n log n)",
+              "average": "O(n log n)",
+              "worst": "O(n log n)"
+            },
+            "space": "O(n)",
+            "stable": "Yes",
+            "inPlace": "No"
+          },
+          "references": [
+            {
+              "label": "Wikipedia: Merge sort",
+              "url": "https://en.wikipedia.org/wiki/Merge_sort"
+            }
+          ]
+        },
+        "pseudocode": {
+          "lines": {
+            "split": "split array into left and right halves",
+            "recurse": "mergeSort(left); mergeSort(right)",
+            "merge": "merge(left, right) into array"
+          }
         }
       }
     }
   },
+
   "status": {
     "status": "status:",
     "build": "build:",

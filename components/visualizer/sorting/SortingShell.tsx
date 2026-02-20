@@ -7,33 +7,88 @@ import { useSortingRun } from "@/hooks/useSortingRun";
 import { SortingPseudocode } from "@/components/visualizer/sorting/SortingPseudocode";
 import { SortingAlgorithmInfo } from "./SortingAlgorithmInfo";
 
+function safeT(
+  t: ReturnType<typeof useTranslations<"sorting">>,
+  key: string,
+  vars: Record<string, unknown>,
+  fallbackKey = "status.processing",
+) {
+  try {
+    const raw = t.raw(key);
+
+    if (typeof raw === "string") {
+      const needed = Array.from(raw.matchAll(/\{(\w+)\}/g)).map((m) => m[1]);
+
+      const missing = needed.filter((name) => vars[name] == null);
+      if (missing.length) {
+        console.debug("[status missing vars]", { key, missing, vars, raw });
+      }
+
+      const picked: Record<string, string | number | Date> = {};
+      for (const name of needed) {
+        picked[name] = (vars[name] ?? "…") as string | number | Date;
+      }
+
+      return t(key, picked);
+    }
+
+    return t(key, vars as Record<string, string | number | Date>);
+  } catch {
+    return t(fallbackKey);
+  }
+}
+
 function describe(
   t: ReturnType<typeof useTranslations<"sorting">>,
+  algorithmKey: string,
   run: {
     activeLine?: string;
     array: number[];
     highlights: { compare?: [number, number]; swap?: [number, number] };
+    meta?: Record<string, unknown>;
   },
 ) {
   const { activeLine, array } = run;
   const { compare, swap } = run.highlights;
 
-  if (swap) {
-    const [i, j] = swap;
-    return t("status.swap", { left: array[j], right: array[i] });
-  }
+  if (!activeLine) return t("status.waiting");
+
+  const stepName = activeLine.includes(".")
+    ? activeLine.split(".").pop()!
+    : activeLine;
+
+  const key = `algorithms.${algorithmKey}.status.${stepName}`;
+
+  const vars: Record<string, string | number | Date> = {};
+
+  const mi = typeof run.meta?.i === "number" ? run.meta.i : undefined;
 
   if (compare) {
-    const [i, j] = compare;
-    return t("status.compare", { a: array[i], b: array[j] });
+    vars.a = array[compare[0]];
+    vars.b = array[compare[1]];
+  } else if (mi !== undefined) {
+    vars.a = array[mi];
   }
 
-  if (!activeLine) return t("status.waiting");
-  if (activeLine === "bubble.outer") return t("status.passStart");
-  if (activeLine === "bubble.inner") return t("status.nextPair");
-  if (activeLine === "bubble.markSorted") return t("status.markSorted");
-  if (activeLine === "bubble.done") return t("status.done");
-  return t("status.processing");
+  if (swap) {
+    vars.left = array[swap[1]];
+    vars.right = array[swap[0]];
+  }
+
+  const pivotValue =
+    typeof run.meta?.pivotValue === "number" ? run.meta.pivotValue : undefined;
+
+  const pivotIndex =
+    typeof run.meta?.pivotIndex === "number" ? run.meta.pivotIndex : undefined;
+
+  // Prefer the explicit value, but fall back to reading from the array.
+  if (pivotValue !== undefined) {
+    vars.pivot = pivotValue;
+  } else if (pivotIndex !== undefined) {
+    vars.pivot = array[pivotIndex];
+  }
+
+  return safeT(t, key, vars);
 }
 
 export function SortingShell({ algorithmKey }: { algorithmKey: string }) {
@@ -53,7 +108,7 @@ export function SortingShell({ algorithmKey }: { algorithmKey: string }) {
     playPause,
   } = useSortingRun({ algorithmKey });
 
-  const statusText = describe(t, run);
+  const statusText = describe(t, algorithmKey, run);
 
   return (
     // SortingShell
@@ -71,7 +126,6 @@ export function SortingShell({ algorithmKey }: { algorithmKey: string }) {
         </div>
         {/* Right: bars + controls */}
         <div className="rounded-2xl border border-border bg-surface p-2 min-w-0 min-h-0 flex flex-col gap-1 overflow-auto">
-          
           <BarsCanvas
             array={run.array}
             compare={run.highlights.compare}
