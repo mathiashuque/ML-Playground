@@ -1,7 +1,16 @@
+/* eslint-disable react-hooks/static-components */
 "use client";
 
 import { useTranslations } from "next-intl";
 import { cn } from "@/components/navbar/utils";
+import {
+  Clock,
+  HardDrive,
+  CheckCircle2,
+  MoveHorizontal,
+  ThumbsUp,
+  ThumbsDown,
+} from "lucide-react";
 
 export function SortingAlgorithmInfo({ algorithmKey }: { algorithmKey: string }) {
   const t = useTranslations("sorting");
@@ -21,81 +30,137 @@ export function SortingAlgorithmInfo({ algorithmKey }: { algorithmKey: string })
 
   const c = details?.complexity;
 
+  const Chip = ({
+    icon: Icon,
+    label,
+    value,
+    tone = "neutral",
+  }: {
+    icon: React.ElementType;
+    label: string;
+    value?: string;
+    tone?: "neutral" | "good" | "bad";
+  }) => {
+    if (!value) return null;
+
+    const tones = {
+      neutral: "bg-muted/50 text-muted-foreground border-border/60",
+      good:
+        "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20",
+      bad:
+        "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/20",
+    } as const;
+
+    return (
+      <span
+        className={cn(
+          "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-mono",
+          tones[tone],
+        )}
+      >
+        <Icon className="h-3 w-3" />
+        <span className="opacity-70">{label}:</span>
+        <span className="text-foreground">{value}</span>
+      </span>
+    );
+  };
+
+  const Metric = ({
+    label,
+    value,
+  }: {
+    label: string;
+    value?: string;
+  }) => (
+    <div className="rounded-lg border border-border/60 bg-muted/30 px-2.5 py-1.5">
+      <div className="text-[9px] font-mono uppercase tracking-wide text-muted-foreground">
+        {label}
+      </div>
+      <div className="font-mono text-xs text-foreground">
+        {value ?? "—"}
+      </div>
+    </div>
+  );
+
   return (
-    <div className="rounded-2xl border border-border bg-surface p-4 space-y-2">
-      {/* Title + summary */}
-      <div>
-        <div className="text-xl font-mono text-slate-900 dark:text-slate-100">
-          {t(`${algorithmKey}.title`)}
+    <div className="rounded-xl border border-border bg-surface p-3 space-y-3">
+      {/* Top row */}
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="text-base font-mono font-semibold text-foreground truncate">
+            {t(`${algorithmKey}.title`)}
+          </div>
+          <p className="mt-1 text-xs text-muted-foreground line-clamp-2">
+            {t(`${algorithmKey}.summary`)}
+          </p>
         </div>
 
-        <p
-          className={cn(
-            "mt-1 text-sm text-slate-600 dark:text-slate-400 leading-snug",
-            "line-clamp-2", // reduce to 1 if you want even shorter
-          )}
-        >
-          {t(`${algorithmKey}.summary`)}
-        </p>
+        <div className="flex flex-col items-end gap-1">
+          <Chip
+            icon={CheckCircle2}
+            label={ti("stable")}
+            value={c?.stable}
+            tone={c?.stable?.toLowerCase() === "yes" ? "good" : "neutral"}
+          />
+          <Chip
+            icon={MoveHorizontal}
+            label={ti("inPlace")}
+            value={c?.inPlace}
+            tone={c?.inPlace?.toLowerCase() === "yes" ? "good" : "neutral"}
+          />
+        </div>
       </div>
 
       {/* Complexity row */}
-      <div className="text-xs font-mono text-slate-600 dark:text-slate-400 flex flex-wrap gap-x-4 gap-y-1">
-        <span>
-          {ti("timeBest")}:{" "}
-          <span className="text-slate-900 dark:text-slate-100">
-            {c?.time?.best ?? "—"}
-          </span>
-        </span>
-        <span>
-          {ti("timeAvg")}:{" "}
-          <span className="text-slate-900 dark:text-slate-100">
-            {c?.time?.average ?? "—"}
-          </span>
-        </span>
-        <span>
-          {ti("timeWorst")}:{" "}
-          <span className="text-slate-900 dark:text-slate-100">
-            {c?.time?.worst ?? "—"}
-          </span>
-        </span>
-        <span>
-          {ti("space")}:{" "}
-          <span className="text-slate-900 dark:text-slate-100">
-            {c?.space ?? "—"}
-          </span>
-        </span>
+      <div className="flex items-center gap-2 text-[10px] font-mono text-muted-foreground">
+        <Clock className="h-3.5 w-3.5" />
+        <span>{ti("complexity")}</span>
       </div>
 
-      {/* Notes row (optional) */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+        <Metric label={ti("timeBest")} value={c?.time?.best} />
+        <Metric label={ti("timeAvg")} value={c?.time?.average} />
+        <Metric label={ti("timeWorst")} value={c?.time?.worst} />
+        <div className="rounded-lg border border-border/60 bg-muted/30 px-2.5 py-1.5 flex items-center justify-between">
+          <div>
+            <div className="text-[9px] font-mono uppercase tracking-wide text-muted-foreground">
+              {ti("space")}
+            </div>
+            <div className="font-mono text-xs text-foreground">
+              {c?.space ?? "—"}
+            </div>
+          </div>
+          <HardDrive className="h-3.5 w-3.5 text-muted-foreground" />
+        </div>
+      </div>
+
+      {/* Notes (single compact row) */}
       {(details?.whenToUse?.[0] || details?.pros?.[0] || details?.cons?.[0]) && (
-        <div className="text-xs text-slate-600 dark:text-slate-400 leading-snug flex flex-wrap gap-x-4 gap-y-1">
+        <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
           {details?.whenToUse?.[0] && (
             <span>
-              <span className="font-mono text-[11px] text-slate-500">
+              <span className="font-mono opacity-70">
                 {ti("whenToUse")}:
               </span>{" "}
-              <span className="text-slate-700 dark:text-slate-300">
+              <span className="text-foreground/90">
                 {details.whenToUse[0]}
               </span>
             </span>
           )}
+
           {details?.pros?.[0] && (
-            <span>
-              <span className="font-mono text-[11px] text-slate-500">
-                {ti("pros")}:
-              </span>{" "}
-              <span className="text-slate-700 dark:text-slate-300">
+            <span className="inline-flex items-center gap-1">
+              <ThumbsUp className="h-3 w-3 text-emerald-500" />
+              <span className="text-foreground/90">
                 {details.pros[0]}
               </span>
             </span>
           )}
+
           {details?.cons?.[0] && (
-            <span>
-              <span className="font-mono text-[11px] text-slate-500">
-                {ti("cons")}:
-              </span>{" "}
-              <span className="text-slate-700 dark:text-slate-300">
+            <span className="inline-flex items-center gap-1">
+              <ThumbsDown className="h-3 w-3 text-rose-500" />
+              <span className="text-foreground/90">
                 {details.cons[0]}
               </span>
             </span>

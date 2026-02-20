@@ -46,6 +46,7 @@
       "steps": "Steps"
     },
     "info": {
+      "complexity": "Complexity",
       "timeBest": "Best",
       "timeAvg": "Average",
       "timeWorst": "Worst",
