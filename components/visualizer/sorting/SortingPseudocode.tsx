@@ -32,11 +32,10 @@ export function SortingPseudocode({ algorithmKey, activeLine }: Props) {
     : [{ id: "none", text: t("empty") }];
 
   return (
-    <div className="rounded-2xl border border-border bg-surface p-4 space-y-4">
+    <div className="rounded-2xl border border-border bg-surface p-4 flex flex-col w-full h-full">
       <div className="text-lg font-mono text-slate-900 dark:text-slate-100">
         {t("title")}
       </div>
-
       <div className="rounded-lg bg-slate-900/5 dark:bg-slate-800/40 p-3">
         <pre className="text-sm font-mono text-slate-800 dark:text-slate-200 leading-6">
           {lines.map((line) => (

@@ -3,7 +3,6 @@
 import { useTranslations } from "next-intl";
 import { BarsCanvas } from "./BarsCanvas";
 import { SortingControls } from "./SortingControls";
-import { SortingStats } from "./SortingStats";
 import { useSortingRun } from "@/hooks/useSortingRun";
 import { SortingPseudocode } from "@/components/visualizer/sorting/SortingPseudocode";
 import { SortingAlgorithmInfo } from "./SortingAlgorithmInfo";
@@ -57,30 +56,36 @@ export function SortingShell({ algorithmKey }: { algorithmKey: string }) {
   const statusText = describe(t, run);
 
   return (
-    <div className="space-y-6">
+    // SortingShell
+    <div className="space-y-4">
       <SortingAlgorithmInfo algorithmKey={algorithmKey} />
 
-      {/* 2 columns now: main (stretches) + pseudocode */}
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-4">
-        {/* Main card: bars on top, controls at bottom */}
-        <div className="rounded-2xl border border-border bg-surface p-4 flex flex-col min-w-0">
-          <div className="flex-1 min-h-90">
-            <BarsCanvas
-              array={run.array}
-              compare={run.highlights.compare}
-              swap={run.highlights.swap}
-              sorted={run.highlights.sorted}
-              cursor={run.highlights.cursor}
-              statusText={statusText}
-              size={size}
-              setSize={setSize}
-              speed={speed}
-              setSpeed={setSpeed}
-            />
-          </div>
+      <div className="grid grid-cols-1 lg:grid-cols-[auto_1fr] gap-4">
+        {" "}
+        {/* Left: pseudocode */}
+        <div className="min-h-0 flex">
+          <SortingPseudocode
+            algorithmKey={algorithmKey}
+            activeLine={run.activeLine}
+          />
+        </div>
+        {/* Right: bars + controls */}
+        <div className="rounded-2xl border border-border bg-surface p-2 min-w-0 min-h-0 flex flex-col gap-1 overflow-auto">
+          
+          <BarsCanvas
+            array={run.array}
+            compare={run.highlights.compare}
+            swap={run.highlights.swap}
+            sorted={run.highlights.sorted}
+            cursor={run.highlights.cursor}
+            statusText={statusText}
+            size={size}
+            setSize={setSize}
+            speed={speed}
+            setSpeed={setSpeed}
+          />
 
-          {/* Bottom controls area */}
-          <div className="mt-4 space-y-4">
+          <div className="shrink-0">
             <SortingControls
               isPlaying={isPlaying}
               onShuffle={shuffle}
@@ -91,11 +96,6 @@ export function SortingShell({ algorithmKey }: { algorithmKey: string }) {
             />
           </div>
         </div>
-
-        <SortingPseudocode
-          algorithmKey={algorithmKey}
-          activeLine={run.activeLine}
-        />
       </div>
     </div>
   );
