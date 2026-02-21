@@ -355,6 +355,68 @@
             "done": "done"
           }
         }
+      },
+      "selection": {
+        "title": "Selection Sort",
+        "summary": "Selects the smallest remaining element and places it into the next position.",
+        "status": {
+          "outer": "Selecting position {i} (searching minimum in the remaining range).",
+          "inner": "Scanning index {j}.",
+          "compare": "Comparing {a} and {b}.",
+          "newMin": "New minimum found at index {min}.",
+          "swap": "Swapping selected minimum into position {i}.",
+          "markSorted": "Position {i} is now fixed.",
+          "done": "Array sorted."
+        },
+        "details": {
+          "whenToUse": [
+            "Mostly educational; useful when minimizing swaps matters.",
+            "Okay for tiny arrays."
+          ],
+          "pros": ["Very simple", "Few swaps (O(n) swaps)"],
+          "cons": [
+            "Slow on large inputs (O(n²) comparisons)",
+            "Not stable by default"
+          ],
+          "complexity": {
+            "time": { "best": "O(n²)", "average": "O(n²)", "worst": "O(n²)" },
+            "space": "O(1)",
+            "stable": false,
+            "inPlace": true
+          },
+          "references": [
+            {
+              "label": "Wikipedia: Selection sort",
+              "url": "https://en.wikipedia.org/wiki/Selection_sort"
+            },
+            {
+              "label": "VisuAlgo (Sorting)",
+              "url": "https://visualgo.net/en/sorting"
+            }
+          ]
+        },
+        "pseudocode": {
+          "title": "Pseudocode",
+          "empty": "No pseudocode available",
+          "order": [
+            "outer",
+            "inner",
+            "compare",
+            "newMin",
+            "swap",
+            "markSorted",
+            "done"
+          ],
+          "lines": {
+            "outer": "for i from 0 to n-1",
+            "inner": "  min = i; for j from i+1 to n-1",
+            "compare": "    if a[j] < a[min]",
+            "newMin": "      min = j",
+            "swap": "  swap a[i], a[min]",
+            "markSorted": "  mark i as sorted",
+            "done": "done"
+          }
+        }
       }
     }
   },

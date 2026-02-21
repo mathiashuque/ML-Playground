@@ -359,6 +359,68 @@
             "done": "fin"
           }
         }
+      },
+      "selection": {
+        "title": "Ordenamiento por Selección",
+        "summary": "Selecciona el elemento más pequeño restante y lo coloca en la siguiente posición.",
+        "status": {
+          "outer": "Fijando la posición {i} (buscando el mínimo en el rango restante).",
+          "inner": "Revisando el índice {j}.",
+          "compare": "Comparando {a} y {b}.",
+          "newMin": "Nuevo mínimo encontrado en el índice {min}.",
+          "swap": "Intercambiando el mínimo seleccionado a la posición {i}.",
+          "markSorted": "La posición {i} ya quedó fija.",
+          "done": "Arreglo ordenado."
+        },
+        "details": {
+          "whenToUse": [
+            "Principalmente educativo; útil cuando quieres minimizar intercambios.",
+            "Aceptable para arreglos muy pequeños."
+          ],
+          "pros": ["Muy simple", "Pocos intercambios (O(n) intercambios)"],
+          "cons": [
+            "Lento para entradas grandes (O(n²) comparaciones)",
+            "No es estable por defecto"
+          ],
+          "complexity": {
+            "time": { "best": "O(n²)", "average": "O(n²)", "worst": "O(n²)" },
+            "space": "O(1)",
+            "stable": false,
+            "inPlace": true
+          },
+          "references": [
+            {
+              "label": "Wikipedia: Selection sort",
+              "url": "https://en.wikipedia.org/wiki/Selection_sort"
+            },
+            {
+              "label": "VisuAlgo (Ordenamiento)",
+              "url": "https://visualgo.net/en/sorting"
+            }
+          ]
+        },
+        "pseudocode": {
+          "title": "Pseudocódigo",
+          "empty": "No hay pseudocódigo disponible",
+          "order": [
+            "outer",
+            "inner",
+            "compare",
+            "newMin",
+            "swap",
+            "markSorted",
+            "done"
+          ],
+          "lines": {
+            "outer": "para i desde 0 hasta n-1",
+            "inner": "  min = i; para j desde i+1 hasta n-1",
+            "compare": "    si a[j] < a[min]",
+            "newMin": "      min = j",
+            "swap": "  intercambiar a[i], a[min]",
+            "markSorted": "  marcar i como ordenado",
+            "done": "fin"
+          }
+        }
       }
     }
   },

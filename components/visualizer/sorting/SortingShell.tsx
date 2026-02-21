@@ -109,6 +109,10 @@ function describe(
       ? (run.meta.value as number)
       : undefined;
 
+  const min =
+    typeof run.meta?.min === "number" ? (run.meta.min as number) : undefined;
+  if (min !== undefined) vars.min = min;
+
   const keyValue =
     typeof run.meta?.key === "number" ? (run.meta.key as number) : undefined;
   if (keyValue !== undefined) vars.key = keyValue;
