@@ -26,7 +26,10 @@ export const astar: PathfindingAlgorithm = {
     const startK = keyOf(start);
     const goalK = keyOf(goal);
 
-    function step(actions: PathStep["actions"], meta?: PathStep["meta"]): PathStep {
+    function step(
+      actions: PathStep["actions"],
+      meta?: PathStep["meta"],
+    ): PathStep {
       return { actions, meta };
     }
 
@@ -117,6 +120,7 @@ export const astar: PathfindingAlgorithm = {
     );
 
     while (frontier.length) {
+      yield step([], { line: "astar.loop" });
       const cur = popMinF()!;
       const curK = keyOf(cur);
 
@@ -208,7 +212,7 @@ export const astar: PathfindingAlgorithm = {
             yield step([{ type: "frontierAdd", pos: nb }], {
               line: "astar.frontierAdd",
               current: cur,
-              node: nbK,   // useful even if string says {to}
+              node: nbK, // useful even if string says {to}
               from: curK,
               to: nbK,
               g: tentativeG,

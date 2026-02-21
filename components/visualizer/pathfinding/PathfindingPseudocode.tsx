@@ -8,6 +8,80 @@ type Props = {
   activeLine?: string;
 };
 
+function mapStepToPseudocodeLine(algorithmKey: string, step?: string) {
+  if (!step) return undefined;
+
+  // step is already stripped ("dequeue", "visit", ...)
+  switch (algorithmKey) {
+    case "bfs": {
+      // Map runtime step names → pseudocode ids
+      const m: Record<string, string> = {
+        init: "init",
+        dequeue: "loop",
+        expand: "neighbors",
+        enqueue: "enqueue",
+        // Optional: pick which pseudocode line you want to highlight for these
+        visit: "loop",
+        found: "done",
+        setPath: "done",
+        noPath: "done",
+        done: "done",
+      };
+      return m[step];
+    }
+    case "dfs": {
+      const m: Record<string, string> = {
+        init: "init",
+        pop: "loop",
+        expand: "neighbors",
+        mark: "mark",
+        push: "push",
+        visit: "loop",
+        found: "done",
+        setPath: "done",
+        noPath: "done",
+        done: "done",
+      };
+      return m[step];
+    }
+    case "dijkstra": {
+      const m: Record<string, string> = {
+        init: "init",
+        extractMin: "extract", // v ← extract_min(pq)
+        expand: "neighbors", // for each neighbor u of v
+        frontierAdd: "relax", // close enough: discovered/update neighbor
+        relax: "relax",
+        visit: "extract", // still part of processing extracted node
+        found: "done",
+        setPath: "done",
+        noPath: "done",
+        done: "done",
+        // we'll handle loop separately (see below)
+      };
+      return m[step];
+    }
+    case "astar": {
+      const m: Record<string, string> = {
+        init: "init",
+        loop: "loop",
+        extractMin: "extract",
+        expand: "neighbors",
+        frontierAdd: "relax",
+        relax: "relax",
+        visit: "extract",
+        found: "done",
+        setPath: "done",
+        noPath: "done",
+        done: "done",
+      };
+      return m[step];
+    }
+
+    default:
+      return undefined;
+  }
+}
+
 function toMessageKey(lineId: string) {
   // next-intl keys can't contain "."
   return lineId.replaceAll(".", "_");
@@ -33,8 +107,13 @@ export function PathfindingPseudocode({ algorithmKey, activeLine }: Props) {
   }
 
   const lineIds = order ?? [];
-  const activeId = stripPrefix(activeLine);
+  const stepId = stripPrefix(activeLine);
 
+  // If the active step isn't a pseudocode id, map it.
+  const activePseudoId =
+    (stepId && lineIds.includes(stepId)
+      ? stepId
+      : mapStepToPseudocodeLine(algorithmKey, stepId)) ?? stepId;
   const lines =
     lineIds.length > 0
       ? lineIds.map((id) => ({
@@ -56,7 +135,7 @@ export function PathfindingPseudocode({ algorithmKey, activeLine }: Props) {
               key={line.id}
               className={cn(
                 "whitespace-pre rounded-md px-2",
-                line.id === activeId &&
+                line.id === activePseudoId &&
                   "bg-amber-300/40 dark:bg-amber-400/20 ring-1 ring-amber-400/40",
               )}
             >

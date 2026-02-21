@@ -19,12 +19,15 @@ export const dijkstra: PathfindingAlgorithm = {
 
     // Optional per-cell cost to ENTER that cell (common convention).
     // If absent, all cells cost 1 to enter.
-    const weights = (grid).weights as Map<string, number> | undefined;
+    const weights = grid.weights as Map<string, number> | undefined;
 
     const startK = keyOf(start);
     const goalK = keyOf(goal);
 
-    function step(actions: PathStep["actions"], meta?: PathStep["meta"]): PathStep {
+    function step(
+      actions: PathStep["actions"],
+      meta?: PathStep["meta"],
+    ): PathStep {
       return { actions, meta };
     }
 
@@ -100,6 +103,7 @@ export const dijkstra: PathfindingAlgorithm = {
     );
 
     while (frontier.length) {
+      yield step([], { line: "dijkstra.loop" });
       const cur = popMin()!;
       const curK = keyOf(cur);
 
@@ -170,6 +174,8 @@ export const dijkstra: PathfindingAlgorithm = {
         if (visited.has(nbK)) continue;
 
         const nd = curD + costToEnter(nb);
+
+        
 
         const old = dist.get(nbK);
         if (old === undefined || nd < old) {

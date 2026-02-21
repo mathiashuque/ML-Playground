@@ -21,7 +21,10 @@ export const dfs: PathfindingAlgorithm = {
     const startK = keyOf(start);
     const goalK = keyOf(goal);
 
-    function step(actions: PathStep["actions"], meta?: PathStep["meta"]): PathStep {
+    function step(
+      actions: PathStep["actions"],
+      meta?: PathStep["meta"],
+    ): PathStep {
       return { actions, meta };
     }
 
@@ -56,6 +59,7 @@ export const dfs: PathfindingAlgorithm = {
     );
 
     while (stack.length) {
+      yield step([], { line: "dfs.loop" });
       const cur = stack.pop()!;
       const curK = keyOf(cur);
 
@@ -115,6 +119,15 @@ export const dfs: PathfindingAlgorithm = {
         const nbK = keyOf(nb);
         if (walls.has(nbK)) continue;
         if (parent.has(nbK)) continue; // discovered already
+
+        // NEW: mark/discover neighbor (parent pointer)
+        yield step([], {
+          line: "dfs.mark",
+          current: cur,
+          node: nbK,
+          from: curK,
+          to: nbK,
+        });
 
         parent.set(nbK, curK);
         stack.push(nb);

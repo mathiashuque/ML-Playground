@@ -19,7 +19,10 @@ export const bfs: PathfindingAlgorithm = {
     const startK = keyOf(start);
     const goalK = keyOf(goal);
 
-    function step(actions: PathStep["actions"], meta?: PathStep["meta"]): PathStep {
+    function step(
+      actions: PathStep["actions"],
+      meta?: PathStep["meta"],
+    ): PathStep {
       return { actions, meta };
     }
 
@@ -54,6 +57,7 @@ export const bfs: PathfindingAlgorithm = {
     );
 
     while (q.length) {
+      yield step([], { line: "bfs.loop" });
       const cur = q.shift()!;
       const curK = keyOf(cur);
 
@@ -109,6 +113,15 @@ export const bfs: PathfindingAlgorithm = {
         const nbK = keyOf(nb);
         if (walls.has(nbK)) continue;
         if (parent.has(nbK)) continue; // discovered already
+
+        // NEW: mark/discover neighbor (parent pointer)
+        yield step([], {
+          line: "bfs.mark",
+          current: cur,
+          node: nbK,
+          from: curK,
+          to: nbK,
+        });
 
         parent.set(nbK, curK);
         q.push(nb);
