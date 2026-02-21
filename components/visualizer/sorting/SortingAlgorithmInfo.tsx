@@ -12,7 +12,11 @@ import {
   ThumbsDown,
 } from "lucide-react";
 
-export function SortingAlgorithmInfo({ algorithmKey }: { algorithmKey: string }) {
+export function SortingAlgorithmInfo({
+  algorithmKey,
+}: {
+  algorithmKey: string;
+}) {
   const t = useTranslations("sorting.algorithms");
   const ti = useTranslations("sorting.info");
 
@@ -45,10 +49,8 @@ export function SortingAlgorithmInfo({ algorithmKey }: { algorithmKey: string })
 
     const tones = {
       neutral: "bg-muted/50 text-muted-foreground border-border/60",
-      good:
-        "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20",
-      bad:
-        "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/20",
+      good: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20",
+      bad: "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/20",
     } as const;
 
     return (
@@ -65,20 +67,12 @@ export function SortingAlgorithmInfo({ algorithmKey }: { algorithmKey: string })
     );
   };
 
-  const Metric = ({
-    label,
-    value,
-  }: {
-    label: string;
-    value?: string;
-  }) => (
+  const Metric = ({ label, value }: { label: string; value?: string }) => (
     <div className="rounded-lg border border-border/60 bg-muted/30 px-2.5 py-1.5">
       <div className="text-[9px] font-mono uppercase tracking-wide text-muted-foreground">
         {label}
       </div>
-      <div className="font-mono text-xs text-foreground">
-        {value ?? "—"}
-      </div>
+      <div className="font-mono text-xs text-foreground">{value ?? "—"}</div>
     </div>
   );
 
@@ -99,14 +93,14 @@ export function SortingAlgorithmInfo({ algorithmKey }: { algorithmKey: string })
           <Chip
             icon={CheckCircle2}
             label={ti("stable")}
-            value={c?.stable}
-            tone={c?.stable?.toLowerCase() === "yes" ? "good" : "neutral"}
+            value={c?.stable ? ti("yes") : ti("no")}
+            tone={c?.stable ? "good" : "neutral"}
           />
           <Chip
             icon={MoveHorizontal}
             label={ti("inPlace")}
-            value={c?.inPlace}
-            tone={c?.inPlace?.toLowerCase() === "yes" ? "good" : "neutral"}
+            value={c?.inPlace ? ti("yes") : ti("no")}
+            tone={c?.inPlace ? "good" : "neutral"}
           />
         </div>
       </div>
@@ -135,34 +129,28 @@ export function SortingAlgorithmInfo({ algorithmKey }: { algorithmKey: string })
       </div>
 
       {/* Notes (single compact row) */}
-      {(details?.whenToUse?.[0] || details?.pros?.[0] || details?.cons?.[0]) && (
+      {(details?.whenToUse?.[0] ||
+        details?.pros?.[0] ||
+        details?.cons?.[0]) && (
         <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
           {details?.whenToUse?.[0] && (
             <span>
-              <span className="font-mono opacity-70">
-                {ti("whenToUse")}:
-              </span>{" "}
-              <span className="text-foreground/90">
-                {details.whenToUse[0]}
-              </span>
+              <span className="font-mono opacity-70">{ti("whenToUse")}:</span>{" "}
+              <span className="text-foreground/90">{details.whenToUse[0]}</span>
             </span>
           )}
 
           {details?.pros?.[0] && (
             <span className="inline-flex items-center gap-1">
               <ThumbsUp className="h-3 w-3 text-emerald-500" />
-              <span className="text-foreground/90">
-                {details.pros[0]}
-              </span>
+              <span className="text-foreground/90">{details.pros[0]}</span>
             </span>
           )}
 
           {details?.cons?.[0] && (
             <span className="inline-flex items-center gap-1">
               <ThumbsDown className="h-3 w-3 text-rose-500" />
-              <span className="text-foreground/90">
-                {details.cons[0]}
-              </span>
+              <span className="text-foreground/90">{details.cons[0]}</span>
             </span>
           )}
         </div>

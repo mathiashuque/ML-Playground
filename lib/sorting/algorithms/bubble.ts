@@ -14,11 +14,11 @@ export const bubbleSort: SortAlgorithm = {
     }
 
     for (let end = n - 1; end > 0; end--) {
-      yield step([], { line: "bubble.outer" });
+      const pass = n - end; // 1, 2, 3, ...
+      yield step([], { line: "bubble.outer", pass });
 
       for (let i = 0; i < end; i++) {
-        // ✅ inner cursor step
-        yield step([], { line: "bubble.inner", i, j: i + 1 });
+        yield step([], { line: "bubble.inner", i, j: i, cursorIndex: i });
 
         yield step([{ type: "compare", i, j: i + 1 }], {
           line: "bubble.compare",

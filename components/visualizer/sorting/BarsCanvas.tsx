@@ -10,19 +10,20 @@ export function BarsCanvas({
   compare,
   swap,
   sorted,
-  cursor,
   statusText,
-
   size,
   setSize,
   speed,
   setSpeed,
+  cursorIndex,
+  activeRange,
 }: {
   array: number[];
   compare?: [number, number];
   swap?: [number, number];
   sorted: Set<number>;
-  cursor?: [number, number];
+  cursorIndex?: number; // single bar
+  activeRange?: [number, number]; // segment boundaries
   statusText?: string;
 
   size: number;
@@ -179,7 +180,15 @@ export function BarsCanvas({
                 const isCompare = compare?.includes(idx);
                 const isSwap = swap?.includes(idx);
                 const isSorted = sorted.has(idx);
-                const isCursor = cursor?.includes(idx);
+                const isCursor = cursorIndex === idx;
+
+                const isRangeEdge =
+                  activeRange &&
+                  (idx === activeRange[0] || idx === activeRange[1]);
+
+                // optional: highlight full range subtly
+                const isInRange =
+                  activeRange && idx >= activeRange[0] && idx <= activeRange[1];
 
                 const state = isSwap
                   ? "swap"
@@ -205,6 +214,11 @@ export function BarsCanvas({
                       state === "compare" &&
                         "bg-amber-400 ring-2 ring-amber-300/70",
                       state === "swap" && "bg-red-500 ring-2 ring-red-400/70",
+
+                      // range visuals (independent of state)
+                      isInRange && "opacity-95",
+                      isRangeEdge &&
+                        "ring-1 ring-slate-500/40 dark:ring-slate-300/20",
                     )}
                     style={{ height: `${h}%` }}
                     title={`${v}`}

@@ -14,11 +14,17 @@ export function applyStep(state: SortRunState, step: SortStep): SortRunState {
     activeLine: step.meta?.line ?? state.activeLine,
   };
 
+  const mCursor = step.meta?.cursorIndex;
   const mi = step.meta?.i;
   const mj = step.meta?.j;
-  if (mi != null && mj != null) {
-    next.highlights.cursor = [mi, mj];
-  }
+
+  next.highlights.pointers =
+    mi != null || mj != null ? { i: mi, j: mj } : undefined;
+
+  if (mCursor != null) next.highlights.cursor = mCursor;
+  else if (mj != null) next.highlights.cursor = mj;
+  else if (mi != null) next.highlights.cursor = mi;
+  else next.highlights.cursor = undefined;
 
   for (const action of step.actions) {
     switch (action.type) {
@@ -74,6 +80,7 @@ export function makeRunFromArray(arr: number[]): SortRunState {
       compare: undefined,
       swap: undefined,
       cursor: undefined,
+      pointers: undefined,
       sorted: new Set(),
     },
     metrics: { comparisons: 0, swaps: 0, writes: 0, steps: 0 },

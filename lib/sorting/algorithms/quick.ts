@@ -21,54 +21,74 @@ export const quickSort: SortAlgorithm = {
 
       yield step([], {
         line: "quick.choosePivot",
-        i: low,
-        j: high,
+        i: low - 1,
+        j: low,
+        cursorIndex: pivotIndex,
         pivotIndex,
         pivotValue,
+        low,
+        high,
       });
 
-      yield step([], {
-        line: "quick.initI",
-        i: low,
-        j: high,
-        pivotIndex,
-        pivotValue,
-      });
       let i = low - 1;
 
       yield step([], {
-        line: "quick.loopJ",
-        i: low,
-        j: high - 1,
+        line: "quick.initI",
+        i,
         pivotIndex,
         pivotValue,
+        low,
+        high,
       });
+
       for (let j = low; j < high; j++) {
+        // show pointers (i boundary, j cursor) + pivot separately
         yield step([], {
           line: "quick.loopJ",
-          i: j,
-          j: pivotIndex,
+          i,
+          j, // ✅ actual scanning j
           pivotIndex,
           pivotValue,
+          low,
+          high,
         });
 
         yield step([{ type: "compare", i: j, j: pivotIndex }], {
           line: "quick.compare",
-          i: j,
-          j: pivotIndex,
+          i,
+          j, // ✅ actual scanning j
           pivotIndex,
           pivotValue,
+          low,
+          high,
         });
 
         if (a[j] < pivotValue) {
+          const prevI = i;
           i++;
+
+          // ✅ show i++ even if no swap happens
+          yield step([], {
+            line: "quick.incI",
+            prevI,
+            i,
+            j,
+            low,
+            high,
+            pivotIndex,
+            pivotValue,
+          });
 
           if (i !== j) {
             [a[i], a[j]] = [a[j], a[i]];
+
             yield step([{ type: "swap", i, j }], {
               line: "quick.swap",
+              prevI,
               i,
               j,
+              low,
+              high,
               pivotIndex,
               pivotValue,
             });
@@ -109,15 +129,18 @@ export const quickSort: SortAlgorithm = {
 
       // Single element is already sorted
       if (low === high) {
+        const pivotValue = a[low];
         yield step([{ type: "markSorted", index: low }], {
           line: "quick.markSorted",
           i: low,
           j: low,
+          pivotIndex: low,
+          pivotValue,
         });
         return;
       }
 
-      yield step([], { line: "quick.recurse", i: low, j: high });
+      //yield step([], { line: "quick.recurse", i: low, j: high });
 
       const p: number = yield* partition(low, high);
 

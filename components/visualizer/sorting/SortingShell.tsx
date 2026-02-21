@@ -62,6 +62,21 @@ function describe(
   const vars: Record<string, string | number | Date> = {};
 
   const mi = typeof run.meta?.i === "number" ? run.meta.i : undefined;
+  const mj = typeof run.meta?.j === "number" ? run.meta.j : undefined;
+  const low = typeof run.meta?.low === "number" ? run.meta.low : undefined;
+  const high = typeof run.meta?.high === "number" ? run.meta.high : undefined;
+
+  // ✅ NEW: previous i (before increment)
+  const prevI =
+    typeof run.meta?.prevI === "number"
+      ? (run.meta.prevI as number)
+      : undefined;
+
+  if (mi !== undefined) vars.i = mi;
+  if (prevI !== undefined) vars.prevI = prevI;
+  if (mj !== undefined) vars.j = mj;
+  if (low !== undefined) vars.low = low;
+  if (high !== undefined) vars.high = high;
 
   if (compare) {
     vars.a = array[compare[0]];
@@ -71,9 +86,14 @@ function describe(
   }
 
   if (swap) {
+    // NOTE: swap highlights are indices *after* the swap has been applied in applyStep
+    // Your current convention shows "left/right" based on post-swap array values.
     vars.left = array[swap[1]];
     vars.right = array[swap[0]];
   }
+
+  const pass = typeof run.meta?.pass === "number" ? run.meta.pass : undefined;
+  if (pass !== undefined) vars.pass = pass;
 
   const pivotValue =
     typeof run.meta?.pivotValue === "number" ? run.meta.pivotValue : undefined;
@@ -81,7 +101,6 @@ function describe(
   const pivotIndex =
     typeof run.meta?.pivotIndex === "number" ? run.meta.pivotIndex : undefined;
 
-  // Prefer the explicit value, but fall back to reading from the array.
   if (pivotValue !== undefined) {
     vars.pivot = pivotValue;
   } else if (pivotIndex !== undefined) {
@@ -110,6 +129,11 @@ export function SortingShell({ algorithmKey }: { algorithmKey: string }) {
 
   const statusText = describe(t, algorithmKey, run);
 
+  const activeRange =
+    run.meta?.low != null && run.meta?.high != null
+      ? ([run.meta.low as number, run.meta.high as number] as [number, number])
+      : undefined;
+
   return (
     // SortingShell
     <div className="space-y-4">
@@ -131,7 +155,8 @@ export function SortingShell({ algorithmKey }: { algorithmKey: string }) {
             compare={run.highlights.compare}
             swap={run.highlights.swap}
             sorted={run.highlights.sorted}
-            cursor={run.highlights.cursor}
+            cursorIndex={run.highlights.cursor}
+            activeRange={activeRange}
             statusText={statusText}
             size={size}
             setSize={setSize}

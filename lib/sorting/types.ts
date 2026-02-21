@@ -11,10 +11,11 @@ export type SortStep = {
     line?: string;
     i?: number;
     j?: number;
-
+    cursorIndex?: number;
     pivotIndex?: number;
     pivotValue?: number;
-
+    low?: number;
+    high?: number;
     [key: string]: unknown;
   };
 };
@@ -28,7 +29,8 @@ export type SortMetrics = {
 export type SortRunState = {
   array: number[];
   highlights: {
-    cursor?: [number, number];
+    cursor?: number;
+    pointers?: { i?: number; j?: number };
     compare?: [number, number];
     swap?: [number, number];
     sorted: Set<number>;
@@ -39,7 +41,7 @@ export type SortRunState = {
     writes: number;
     steps: number;
   };
-  activeLine?: string; // ✅ add this
+  activeLine?: string;
   meta?: SortStep["meta"];
 };
 

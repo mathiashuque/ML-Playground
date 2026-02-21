@@ -59,7 +59,9 @@
       "pros": "Ventajas",
       "cons": "Desventajas",
       "references": "Referencias",
-      "more": "Más detalles"
+      "more": "Más detalles",
+      "yes": "Sí",
+      "no": "No"
     },
 
     "canvas": {
@@ -75,14 +77,11 @@
       "waiting": "Esperando para iniciar…",
       "processing": "Procesando…",
       "done": "Ordenado.",
-
       "compare": "Comparando {a} y {b}.",
       "swap": "{left} es mayor que {right} → intercambiando.",
-
       "passStart": "Comenzando una nueva pasada.",
       "nextPair": "Avanzando al siguiente par adyacente.",
       "markSorted": "Esta barra está ahora en su posición final.",
-
       "recurse": "Ordenando recursivamente un subarreglo.",
       "recurseLeft": "Ordenando recursivamente la partición izquierda.",
       "recurseRight": "Ordenando recursivamente la partición derecha.",
@@ -99,6 +98,14 @@
       "bubble": {
         "title": "Ordenamiento Burbuja",
         "summary": "Compara elementos adyacentes y los intercambia si están en el orden incorrecto.",
+        "status": {
+          "outer": "Iniciando pasada {pass}.",
+          "inner": "Avanzo a la siguiente barra.",
+          "compare": "Comparando {a} y {b}.",
+          "swap": "{left} es mayor que {right} → intercambiando.",
+          "markSorted": "El elemento {value} ya está ordenado.",
+          "done": "Arreglo ordenado."
+        },
         "details": {
           "whenToUse": [
             "Principalmente educativo; casi no se usa en producción.",
@@ -116,8 +123,8 @@
               "worst": "O(n²)"
             },
             "space": "O(1)",
-            "stable": "Sí",
-            "inPlace": "Sí"
+            "stable": true,
+            "inPlace": false
           },
           "references": [
             {
@@ -150,17 +157,31 @@
       "quick": {
         "title": "Ordenamiento Rápido (Quicksort)",
         "summary": "Particiona el arreglo alrededor de un pivote y luego ordena recursivamente los subarreglos.",
+        "status": {
+          "choosePivot": "Eligiendo pivote {pivot}.",
+          "initI": "Inicializando el puntero i en {i}.",
+          "loopJ": "Moviendo el puntero j a {j}.",
+          "compare": "Verificando si {a} < {pivot}.",
+          "incI": "a[j] < pivote, así que i se mueve de {prevI} a {i}.",
+          "swap": "i != j, así que intercambiamos {left} y {right}.",
+          "swapPivot": "Colocando el pivote en su posición final.",
+          "markSorted": "El pivote {pivot} está ahora en su posición final.",
+          "recurse": "Ordenando recursivamente el subarreglo.",
+          "recurseLeft": "Ordenando recursivamente la partición izquierda.",
+          "recurseRight": "Ordenando recursivamente la partición derecha.",
+          "done": "Arreglo ordenado."
+        },
         "details": {
           "whenToUse": [
             "Excelente como ordenamiento general en memoria.",
             "Muy rápido en promedio; común en la práctica."
           ],
           "pros": [
-            "Excelente rendimiento promedio",
-            "In-place (en implementaciones típicas)"
+            "Excelente rendimiento promedio (O(n log n))",
+            "In-place en implementaciones típicas"
           ],
           "cons": [
-            "Peor caso O(n²) sin una buena estrategia de pivote",
+            "Peor caso O(n²) con una mala elección de pivote",
             "No es estable por defecto"
           ],
           "complexity": {
@@ -169,7 +190,7 @@
               "average": "O(n log n)",
               "worst": "O(n²)"
             },
-            "space": "O(log n) (recursión)",
+            "space": "O(log n) (pila de recursión)",
             "stable": "No",
             "inPlace": "Sí"
           },
@@ -177,6 +198,10 @@
             {
               "label": "Wikipedia: Quicksort",
               "url": "https://en.wikipedia.org/wiki/Quicksort"
+            },
+            {
+              "label": "VisuAlgo (Ordenamiento)",
+              "url": "https://visualgo.net/en/sorting"
             }
           ]
         },
@@ -185,8 +210,10 @@
           "empty": "No hay pseudocódigo disponible",
           "order": [
             "choosePivot",
-            "partition",
+            "initI",
+            "loopJ",
             "compare",
+            "incI",
             "swap",
             "swapPivot",
             "markSorted",
@@ -196,14 +223,16 @@
           ],
           "lines": {
             "choosePivot": "p = a[high]",
-            "partition": "i = low - 1",
-            "compare": "for j from low to high - 1: if a[j] < p",
-            "swap": "  i++; swap a[i], a[j]",
-            "swapPivot": "swap a[i + 1], a[high]",
-            "markSorted": "pivot is in final position",
-            "recurseLeft": "quicksort(low, i)",
-            "recurseRight": "quicksort(i + 2, high)",
-            "done": "done"
+            "initI": "i = low - 1",
+            "loopJ": "para j desde low hasta high - 1",
+            "compare": "  si a[j] < p",
+            "incI": "    i++",
+            "swap": "    si i != j: intercambiar a[i], a[j]",
+            "swapPivot": "intercambiar a[i + 1], a[high]",
+            "markSorted": "el pivote está en su posición final",
+            "recurseLeft": "quicksort(low, pivotIndex - 1)",
+            "recurseRight": "quicksort(pivotIndex + 1, high)",
+            "done": "fin"
           }
         }
       },
