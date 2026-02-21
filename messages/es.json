@@ -192,8 +192,8 @@
               "worst": "O(n²)"
             },
             "space": "O(log n) (pila de recursión)",
-            "stable": "No",
-            "inPlace": "Sí"
+            "stable": false,
+            "inPlace": true
           },
           "references": [
             {
@@ -501,6 +501,99 @@
           }
         }
       }
+    }
+  },
+
+  "pathfinding": {
+    "controls": {
+      "rows": "Filas",
+      "cols": "Columnas",
+      "speed": "Velocidad"
+    },
+    "info": {
+      "complexity": "Complejidad",
+      "timeBest": "Mejor",
+      "timeAvg": "Promedio",
+      "timeWorst": "Peor",
+      "space": "Espacio",
+      "whenToUse": "Cuándo usarlo",
+      "yes": "Sí",
+      "no": "No",
+      "optimal": "Óptimo",
+      "weighted": "Con pesos"
+    },
+    "algorithms": {
+      "bfs": {
+        "title": "Búsqueda en Anchura (BFS)",
+        "summary": "Explora la grilla por niveles usando una cola, garantizando el camino más corto en grafos no ponderados.",
+        "status": {
+          "init": "Iniciando BFS en {node}.",
+          "dequeue": "Expandiendo {node}.",
+          "visit": "Visitando {node}.",
+          "expand": "Revisando vecinos de {node}.",
+          "enqueue": "Agregando {to} a la frontera.",
+          "found": "Meta alcanzada.",
+          "setPath": "Reconstruyendo el camino.",
+          "noPath": "No se encontró un camino.",
+          "done": "Listo."
+        },
+        "details": {
+          "whenToUse": [
+            "Ideal para grillas sin pesos cuando necesitas el camino más corto."
+          ],
+          "pros": [
+            "Encuentra el camino más corto (sin pesos)",
+            "Simple y confiable"
+          ],
+          "cons": ["Puede explorar muchos nodos en áreas grandes"],
+          "complexity": {
+            "time": {
+              "best": "O(V+E)",
+              "average": "O(V+E)",
+              "worst": "O(V+E)"
+            },
+            "space": "O(V)",
+            "weighted": false,
+            "optimal": true
+          }
+        },
+        "pseudocode": {
+          "title": "Pseudocódigo",
+          "empty": "No hay pseudocódigo disponible",
+          "order": ["init", "loop", "neighbors", "mark", "enqueue", "done"],
+          "lines": {
+            "init": "cola ← [inicio]; padre[inicio] ← null",
+            "loop": "mientras cola no vacía: v ← sacar_frente(cola)",
+            "neighbors": "  por cada vecino u de v:",
+            "mark": "    si u no visto: padre[u] ← v",
+            "enqueue": "      agregar(cola, u)",
+            "done": "si se llegó a la meta: reconstruir camino"
+          }
+        }
+      }
+    },
+    "canvas": {
+      "legend": {
+        "empty": "Vacío",
+        "wall": "Muro",
+        "start": "Inicio",
+        "goal": "Meta",
+        "visited": "Visitado",
+        "frontier": "Frontera",
+        "path": "Camino",
+        "current": "Actual"
+      }
+    },
+    "status": {
+      "waiting": "Esperando para iniciar…",
+      "processing": "Procesando…",
+      "done": "Listo.",
+      "visit": "Visitando {node}.",
+      "enqueue": "Agregando {node} a la frontera.",
+      "dequeue": "Quitando {node} de la frontera.",
+      "relax": "Relajando arista {from} → {to} (nueva dist: {dist}).",
+      "found": "Camino encontrado.",
+      "noPath": "No se encontró un camino."
     }
   },
 

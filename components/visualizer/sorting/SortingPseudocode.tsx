@@ -45,9 +45,6 @@ export function SortingPseudocode({ algorithmKey, activeLine }: Props) {
         {t("pseudocode.title")}
       </div>
 
-      <div className="text-xs opacity-70">
-        activeLine: {activeLine} → {stripPrefix(activeLine)}
-      </div>
 
       <div className="rounded-lg bg-slate-900/5 dark:bg-slate-800/40 p-3">
         <pre className="text-sm font-mono text-slate-800 dark:text-slate-200 leading-6">

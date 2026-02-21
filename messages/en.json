@@ -497,6 +497,93 @@
     }
   },
 
+  "pathfinding": {
+    "controls": {
+      "rows": "Rows",
+      "cols": "Columns",
+      "speed": "Speed"
+    },
+    "info": {
+      "complexity": "Complexity",
+      "timeBest": "Best",
+      "timeAvg": "Average",
+      "timeWorst": "Worst",
+      "space": "Space",
+      "whenToUse": "When to use",
+      "yes": "Yes",
+      "no": "No",
+      "optimal": "Optimal",
+      "weighted": "Weighted"
+    },
+    "canvas": {
+      "legend": {
+        "empty": "Empty",
+        "wall": "Wall",
+        "start": "Start",
+        "goal": "Goal",
+        "visited": "Visited",
+        "frontier": "Frontier",
+        "path": "Path",
+        "current": "Current"
+      }
+    },
+    "status": {
+      "waiting": "Waiting to start…",
+      "processing": "Processing…",
+      "done": "Done."
+    },
+    "algorithms": {
+      "bfs": {
+        "title": "Breadth-First Search (BFS)",
+        "summary": "Explores the grid level by level using a queue, guaranteeing the shortest path in unweighted graphs.",
+        "status": {
+          "init": "Initializing BFS at {node}.",
+          "dequeue": "Expanding {node}.",
+          "visit": "Visiting {node}.",
+          "expand": "Checking neighbors of {node}.",
+          "enqueue": "Adding {to} to the frontier.",
+          "found": "Goal reached.",
+          "setPath": "Reconstructing the path.",
+          "noPath": "No path found.",
+          "done": "Done."
+        },
+        "details": {
+          "whenToUse": [
+            "Best for unweighted grids when you need the shortest path."
+          ],
+          "pros": [
+            "Finds the shortest path (unweighted)",
+            "Simple and reliable"
+          ],
+          "cons": ["Can explore many nodes in large open areas"],
+          "complexity": {
+            "time": {
+              "best": "O(V+E)",
+              "average": "O(V+E)",
+              "worst": "O(V+E)"
+            },
+            "space": "O(V)",
+            "weighted": false,
+            "optimal": true
+          }
+        },
+        "pseudocode": {
+          "title": "Pseudocode",
+          "empty": "No pseudocode available",
+          "order": ["init", "loop", "neighbors", "mark", "enqueue", "done"],
+          "lines": {
+            "init": "queue ← [start]; parent[start] ← null",
+            "loop": "while queue not empty: v ← pop_front(queue)",
+            "neighbors": "  for each neighbor u of v:",
+            "mark": "    if u not seen: parent[u] ← v",
+            "enqueue": "      push_back(queue, u)",
+            "done": "if goal reached: reconstruct path"
+          }
+        }
+      }
+    }
+  },
+
   "status": {
     "status": "status:",
     "build": "build:",
