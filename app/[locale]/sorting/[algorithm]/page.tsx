@@ -7,6 +7,7 @@ const SORTING_ALGORITHMS = new Set([
   "merge",
   "insertion",
   "selection",
+  "heap",
 ]);
 
 type Props = {

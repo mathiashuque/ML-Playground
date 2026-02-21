@@ -18,6 +18,7 @@
     "bfs": "BFS",
     "bubble": "Bubble",
     "dfs": "DFS",
+    "heap": "Heap",
     "dijkstra": "Dijkstra",
     "insertion": "Insertion",
     "kruskal": "Kruskal",
@@ -414,6 +415,81 @@
             "newMin": "      min = j",
             "swap": "  swap a[i], a[min]",
             "markSorted": "  mark i as sorted",
+            "done": "done"
+          }
+        }
+      },
+      "heap": {
+        "title": "Heap Sort",
+        "summary": "Builds a max-heap, then repeatedly moves the maximum element to the end.",
+        "status": {
+          "buildStart": "Building a max-heap.",
+          "heapifyNode": "Heapifying node at index {i}.",
+          "compareLeft": "Comparing parent {a} with left child {b}.",
+          "compareRight": "Comparing current largest {a} with right child {b}.",
+          "swapDown": "Swapping down to restore heap property.",
+          "siftStart": "Sifting down from index {root}.",
+          "siftDone": "Heap property satisfied at index {root}.",
+          "buildDone": "Max-heap built.",
+          "swapRoot": "Swapping max to position {j}.",
+          "markSorted": "Position {end} is now fixed.",
+          "fixHeap": "Restoring heap property in range [0, {high}].",
+          "done": "Array sorted."
+        },
+        "details": {
+          "whenToUse": [
+            "Good when you need guaranteed O(n log n) time and in-place behavior.",
+            "Useful when you want to avoid worst-case quicksort behavior."
+          ],
+          "pros": ["Guaranteed O(n log n) time", "In-place (O(1) extra space)"],
+          "cons": [
+            "Not stable",
+            "Often slower than quicksort in practice due to constant factors"
+          ],
+          "complexity": {
+            "time": {
+              "best": "O(n log n)",
+              "average": "O(n log n)",
+              "worst": "O(n log n)"
+            },
+            "space": "O(1)",
+            "stable": false,
+            "inPlace": true
+          },
+          "references": [
+            {
+              "label": "Wikipedia: Heapsort",
+              "url": "https://en.wikipedia.org/wiki/Heapsort"
+            },
+            {
+              "label": "VisuAlgo (Sorting)",
+              "url": "https://visualgo.net/en/sorting"
+            }
+          ]
+        },
+        "pseudocode": {
+          "title": "Pseudocode",
+          "empty": "No pseudocode available",
+          "order": [
+            "buildStart",
+            "heapifyNode",
+            "compareLeft",
+            "compareRight",
+            "swapDown",
+            "swapRoot",
+            "markSorted",
+            "fixHeap",
+            "done"
+          ],
+          "lines": {
+            "buildStart": "buildMaxHeap(a)",
+            "heapifyNode": "for i from floor(n/2)-1 down to 0: siftDown(i)",
+            "compareLeft": "if left < heapSize and a[left] > a[largest]",
+            "compareRight": "if right < heapSize and a[right] > a[largest]",
+            "swapDown": "swap a[root], a[largest]; root = largest",
+            "swapRoot": "swap a[0], a[end]",
+            "markSorted": "mark end as sorted",
+            "fixHeap": "siftDown(0) with heapSize = end",
             "done": "done"
           }
         }

@@ -4,6 +4,7 @@ import type { SortAlgorithm } from "../types";
 import { mergeSort } from "./merge";
 import { insertionSort } from "./insertion";
 import { selectionSort } from "./selection";
+import { heapSort } from "./heap";
 
 const registry: Record<string, SortAlgorithm> = {
   bubble: bubbleSort,
@@ -11,6 +12,7 @@ const registry: Record<string, SortAlgorithm> = {
   merge: mergeSort,
   insertion: insertionSort,
   selection: selectionSort,
+  heap: heapSort,
 };
 
 export function getSortingAlgorithm(key: string): SortAlgorithm {
