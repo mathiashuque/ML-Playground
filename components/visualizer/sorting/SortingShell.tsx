@@ -109,6 +109,10 @@ function describe(
       ? (run.meta.value as number)
       : undefined;
 
+  const keyValue =
+    typeof run.meta?.key === "number" ? (run.meta.key as number) : undefined;
+  if (keyValue !== undefined) vars.key = keyValue;
+
   if (mid === undefined && low !== undefined && high !== undefined) {
     vars.mid = Math.floor((low + high) / 2);
   }

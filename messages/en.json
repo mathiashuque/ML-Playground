@@ -302,6 +302,59 @@
             "done": "done"
           }
         }
+      },
+      "insertion": {
+        "title": "Insertion Sort",
+        "summary": "Builds a sorted prefix by inserting each new element into its correct position.",
+        "status": {
+          "pickKey": "Selecting key {key} at index {i}.",
+          "compare": "Comparing {a} and {b}.",
+          "shiftRight": "Shifting {value} to the right (to index {index}).",
+          "insertKey": "Inserting key {value} at index {index}.",
+          "markSorted": "Sorted prefix extended.",
+          "done": "Array sorted."
+        },
+        "details": {
+          "whenToUse": [
+            "Great for small arrays.",
+            "Very efficient on nearly-sorted data."
+          ],
+          "pros": [
+            "Simple",
+            "Stable",
+            "In-place",
+            "Fast on nearly-sorted inputs"
+          ],
+          "cons": ["Slow on large random inputs (O(n²) average/worst-case)"],
+          "complexity": {
+            "time": { "best": "O(n)", "average": "O(n²)", "worst": "O(n²)" },
+            "space": "O(1)",
+            "stable": true,
+            "inPlace": true
+          },
+          "references": [
+            {
+              "label": "Wikipedia: Insertion sort",
+              "url": "https://en.wikipedia.org/wiki/Insertion_sort"
+            },
+            {
+              "label": "VisuAlgo (Sorting)",
+              "url": "https://visualgo.net/en/sorting"
+            }
+          ]
+        },
+        "pseudocode": {
+          "title": "Pseudocode",
+          "empty": "No pseudocode available",
+          "order": ["pickKey", "compare", "shiftRight", "insertKey", "done"],
+          "lines": {
+            "pickKey": "for i from 1 to n-1: key = a[i]",
+            "compare": "  while j >= 0 and a[j] > key",
+            "shiftRight": "    a[j+1] = a[j]",
+            "insertKey": "  a[j+1] = key",
+            "done": "done"
+          }
+        }
       }
     }
   },

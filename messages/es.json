@@ -304,6 +304,61 @@
             "done": "fin"
           }
         }
+      },
+      "insertion": {
+        "title": "Ordenamiento por Inserción",
+        "summary": "Construye un prefijo ordenado insertando cada nuevo elemento en su posición correcta.",
+        "status": {
+          "pickKey": "Seleccionando la clave {key} en el índice {i}.",
+          "compare": "Comparando {a} y {b}.",
+          "shiftRight": "Desplazando {value} a la derecha (al índice {index}).",
+          "insertKey": "Insertando la clave {value} en el índice {index}.",
+          "markSorted": "Prefijo ordenado extendido.",
+          "done": "Arreglo ordenado."
+        },
+        "details": {
+          "whenToUse": [
+            "Ideal para arreglos pequeños.",
+            "Muy eficiente cuando los datos están casi ordenados."
+          ],
+          "pros": [
+            "Simple",
+            "Estable",
+            "In-place",
+            "Rápido con entradas casi ordenadas"
+          ],
+          "cons": [
+            "Lento en entradas grandes aleatorias (O(n²) en promedio/peor caso)"
+          ],
+          "complexity": {
+            "time": { "best": "O(n)", "average": "O(n²)", "worst": "O(n²)" },
+            "space": "O(1)",
+            "stable": true,
+            "inPlace": true
+          },
+          "references": [
+            {
+              "label": "Wikipedia: Insertion sort",
+              "url": "https://en.wikipedia.org/wiki/Insertion_sort"
+            },
+            {
+              "label": "VisuAlgo (Ordenamiento)",
+              "url": "https://visualgo.net/en/sorting"
+            }
+          ]
+        },
+        "pseudocode": {
+          "title": "Pseudocódigo",
+          "empty": "No hay pseudocódigo disponible",
+          "order": ["pickKey", "compare", "shiftRight", "insertKey", "done"],
+          "lines": {
+            "pickKey": "para i desde 1 hasta n-1: key = a[i]",
+            "compare": "  mientras j >= 0 y a[j] > key",
+            "shiftRight": "    a[j+1] = a[j]",
+            "insertKey": "  a[j+1] = key",
+            "done": "fin"
+          }
+        }
       }
     }
   },
