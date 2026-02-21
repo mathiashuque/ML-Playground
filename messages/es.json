@@ -236,18 +236,28 @@
           }
         }
       },
-
       "merge": {
         "title": "Ordenamiento por Mezcla (Merge sort)",
-        "summary": "Divide recursivamente el arreglo y luego combina (mezcla) las mitades ordenadas.",
+        "summary": "Divide recursivamente el arreglo y fusiona mitades ordenadas.",
+        "status": {
+          "split": "Dividiendo el rango [{low}, {high}].",
+          "recurseLeft": "Ordenando la mitad izquierda [{low}, {mid}].",
+          "recurseRight": "Ordenando la mitad derecha [{midPlus}, {high}].",
+          "mergeStart": "Fusionando [{low}, {mid}] y [{midPlus}, {high}].",
+          "compare": "Comparando {a} y {b}.",
+          "write": "Escribiendo {value} en la posición {index}.",
+          "mergeDone": "Rango fusionado [{low}, {high}].",
+          "done": "Arreglo ordenado."
+        },
         "details": {
           "whenToUse": [
-            "Cuando necesitas O(n log n) garantizado.",
-            "Buena opción si la estabilidad importa."
+            "Útil cuando necesitas un ordenamiento estable.",
+            "O(n log n) garantizado incluso en el peor caso."
           ],
-          "pros": ["Estable", "O(n log n) garantizado"],
+          "pros": ["Estable", "Tiempo O(n log n) predecible"],
           "cons": [
-            "Requiere memoria extra para mezclar (versión típica con arreglos)"
+            "Usa memoria extra (O(n))",
+            "No es in-place en implementaciones típicas"
           ],
           "complexity": {
             "time": {
@@ -256,21 +266,42 @@
               "worst": "O(n log n)"
             },
             "space": "O(n)",
-            "stable": "Sí",
-            "inPlace": "No"
+            "stable": true,
+            "inPlace": false
           },
           "references": [
             {
               "label": "Wikipedia: Merge sort",
               "url": "https://en.wikipedia.org/wiki/Merge_sort"
+            },
+            {
+              "label": "VisuAlgo (Ordenamiento)",
+              "url": "https://visualgo.net/en/sorting"
             }
           ]
         },
         "pseudocode": {
+          "title": "Pseudocódigo",
+          "empty": "No hay pseudocódigo disponible",
+          "order": [
+            "split",
+            "recurseLeft",
+            "recurseRight",
+            "mergeStart",
+            "compare",
+            "write",
+            "mergeDone",
+            "done"
+          ],
           "lines": {
-            "split": "dividir el arreglo en mitades izquierda y derecha",
-            "recurse": "mergeSort(izquierda); mergeSort(derecha)",
-            "merge": "mezclar(izquierda, derecha) en el arreglo"
+            "split": "mergesort(low, high)",
+            "recurseLeft": "  mergesort(low, mid)",
+            "recurseRight": "  mergesort(mid+1, high)",
+            "mergeStart": "  merge(low, mid, high)",
+            "compare": "  si left[i] <= right[j]",
+            "write": "    a[k] = left[i] (si no right[j])",
+            "mergeDone": "  rango fusionado",
+            "done": "fin"
           }
         }
       }

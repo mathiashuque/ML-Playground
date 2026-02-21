@@ -1,7 +1,7 @@
 export type SortAction =
   | { type: "compare"; i: number; j: number }
   | { type: "swap"; i: number; j: number }
-  | { type: "set"; index: number; value: number } // useful for merge sort later
+  | { type: "write"; index: number; value: number; from?: "left" | "right" }
   | { type: "markSorted"; index: number }
   | { type: "done" };
 

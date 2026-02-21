@@ -41,7 +41,7 @@ export function applyStep(state: SortRunState, step: SortStep): SortRunState {
         break;
       }
 
-      case "set":
+      case "write":
         next.metrics.writes += 1;
         next.array[action.index] = action.value;
         break;

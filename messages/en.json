@@ -236,14 +236,27 @@
 
       "merge": {
         "title": "Merge Sort",
-        "summary": "Recursively splits the array, then merges sorted halves.",
+        "summary": "Recursively splits the array and merges sorted halves.",
+        "status": {
+          "split": "Splitting range [{low}, {high}].",
+          "recurseLeft": "Sorting left half [{low}, {mid}].",
+          "recurseRight": "Sorting right half [{midPlus}, {high}].",
+          "mergeStart": "Merging halves [{low}, {mid}] and [{midPlus}, {high}].",
+          "compare": "Comparing {a} and {b}.",
+          "write": "Writing {value} into position {index}.",
+          "mergeDone": "Merged range [{low}, {high}].",
+          "done": "Array sorted."
+        },
         "details": {
           "whenToUse": [
-            "When you need guaranteed O(n log n) performance.",
-            "Good choice when stability matters."
+            "Good when you need stable sorting.",
+            "Reliable O(n log n) time even in worst case."
           ],
-          "pros": ["Stable", "Guaranteed O(n log n)"],
-          "cons": ["Requires extra memory for merging (typical array version)"],
+          "pros": ["Stable", "Predictable O(n log n) time"],
+          "cons": [
+            "Uses extra memory (O(n))",
+            "Not in-place in typical implementations"
+          ],
           "complexity": {
             "time": {
               "best": "O(n log n)",
@@ -251,21 +264,42 @@
               "worst": "O(n log n)"
             },
             "space": "O(n)",
-            "stable": "Yes",
-            "inPlace": "No"
+            "stable": true,
+            "inPlace": false
           },
           "references": [
             {
               "label": "Wikipedia: Merge sort",
               "url": "https://en.wikipedia.org/wiki/Merge_sort"
+            },
+            {
+              "label": "VisuAlgo (Sorting)",
+              "url": "https://visualgo.net/en/sorting"
             }
           ]
         },
         "pseudocode": {
+          "title": "Pseudocode",
+          "empty": "No pseudocode available",
+          "order": [
+            "split",
+            "recurseLeft",
+            "recurseRight",
+            "mergeStart",
+            "compare",
+            "write",
+            "mergeDone",
+            "done"
+          ],
           "lines": {
-            "split": "split array into left and right halves",
-            "recurse": "mergeSort(left); mergeSort(right)",
-            "merge": "merge(left, right) into array"
+            "split": "mergesort(low, high)",
+            "recurseLeft": "  mergesort(low, mid)",
+            "recurseRight": "  mergesort(mid+1, high)",
+            "mergeStart": "  merge(low, mid, high)",
+            "compare": "  if left[i] <= right[j]",
+            "write": "    a[k] = left[i] (else right[j])",
+            "mergeDone": "  merged range",
+            "done": "done"
           }
         }
       }

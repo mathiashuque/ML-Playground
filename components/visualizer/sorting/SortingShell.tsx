@@ -92,6 +92,34 @@ function describe(
     vars.right = array[swap[0]];
   }
 
+  const mid =
+    typeof run.meta?.mid === "number" ? (run.meta.mid as number) : undefined;
+  const midPlus =
+    typeof run.meta?.midPlus === "number"
+      ? (run.meta.midPlus as number)
+      : undefined;
+
+  const index =
+    typeof run.meta?.index === "number"
+      ? (run.meta.index as number)
+      : undefined;
+
+  const value =
+    typeof run.meta?.value === "number"
+      ? (run.meta.value as number)
+      : undefined;
+
+  if (mid === undefined && low !== undefined && high !== undefined) {
+    vars.mid = Math.floor((low + high) / 2);
+  }
+  if (vars.mid != null && vars.midPlus == null) {
+    vars.midPlus = (vars.mid as number) + 1;
+  }
+  if (mid !== undefined) vars.mid = mid;
+  if (midPlus !== undefined) vars.midPlus = midPlus;
+  if (index !== undefined) vars.index = index;
+  if (value !== undefined) vars.value = value;
+
   const pass = typeof run.meta?.pass === "number" ? run.meta.pass : undefined;
   if (pass !== undefined) vars.pass = pass;
 
