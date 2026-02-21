@@ -22,37 +22,6 @@ function getStatusKey(algorithmKey: string, activeLine: string): string {
   return `algorithms.${algorithmKey}.status.${stepName}`;
 }
 
-export function safeT(
-  t: TPath,
-  key: string,
-  vars: Record<string, unknown>,
-  fallbackKey = "status.processing",
-) {
-  try {
-    const raw = t.raw(key);
-
-    if (typeof raw === "string") {
-      const needed = Array.from(raw.matchAll(/\{(\w+)\}/g)).map((m) => m[1]);
-
-      const missing = needed.filter((name) => vars[name] == null);
-      if (missing.length) {
-        console.debug("[path status missing vars]", { key, missing, vars, raw });
-      }
-
-      const picked: Record<string, string | number | Date> = {};
-      for (const name of needed) {
-        picked[name] = (vars[name] ?? "…") as string | number | Date;
-      }
-
-      return t(key, picked);
-    }
-
-    return t(key, vars as Record<string, string | number | Date>);
-  } catch {
-    return t(fallbackKey);
-  }
-}
-
 function numberFromMeta(
   meta: DescribePathRun["meta"],
   key: string,
@@ -100,6 +69,9 @@ function extractVars(run: DescribePathRun): Record<string, string | number | Dat
   addIfNum(vars, meta, "dist");
   addIfNum(vars, meta, "newDist");
   addIfNum(vars, meta, "cost");
+  addIfNum(vars, meta, "g");
+  addIfNum(vars, meta, "h");
+  addIfNum(vars, meta, "f");
 
   // Grid coordinates (either as numbers or string keys)
   addIfNum(vars, meta, "r");
@@ -114,19 +86,24 @@ function extractVars(run: DescribePathRun): Record<string, string | number | Dat
   addIfStr(vars, meta, "from");
   addIfStr(vars, meta, "to");
 
-  // If node/from/to aren't provided, synthesize them from coords or current
+  // Prefer explicit current from meta/current
+  const cur =
+    (meta?.current as { r: number; c: number } | undefined) ??
+    run.current;
+
+  // If node isn't provided, synthesize it from (r,c) or current
   const r = typeof vars.r === "number" ? vars.r : undefined;
   const c = typeof vars.c === "number" ? vars.c : undefined;
 
   if (vars.node == null) {
     if (r != null && c != null) vars.node = `${r},${c}`;
     else {
-      const cur = (meta?.current as { r: number; c: number } | undefined) ?? run.current;
       const s = posToString(cur);
       if (s) vars.node = s;
     }
   }
 
+  // If from/to aren't provided, synthesize them from coords
   const fromR = typeof vars.fromR === "number" ? vars.fromR : undefined;
   const fromC = typeof vars.fromC === "number" ? vars.fromC : undefined;
   const toR = typeof vars.toR === "number" ? vars.toR : undefined;
@@ -136,6 +113,45 @@ function extractVars(run: DescribePathRun): Record<string, string | number | Dat
   if (vars.to == null && toR != null && toC != null) vars.to = `${toR},${toC}`;
 
   return vars;
+}
+
+/**
+ * Safe translator for status strings. Avoids throwing on missing ICU vars.
+ * If a variable is needed but missing, uses `missingPlaceholder` (default "?").
+ */
+export function safeT(
+  t: TPath,
+  key: string,
+  vars: Record<string, unknown>,
+  fallbackKey = "status.processing",
+  missingPlaceholder: string = "?",
+) {
+  try {
+    const raw = t.raw(key);
+
+    if (typeof raw === "string") {
+      const needed = Array.from(raw.matchAll(/\{(\w+)\}/g)).map((m) => m[1]);
+
+      const missing = needed.filter((name) => vars[name] == null);
+      if (missing.length) {
+        console.debug("[path status missing vars]", { key, missing, vars, raw });
+      }
+
+      const picked: Record<string, string | number | Date> = {};
+      for (const name of needed) {
+        const v = vars[name];
+
+        // If missing, avoid "…" and use a cleaner placeholder
+        picked[name] = (v ?? missingPlaceholder) as string | number | Date;
+      }
+
+      return t(key, picked);
+    }
+
+    return t(key, vars as Record<string, string | number | Date>);
+  } catch {
+    return t(fallbackKey);
+  }
 }
 
 export function describePathfindingStatus(
@@ -148,5 +164,7 @@ export function describePathfindingStatus(
   const key = getStatusKey(algorithmKey, run.activeLine);
   const vars = extractVars(run);
 
-  return safeT(t, key, vars);
+  // If the message expects {node} and we STILL don't have one,
+  // avoid ellipses and use a consistent placeholder.
+  return safeT(t, key, vars, "status.processing", "?");
 }

@@ -580,6 +580,162 @@
             "done": "if goal reached: reconstruct path"
           }
         }
+      },
+      "dfs": {
+        "title": "Depth-First Search (DFS)",
+        "summary": "Explores as far as possible along each branch using a stack, not guaranteeing the shortest path in unweighted graphs.",
+        "status": {
+          "init": "Initializing DFS at {node}.",
+          "pop": "Exploring {node}.",
+          "visit": "Visiting {node}.",
+          "expand": "Checking neighbors of {node}.",
+          "push": "Adding {to} to the frontier.",
+          "found": "Goal reached.",
+          "setPath": "Reconstructing the path.",
+          "noPath": "No path found.",
+          "done": "Done."
+        },
+        "details": {
+          "whenToUse": [
+            "Useful when you want any path quickly and memory usage matters more than optimality."
+          ],
+          "pros": [
+            "Often uses less memory than BFS in wide open areas",
+            "Simple and fast to implement"
+          ],
+          "cons": [
+            "Does not guarantee the shortest path",
+            "Can get deep in unhelpful branches without finding the goal quickly"
+          ],
+          "complexity": {
+            "time": {
+              "best": "O(V+E)",
+              "average": "O(V+E)",
+              "worst": "O(V+E)"
+            },
+            "space": "O(V)",
+            "weighted": false,
+            "optimal": false
+          }
+        },
+        "pseudocode": {
+          "title": "Pseudocode",
+          "empty": "No pseudocode available",
+          "order": ["init", "loop", "neighbors", "mark", "push", "done"],
+          "lines": {
+            "init": "stack ← [start]; parent[start] ← null",
+            "loop": "while stack not empty: v ← pop(stack)",
+            "neighbors": "  for each neighbor u of v:",
+            "mark": "    if u not seen: parent[u] ← v",
+            "push": "      push(stack, u)",
+            "done": "if goal reached: reconstruct path"
+          }
+        }
+      },
+      "dijkstra": {
+        "title": "Dijkstra's Algorithm",
+        "summary": "Expands the closest unvisited node by total cost, guaranteeing the lowest-cost path when all weights are non-negative.",
+        "status": {
+          "init": "Initializing Dijkstra at {node}.",
+          "extractMin": "Selecting the closest frontier node: {node}.",
+          "visit": "Finalizing {node}.",
+          "expand": "Relaxing neighbors of {node}.",
+          "frontierAdd": "Adding {to} to the frontier.",
+          "relax": "Updating best cost to {to}.",
+          "found": "Goal reached with lowest cost.",
+          "setPath": "Reconstructing the path.",
+          "noPath": "No path found.",
+          "done": "Done."
+        },
+        "details": {
+          "whenToUse": [
+            "Best when moves have different non-negative costs (weighted grids).",
+            "Use instead of BFS when not all edges have the same cost."
+          ],
+          "pros": [
+            "Finds the lowest-cost path (non-negative weights)",
+            "Works for both weighted and unweighted grids"
+          ],
+          "cons": [
+            "Slower than BFS on unweighted grids",
+            "Without a priority queue, can be expensive on large grids"
+          ],
+          "complexity": {
+            "time": {
+              "best": "O((V+E) log V)",
+              "average": "O((V+E) log V)",
+              "worst": "O((V+E) log V)"
+            },
+            "space": "O(V)",
+            "weighted": true,
+            "optimal": true
+          }
+        },
+        "pseudocode": {
+          "title": "Pseudocode",
+          "empty": "No pseudocode available",
+          "order": ["init", "loop", "extract", "neighbors", "relax", "done"],
+          "lines": {
+            "init": "dist[start] ← 0; pq ← {(0, start)}; parent[start] ← null",
+            "loop": "while pq not empty:",
+            "extract": "  v ← extract_min(pq)",
+            "neighbors": "  for each neighbor u of v:",
+            "relax": "    if dist[v] + w(v,u) < dist[u]: update dist[u] and parent[u]",
+            "done": "if goal extracted: reconstruct path"
+          }
+        }
+      },
+      "astar": {
+        "title": "A* Search",
+        "summary": "Uses Dijkstra plus a heuristic to prioritize nodes closer to the goal, finding an optimal path with an admissible heuristic and non-negative weights.",
+        "status": {
+          "init": "Initializing A* at {node}.",
+          "extractMin": "Selecting the best frontier node: {node}.",
+          "visit": "Finalizing {node}.",
+          "expand": "Evaluating neighbors of {node}.",
+          "frontierAdd": "Adding {to} to the frontier.",
+          "relax": "Updating best route to {to}.",
+          "found": "Goal reached with optimal cost.",
+          "setPath": "Reconstructing the path.",
+          "noPath": "No path found.",
+          "done": "Done."
+        },
+        "details": {
+          "whenToUse": [
+            "Best for weighted grids when you want the optimal path faster than Dijkstra (with a good heuristic)."
+          ],
+          "pros": [
+            "Optimal with an admissible heuristic",
+            "Typically explores fewer nodes than Dijkstra"
+          ],
+          "cons": [
+            "Requires a heuristic (bad heuristics reduce benefits)",
+            "Still can be expensive on large grids"
+          ],
+          "complexity": {
+            "time": {
+              "best": "O((V+E) log V)",
+              "average": "O((V+E) log V)",
+              "worst": "O((V+E) log V)"
+            },
+            "space": "O(V)",
+            "weighted": true,
+            "optimal": true
+          }
+        },
+        "pseudocode": {
+          "title": "Pseudocode",
+          "empty": "No pseudocode available",
+          "order": ["init", "loop", "extract", "neighbors", "relax", "done"],
+          "lines": {
+            "init": "g[start] ← 0; f[start] ← h(start); open ← [start]; parent[start] ← null",
+            "loop": "while open not empty:",
+            "extract": "  v ← node in open with smallest f[v]",
+            "neighbors": "  for each neighbor u of v:",
+            "relax": "    if g[v] + w(v,u) < g[u]: parent[u] ← v; update g[u] and f[u]",
+            "done": "if goal selected: reconstruct path"
+          }
+        }
       }
     }
   },

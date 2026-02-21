@@ -29,13 +29,19 @@ export type PathRunState = {
 };
 
 export type PathStepMeta = {
-  line?: string;
-  current?: GridPos;
-  // anything else you want to interpolate in status strings:
-  node?: string; // e.g. "3,7"
+  line: string;
+  node?: string;
   from?: string;
   to?: string;
+  current?: { r: number; c: number };
+
+  // Optional numeric fields for Dijkstra/A*
   dist?: number;
+  newDist?: number;
+  cost?: number;
+  g?: number;
+  h?: number;
+  f?: number;
 };
 
 export type PathStep = {

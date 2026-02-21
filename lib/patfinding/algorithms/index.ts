@@ -13,8 +13,11 @@ export type PathfindingAlgorithm = {
 };
 
 import { bfs } from "./bfs";
+import { dfs } from "./dfs";
+import { dijkstra } from "./dijkstra";
+import { astar } from "./AStar";
 
-const ALL = [bfs];
+const ALL = [bfs, dfs, dijkstra, astar];
 
 export function getPathfindingAlgorithm(key: string) {
   return ALL.find((a) => a.key === key) ?? bfs;

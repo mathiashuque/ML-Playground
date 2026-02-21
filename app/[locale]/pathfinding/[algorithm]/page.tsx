@@ -2,7 +2,7 @@ import { PathfindingShell } from "@/components/visualizer/pathfinding/Pathfindin
 import { notFound } from "next/navigation";
 
 
-const PATHFINDING_ALGORITHMS = new Set(["dfs", "bfs", "dijkstra"]);
+const PATHFINDING_ALGORITHMS = new Set(["dfs", "bfs", "dijkstra", "astar"]);
 
 type Props = {
   params: Promise<{ algorithm: string }>;
