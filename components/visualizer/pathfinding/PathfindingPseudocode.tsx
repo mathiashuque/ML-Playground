@@ -129,20 +129,30 @@ export function PathfindingPseudocode({ algorithmKey, activeLine }: Props) {
       </div>
 
       <div className="rounded-lg bg-slate-900/5 dark:bg-slate-800/40 p-3 mt-3">
-        <pre className="text-sm font-mono text-slate-800 dark:text-slate-200 leading-6">
-          {lines.map((line) => (
-            <div
-              key={line.id}
-              className={cn(
-                "whitespace-pre rounded-md px-2",
-                line.id === activePseudoId &&
-                  "bg-amber-300/40 dark:bg-amber-400/20 ring-1 ring-amber-400/40",
-              )}
-            >
-              {line.text}
-            </div>
-          ))}
-        </pre>
+        <div className="rounded-lg bg-slate-900/5 dark:bg-slate-800/40 p-3 mt-3">
+          <div
+            className={cn(
+              "overflow-x-auto scrollbar-none", // or scrollbar-pretty
+              "max-w-full",
+            )}
+          >
+            <code className="block text-sm font-mono text-slate-800 dark:text-slate-200 leading-6">
+              {lines.map((line) => (
+                <div
+                  key={line.id}
+                  className={cn(
+                    "whitespace-pre rounded-md px-2",
+                    "min-w-max", // important: content defines width so it can overflow/scroll
+                    line.id === activePseudoId &&
+                      "bg-amber-300/40 dark:bg-amber-400/20 ring-1 ring-amber-400/40",
+                  )}
+                >
+                  {line.text}
+                </div>
+              ))}
+            </code>
+          </div>
+        </div>
       </div>
     </div>
   );

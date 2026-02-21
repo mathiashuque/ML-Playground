@@ -81,3 +81,19 @@
   opacity: 0.35;
   mix-blend-mode: overlay;
 }
+
+/* Hide scrollbar but keep scrolling */
+.scrollbar-none {
+  -ms-overflow-style: none; /* IE/Edge */
+  scrollbar-width: none; /* Firefox */
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none; /* Chrome/Safari */
+}
+
+/* Optional: "pretty" scrollbar instead of hidden (pick one approach)
+.scrollbar-pretty::-webkit-scrollbar { height: 8px; }
+.scrollbar-pretty::-webkit-scrollbar-track { background: transparent; }
+.scrollbar-pretty::-webkit-scrollbar-thumb { background: rgba(148,163,184,.6); border-radius: 999px; }
+.scrollbar-pretty { scrollbar-width: thin; }
+*/

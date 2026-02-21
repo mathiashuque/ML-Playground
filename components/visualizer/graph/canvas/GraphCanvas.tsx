@@ -1,0 +1,149 @@
+"use client";
+
+import { useMemo } from "react";
+import { cn } from "@/components/navbar/utils";
+import { useElementSize } from "./useElementSize";
+import {
+  computeRadialLayout,
+  computeResponsiveGraphMetrics,
+  type GraphEdge,
+  type GraphNode,
+  type NodeId,
+} from "./graphLayout";
+import { GraphLegend } from "./GraphLegend";
+import { GraphSvg } from "./GraphSvg";
+import { GraphSettingsPopover } from "./GraphSettingsPopover";
+
+export function GraphCanvas({
+  nodes,
+  edges,
+
+  visited,
+  frontier,
+  path,
+  current,
+
+  statusText,
+
+  speed,
+  setSpeed,
+  nodeCount,
+  setNodeCount,
+
+  onNodeClick,
+}: {
+  nodes: GraphNode[];
+  edges: GraphEdge[];
+
+  visited?: Set<NodeId>;
+  frontier?: Set<NodeId>;
+  path?: Set<NodeId>;
+  current?: NodeId;
+
+  statusText?: string;
+
+  speed: number;
+  setSpeed: (ms: number) => void;
+  nodeCount: number;
+  setNodeCount: (n: number) => void;
+
+  onNodeClick?: (id: NodeId) => void;
+  algorithm?: "prim" | "kruskal" | "toposort" | "bfs" | "dfs";
+}) {
+  const { ref: stageRef, size } = useElementSize<HTMLDivElement>();
+
+  const _visited = visited ?? new Set<NodeId>();
+  const _frontier = frontier ?? new Set<NodeId>();
+  const _path = path ?? new Set<NodeId>();
+
+  const metrics = useMemo(
+    () =>
+      computeResponsiveGraphMetrics({
+        nodeCount: nodes.length,
+        edgeCount: edges.length,
+        viewW: size.w,
+        viewH: size.h,
+      }),
+    [nodes.length, edges.length, size.w, size.h],
+  );
+  const layoutPos = useMemo(() => {
+    if (size.w <= 1 || size.h <= 1)
+      return new Map<NodeId, { x: number; y: number }>();
+
+    // Always circular for everything else
+    return computeRadialLayout(nodes, {
+      viewW: size.w,
+      viewH: size.h,
+      padding: metrics.extraPadPx,
+      nodeRadius: metrics.r,
+      extraPad: metrics.extraPadPx,
+    });
+  }, [nodes, size.w, size.h, metrics]);
+
+  const posById = useMemo(() => {
+    const m = new Map<NodeId, { x: number; y: number; label?: string }>();
+    for (const n of nodes) {
+      const p = layoutPos.get(n.id);
+      if (p) m.set(n.id, { ...p, label: n.label });
+    }
+    return m;
+  }, [nodes, layoutPos]);
+
+  return (
+    <div className="w-full rounded-2xl border border-border bg-surface p-4 flex flex-col">
+      {/* Header row */}
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          {!!statusText && (
+            <div
+              className={cn(
+                "inline-flex max-w-full items-center rounded-xl px-3 py-2",
+                "bg-slate-900/70 text-white backdrop-blur",
+                "text-xs md:text-sm font-mono",
+                "ring-1 ring-white/10",
+                "truncate",
+              )}
+              title={statusText}
+            >
+              {statusText}
+            </div>
+          )}
+        </div>
+
+        <GraphSettingsPopover
+          nodeCount={nodeCount}
+          setNodeCount={setNodeCount}
+          speed={speed}
+          setSpeed={setSpeed}
+        />
+      </div>
+
+      {/* SVG */}
+      <div className="mt-4 flex-1 min-h-0 flex flex-col">
+        <div className="flex-1 min-h-0  flex justify-center">
+          <div
+            ref={stageRef}
+            className="w-full rounded-xl  border border-border bg-slate-50/40 dark:bg-slate-900/20"
+            style={{ height: "min(560px, 100%)", minHeight: "260px" }}
+          >
+            <GraphSvg
+              size={size}
+              nodes={nodes}
+              edges={edges}
+              posById={posById}
+              visited={_visited}
+              frontier={_frontier}
+              path={_path}
+              current={current}
+              onNodeClick={onNodeClick}
+              nodeRadius={metrics.r}
+              fontSize={metrics.fontSize}
+            />
+          </div>
+        </div>
+
+        <GraphLegend />
+      </div>
+    </div>
+  );
+}

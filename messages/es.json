@@ -696,13 +696,29 @@
         "pseudocode": {
           "title": "Pseudocódigo",
           "empty": "No hay pseudocódigo disponible",
-          "order": ["init", "loop", "extract", "neighbors", "relax", "done"],
+          "order": [
+            "init1",
+            "init2",
+            "init3",
+            "loop",
+            "extract",
+            "neighbors",
+            "check",
+            "relax1",
+            "relax2",
+            "done"
+          ],
           "lines": {
-            "init": "dist[inicio] ← 0; pq ← [(0, inicio)]; padre[inicio] ← null",
+            "init1": "dist[inicio] ← 0; pq ← [(0, inicio)]",
+            "init2": "padre[inicio] ← null",
+            "init3": "dist[meta] ← ∞",
             "loop": "mientras pq no vacía:",
             "extract": "  v ← extraer_mínimo(pq)",
             "neighbors": "  por cada vecino u de v:",
-            "relax": "    si dist[v] + w(v,u) < dist[u]: actualizar dist[u] y padre[u]",
+
+            "check": "    si dist[v] + w(v,u) < dist[u]:",
+            "relax1": "actualizar dist[u]",
+            "relax2": "    padre[u] ← v; agregar pq",
             "done": "si se extrajo la meta: reconstruir camino"
           }
         }
