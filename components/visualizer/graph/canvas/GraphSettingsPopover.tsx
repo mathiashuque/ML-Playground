@@ -91,7 +91,7 @@ export function GraphSettingsPopover({
             <input
               type="range"
               min={5}
-              max={20}
+              max={15}
               value={nodeCount}
               onChange={(e) => setNodeCount(Number(e.target.value))}
               className="w-full"

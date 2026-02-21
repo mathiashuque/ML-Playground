@@ -1,6 +1,6 @@
 import { cn } from "@/components/navbar/utils";
 import type { GraphEdge, GraphNode, NodeId } from "./graphLayout";
-import { curvedPath } from "./graphLayout";
+import { curvedMidpoint, curvedPath } from "./graphLayout";
 
 export function GraphSvg({
   size,
@@ -29,6 +29,16 @@ export function GraphSvg({
 
   onNodeClick?: (id: NodeId) => void;
 }) {
+  function curvedLabelPoint(
+    x1: number,
+    y1: number,
+    x2: number,
+    y2: number,
+    offset?: number,
+  ) {
+    return curvedMidpoint(x1, y1, x2, y2);
+  }
+
   return (
     <svg viewBox={`0 0 ${size.w} ${size.h}`} className="w-full h-full">
       <defs>
@@ -82,6 +92,18 @@ export function GraphSvg({
 
         const d = curvedPath(x1, y1, x2, y2);
 
+        const label = curvedLabelPoint(
+          x1,
+          y1,
+          x2,
+          y2,
+          Math.max(10, nodeRadius * 0.9), // 👈 offset scales with node size
+        );
+
+        const weightFont = Math.max(
+          9,
+          Math.round(fontSize * 0.75),
+        );
         return (
           <g key={e.id ?? `${e.from}-${e.to}-${idx}`} className="group">
             <path
@@ -94,21 +116,19 @@ export function GraphSvg({
             />
 
             {typeof e.weight === "number" && (
-              <g className="opacity-0 group-hover:opacity-100 transition-opacity">
-                <text
-                  x={(x1 + x2) / 2}
-                  y={(y1 + y2) / 2}
-                  fontSize={10}
-                  textAnchor="middle"
-                  dominantBaseline="middle"
-                  className="select-none fill-slate-100"
-                  stroke="rgba(0,0,0,0.65)"
-                  strokeWidth={4}
-                  paintOrder="stroke"
-                >
-                  {e.weight}
-                </text>
-              </g>
+              <text
+                x={label.x}
+                y={label.y}
+                fontSize={weightFont}
+                textAnchor="middle"
+                dominantBaseline="middle"
+                className="select-none fill-white"
+                stroke="rgba(0,0,0,0.75)"
+                strokeWidth={Math.max(4, weightFont * 0.35)}
+                paintOrder="stroke"
+              >
+                {e.weight}
+              </text>
             )}
           </g>
         );

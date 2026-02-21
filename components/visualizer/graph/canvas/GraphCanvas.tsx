@@ -74,9 +74,10 @@ export function GraphCanvas({
     return computeRadialLayout(nodes, {
       viewW: size.w,
       viewH: size.h,
-      padding: metrics.extraPadPx,
+      padding: -40, 
       nodeRadius: metrics.r,
       extraPad: metrics.extraPadPx,
+      radiusScale: 1.8,
     });
   }, [nodes, size.w, size.h, metrics]);
 
@@ -124,7 +125,7 @@ export function GraphCanvas({
           <div
             ref={stageRef}
             className="w-full rounded-xl  border border-border bg-slate-50/40 dark:bg-slate-900/20"
-            style={{ height: "min(560px, 100%)", minHeight: "260px" }}
+            style={{ height: "min(420px, 100%)", minHeight: "220px" }}
           >
             <GraphSvg
               size={size}

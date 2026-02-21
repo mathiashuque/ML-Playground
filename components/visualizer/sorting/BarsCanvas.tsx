@@ -73,7 +73,7 @@ export function BarsCanvas({
   }, [open]);
 
   return (
-    <div className="w-full rounded-2xl border border-border bg-surface p-4 flex flex-col">
+    <div className="w-full rounded-2xl border border-border bg-surface flex flex-col">
       {" "}
       {/* Header row (NO absolute positioning) */}
       <div className="flex items-start justify-between gap-3">
