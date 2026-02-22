@@ -1,6 +1,7 @@
 import type { GraphStep } from "@/lib/graph/run";
 import { prim } from "./prism";
 import { GraphEdge, GraphNode } from "@/components/visualizer/graph/canvas/graphLayout";
+import { kruskal } from "./kruskal";
 
 export type GraphRunGraph = {
   nodes: GraphNode[];
@@ -16,6 +17,7 @@ export type GraphAlgorithm = {
 
 const GRAPH_ALGOS: Record<string, GraphAlgorithm> = {
   prim,
+  kruskal,
 };
 
 export function getGraphAlgorithm(key: string): GraphAlgorithm {

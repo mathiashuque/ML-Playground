@@ -126,6 +126,68 @@
             "done": "return MST"
           }
         }
+      },
+      "kruskal": {
+        "title": "Kruskal's Algorithm",
+        "summary": "Builds a minimum spanning tree by sorting edges by weight and adding each edge that does not create a cycle.",
+        "status": {
+          "init": "Initialize each node as its own component (DSU).",
+          "sort": "Sort all edges by increasing weight.",
+          "loop": "Process edges in sorted order…",
+          "consider": "Considering edge {from} → {to} (w = {weight}).",
+          "add": "Add edge {from} → {to} to the MST (no cycle).",
+          "skip": "Skip edge {from} → {to} (would form a cycle).",
+          "done": "MST complete."
+        },
+        "details": {
+          "whenToUse": [
+            "When you need a minimum spanning tree of a connected, weighted, undirected graph.",
+            "Often a great choice when sorting edges is straightforward."
+          ],
+          "pros": [
+            "Very clean with DSU (Union-Find)",
+            "Works well for sparse graphs"
+          ],
+          "cons": [
+            "Requires sorting all edges",
+            "Requires connectedness for a full MST"
+          ],
+          "complexity": {
+            "time": {
+              "best": "O(E log E)",
+              "average": "O(E log E)",
+              "worst": "O(E log E)"
+            },
+            "space": "O(V)",
+            "weighted": true,
+            "directed": false,
+            "negativeWeights": true,
+            "optimal": true
+          },
+          "references": [
+            {
+              "label": "Wikipedia: Kruskal's algorithm",
+              "url": "https://en.wikipedia.org/wiki/Kruskal%27s_algorithm"
+            },
+            {
+              "label": "CP-Algorithms: Minimum spanning tree",
+              "url": "https://cp-algorithms.com/graph/mst_kruskal.html"
+            }
+          ]
+        },
+        "pseudocode": {
+          "title": "Pseudocode",
+          "empty": "No pseudocode available",
+          "order": ["init", "sort", "loop", "consider", "add", "done"],
+          "lines": {
+            "init": "make-set(v) for each v; MST = ∅",
+            "sort": "sort edges by nondecreasing weight",
+            "loop": "for each edge (u,v) in sorted order:",
+            "consider": "  if find(u) ≠ find(v):",
+            "add": "    union(u,v); add (u,v) to MST",
+            "done": "return MST"
+          }
+        }
       }
     }
   }

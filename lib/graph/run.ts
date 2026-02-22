@@ -1,4 +1,8 @@
-import { GraphEdge, GraphNode, NodeId } from "@/components/visualizer/graph/graphCanvas";
+import {
+  GraphEdge,
+  GraphNode,
+  NodeId,
+} from "@/components/visualizer/graph/canvas/graphLayout";
 
 /**
  * Graph step/action model (analogous to sorting)
@@ -20,11 +24,13 @@ export type GraphStepMeta = {
   line?: string;
   current?: NodeId;
 
-  // optional algorithm-specific info you may want later
   from?: NodeId;
   to?: NodeId;
   edgeId?: string;
   weight?: number;
+
+  // Kruskal / MST progress (optional)
+  count?: number; // edges accepted into MST so far
 };
 
 export type GraphStep = {
@@ -84,7 +90,8 @@ export function applyGraphStep(
   };
 
   // If meta contains current, it’s a nice shorthand
-  if (step.meta?.current !== undefined) next.highlights.current = step.meta.current;
+  if (step.meta?.current !== undefined)
+    next.highlights.current = step.meta.current;
 
   for (const action of step.actions) {
     switch (action.type) {
@@ -183,8 +190,7 @@ export function makeGraph(
   const directed = opts?.directed ?? false;
 
   const rand = (a: number, b: number) => a + (b - a) * rng();
-  const randInt = (a: number, b: number) =>
-    Math.floor(rand(a, b + 1));
+  const randInt = (a: number, b: number) => Math.floor(rand(a, b + 1));
 
   const nodes: GraphNode[] = Array.from({ length: nodeCount }, (_, i) => {
     const id = String(i);
@@ -192,7 +198,7 @@ export function makeGraph(
       id,
       label: String(i),
       x: rand(0.08, 0.92),
-      y: rand(0.10, 0.90),
+      y: rand(0.1, 0.9),
     };
   });
 
