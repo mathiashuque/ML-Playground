@@ -1,0 +1,132 @@
+{
+  "graph": {
+    "controls": {
+      "nodeCount": "Nodes",
+      "speed": "Speed"
+    },
+    "canvas": {
+      "legend": {
+        "idle": "Idle",
+        "visited": "Visited",
+        "frontier": "Frontier",
+        "path": "MST / Path",
+        "current": "Current"
+      }
+    }
+  },
+
+  "graphs": {
+    "controls": {
+      "nodeCount": "Nodes",
+      "speed": "Speed",
+      "generate": "Generate",
+      "reset": "Reset",
+      "step": "Step",
+      "play": "Play",
+      "pause": "Pause"
+    },
+
+    "info": {
+      "complexity": "Complexity",
+      "timeBest": "Best",
+      "timeAvg": "Average",
+      "timeWorst": "Worst",
+      "space": "Space",
+      "whenToUse": "When to use",
+      "pros": "Pros",
+      "cons": "Cons",
+      "references": "References",
+      "more": "More details",
+      "yes": "Yes",
+      "no": "No",
+      "optimal": "Optimal",
+      "weighted": "Weighted",
+      "directed": "Directed",
+      "negativeWeights": "Negative weights"
+    },
+
+    "status": {
+      "waiting": "Waiting to start…",
+      "processing": "Processing…",
+      "done": "Done."
+    },
+
+    "pseudocode": {
+      "title": "Pseudocode",
+      "empty": "No pseudocode available"
+    },
+
+    "algorithms": {
+      "prim": {
+        "title": "Prim's Algorithm",
+        "summary": "Builds a minimum spanning tree by repeatedly adding the cheapest edge from the growing tree to a new node.",
+        "status": {
+          "init": "Choose a start node.",
+          "loop": "While MST does not contain all nodes…",
+          "pickMin": "Pick the minimum-weight crossing edge.",
+          "add": "Add the new node to the MST.",
+          "relax": "Update candidate edges crossing MST → outside.",
+          "done": "MST complete.",
+          "frontierInit": "Adding {to} to the frontier (adjacent to {from}).",
+          "searchMin": "Searching for the cheapest edge leaving the current tree…",
+          "considerEdge": "Considering edge {u} → {v} (w = {w}).",
+          "newBest": "New best edge: {u} → {v} (w = {w}).",
+          "pickEdge": "Selecting edge {u} → {v} (w = {w}).",
+          "addNode": "Adding node {current} to the MST.",
+          "frontierAdd": "Adding {to} to the frontier (adjacent to {from}).",
+          "clearSelection": "Continuing to the next selection…",
+          "disconnected": "Graph is disconnected — MST cannot include all nodes."
+        },
+        "details": {
+          "whenToUse": [
+            "When you need a minimum spanning tree of a connected, weighted, undirected graph.",
+            "Good alternative to Kruskal when you want to grow from a start node."
+          ],
+          "pros": [
+            "Simple conceptually (grow a tree)",
+            "Efficient with a priority queue implementation"
+          ],
+          "cons": [
+            "Requires connectedness for a full MST",
+            "Needs non-negative weights (typical MST assumption)"
+          ],
+          "complexity": {
+            "time": {
+              "best": "O(E log V)",
+              "average": "O(E log V)",
+              "worst": "O(E log V)"
+            },
+            "space": "O(V + E)",
+            "weighted": true,
+            "directed": false,
+            "negativeWeights": true,
+            "optimal": true
+          },
+          "references": [
+            {
+              "label": "Wikipedia: Prim's algorithm",
+              "url": "https://en.wikipedia.org/wiki/Prim%27s_algorithm"
+            },
+            {
+              "label": "CP-Algorithms: Minimum spanning tree",
+              "url": "https://cp-algorithms.com/graph/mst_prim.html"
+            }
+          ]
+        },
+        "pseudocode": {
+          "title": "Pseudocode",
+          "empty": "No pseudocode available",
+          "order": ["init", "loop", "pickMin", "add", "relax", "done"],
+          "lines": {
+            "init": "choose start node s; MST = '{'s'}'",
+            "loop": "while MST does not contain all nodes:",
+            "pickMin": "  pick minimum-weight edge (u,v) with u in MST and v not in MST",
+            "add": "  add v to MST",
+            "relax": "  update candidate edges crossing MST → outside",
+            "done": "return MST"
+          }
+        }
+      }
+    }
+  }
+}

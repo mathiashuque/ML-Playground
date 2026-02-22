@@ -1,17 +1,21 @@
-import {getRequestConfig} from 'next-intl/server';
+// i18n/request.ts
+import {getRequestConfig} from "next-intl/server";
+import {hasLocale} from "next-intl";
+import { routing } from "./routing";
 
-const LOCALES = ['en', 'es'] as const;
-type Locale = (typeof LOCALES)[number];
 
-function isLocale(value: unknown): value is Locale {
-  return typeof value === 'string' && (LOCALES as readonly string[]).includes(value);
-}
+export default getRequestConfig(async ({requestLocale}) => {
+  const requested = await requestLocale; // <- THIS is what you want
+  const locale = hasLocale(routing.locales, requested)
+    ? requested
+    : routing.defaultLocale;
 
-export default getRequestConfig(async ({locale}) => {
-  const resolvedLocale: Locale = isLocale(locale) ? locale : 'en';
-
-  return {
-    locale: resolvedLocale,
-    messages: (await import(`../messages/${resolvedLocale}.json`)).default
+  const messages = {
+    ...(await import(`../messages/${locale}/common.json`)).default,
+    ...(await import(`../messages/${locale}/sorting.json`)).default,
+    ...(await import(`../messages/${locale}/pathfinding.json`)).default,
+    ...(await import(`../messages/${locale}/graphs.json`)).default,
   };
+
+  return {locale, messages};
 });
