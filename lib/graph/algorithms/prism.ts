@@ -1,4 +1,7 @@
-import { GraphEdge, NodeId } from "@/components/visualizer/graph/canvas/graphLayout";
+import {
+  GraphEdge,
+  NodeId,
+} from "@/components/visualizer/graph/canvas/graphLayout";
 import type { GraphAlgorithm } from ".";
 import type { GraphStep } from "@/lib/graph/run";
 
@@ -8,7 +11,10 @@ export const prim: GraphAlgorithm = {
     const nodes = graph.nodes;
     const edges = graph.edges;
 
-    const step = (actions: GraphStep["actions"], meta?: GraphStep["meta"]): GraphStep => ({
+    const step = (
+      actions: GraphStep["actions"],
+      meta?: GraphStep["meta"],
+    ): GraphStep => ({
       actions,
       meta,
     });
@@ -18,7 +24,10 @@ export const prim: GraphAlgorithm = {
       return;
     }
 
-    const adj = new Map<NodeId, { to: NodeId; edgeId: string; weight: number }[]>();
+    const adj = new Map<
+      NodeId,
+      { to: NodeId; edgeId: string; weight: number }[]
+    >();
 
     const pushAdj = (from: NodeId, to: NodeId, e: GraphEdge) => {
       const edgeId = e.id ?? `${e.from}-${e.to}`;
@@ -62,7 +71,8 @@ export const prim: GraphAlgorithm = {
     }
 
     while (inMST.size < nodes.length) {
-      yield step([], { line: "prim.searchMin" });
+      // was: "prim.searchMin"
+      yield step([], { line: "prim.loop" });
 
       let best:
         | { from: NodeId; to: NodeId; edgeId: string; weight: number }
@@ -72,43 +82,32 @@ export const prim: GraphAlgorithm = {
         for (const e of adj.get(u) ?? []) {
           if (inMST.has(e.to)) continue;
 
-          yield step([{ type: "selectEdge", edgeId: e.edgeId }], {
-            line: "prim.considerEdge",
-            from: u,
-            to: e.to,
-            edgeId: e.edgeId,
-            weight: e.weight,
-          });
+          // optional: keep these as detailed internal steps, but they won't match your 6-line pseudocode
+          // yield step([{ type: "selectEdge", edgeId: e.edgeId }], { line: "prim.considerEdge", ... });
 
           if (!best || e.weight < best.weight) {
             best = { from: u, to: e.to, edgeId: e.edgeId, weight: e.weight };
-            yield step([{ type: "selectEdge", edgeId: e.edgeId }], {
-              line: "prim.newBest",
-              from: u,
-              to: e.to,
-              edgeId: e.edgeId,
-              weight: e.weight,
-            });
           }
         }
       }
 
       if (!best) {
         yield step([{ type: "clearSelectedEdge" }, { type: "done" }], {
-          line: "prim.disconnected",
+          line: "prim.done", // was: "prim.disconnected"
         });
         return;
       }
 
       const v = best.to;
 
+      // was: "prim.pickEdge"
       yield step(
         [
           { type: "setCurrent", id: v },
           { type: "selectEdge", edgeId: best.edgeId },
         ],
         {
-          line: "prim.pickEdge",
+          line: "prim.pickMin",
           from: best.from,
           to: v,
           edgeId: best.edgeId,
@@ -119,6 +118,7 @@ export const prim: GraphAlgorithm = {
 
       inMST.add(v);
 
+      // was: "prim.addNode"
       yield step(
         [
           { type: "visit", id: v },
@@ -126,7 +126,7 @@ export const prim: GraphAlgorithm = {
           { type: "frontierRemove", id: v },
         ],
         {
-          line: "prim.addNode",
+          line: "prim.add",
           from: best.from,
           to: v,
           edgeId: best.edgeId,
@@ -144,18 +144,19 @@ export const prim: GraphAlgorithm = {
         frontier.add(nb.to);
 
         if (wasNew) {
+          // was: "prim.frontierAdd"
           yield step([{ type: "frontierAdd", id: nb.to }], {
-            line: "prim.frontierAdd",
+            line: "prim.relax",
             from: v,
             to: nb.to,
           });
         }
       }
 
-      yield step([{ type: "clearSelectedEdge" }], { line: "prim.clearSelection" });
+      yield step([{ type: "clearSelectedEdge" }], { line: "prim.loop" }); // optional
     }
 
-    yield step([{ type: "setCurrent", id: undefined }], { line: "prim.finish" });
+    yield step([{ type: "setCurrent", id: undefined }], { line: "prim.done" }); // or "prim.done" only once
     yield step([{ type: "done" }], { line: "prim.done" });
   },
 };

@@ -864,7 +864,12 @@
         "title": "Prim's Algorithm",
         "summary": "Builds a minimum spanning tree by repeatedly adding the cheapest edge from the growing tree to a new node.",
         "status": {
-          "init": "Starting MST at node {current}.",
+          "init": "Choose a start node.",
+          "loop": "While MST does not contain all nodes…",
+          "pickMin": "Pick the minimum-weight crossing edge.",
+          "add": "Add the new node to the MST.",
+          "relax": "Update candidate edges crossing MST → outside.",
+          "done": "MST complete.",
           "frontierInit": "Adding {to} to the frontier (adjacent to {from}).",
           "searchMin": "Searching for the cheapest edge leaving the current tree…",
           "considerEdge": "Considering edge {u} → {v} (w = {w}).",
@@ -873,9 +878,7 @@
           "addNode": "Adding node {current} to the MST.",
           "frontierAdd": "Adding {to} to the frontier (adjacent to {from}).",
           "clearSelection": "Continuing to the next selection…",
-          "disconnected": "Graph is disconnected — MST cannot include all nodes.",
-          "finish": "MST completed.",
-          "done": "Done."
+          "disconnected": "Graph is disconnected — MST cannot include all nodes."
         },
         "details": {
           "whenToUse": [
