@@ -1,79 +1,57 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-import { BarsCanvas } from "./BarsCanvas";
-import { SortingControls } from "./SortingControls";
 import { useSortingRun } from "@/hooks/useSortingRun";
 import { SortingPseudocode } from "@/components/visualizer/sorting/SortingPseudocode";
 import { SortingAlgorithmInfo } from "./SortingAlgorithmInfo";
+import { BarsCanvas } from "./BarsCanvas";
+import { SortingControls } from "./SortingControls";
 import { describeStatus } from "@/lib/sorting/describe";
+import { VisualizerShell } from "../VisualizerShellProps";
 
 export function SortingShell({ algorithmKey }: { algorithmKey: string }) {
-  const t = useTranslations("sorting");
-
-  const {
-    run,
-    size,
-    speed,
-    isPlaying,
-    setSize,
-    setSpeed,
-    shuffle,
-    reset,
-    step,
-    stepBack,
-    playPause,
-  } = useSortingRun({ algorithmKey });
-
-  const statusText = describeStatus(t, algorithmKey, run);
-
-  const activeRange =
-    run.meta?.low != null && run.meta?.high != null
-      ? ([run.meta.low as number, run.meta.high as number] as [number, number])
-      : undefined;
-
   return (
-    // SortingShell
-    <div className="space-y-4">
-      <SortingAlgorithmInfo algorithmKey={algorithmKey} />
+    <VisualizerShell
+      algorithmKey={algorithmKey}
+      tNamespace="sorting"
+      useRun={useSortingRun}
+      describeStatus={describeStatus}
+      AlgorithmInfo={SortingAlgorithmInfo}
+      Pseudocode={SortingPseudocode}
+      Canvas={BarsCanvas}
+      Controls={SortingControls}
+      getInfoProps={({ algorithmKey }: { algorithmKey: string }) => ({ algorithmKey })}
+      getPseudocodeProps={({ algorithmKey, state }) => ({
+        algorithmKey,
+        activeLine: state.run.activeLine,
+      })}
+      getCanvasProps={({ state, statusText }) => {
+        const activeRange =
+          state.run.meta?.low != null && state.run.meta?.high != null
+            ? ([state.run.meta.low as number, state.run.meta.high as number] as [number, number])
+            : undefined;
 
-      <div className="grid grid-cols-1 lg:grid-cols-[auto_1fr] gap-4">
-        {" "}
-        {/* Left: pseudocode */}
-        <div className="min-h-0 flex">
-          <SortingPseudocode
-            algorithmKey={algorithmKey}
-            activeLine={run.activeLine}
-          />
-        </div>
-        {/* Right: bars + controls */}
-        <div className="rounded-2xl border border-border bg-surface p-2 min-w-0 min-h-0 flex flex-col gap-1 overflow-auto">
-          <BarsCanvas
-            array={run.array}
-            compare={run.highlights.compare}
-            swap={run.highlights.swap}
-            sorted={run.highlights.sorted}
-            cursorIndex={run.highlights.cursor}
-            activeRange={activeRange}
-            statusText={statusText}
-            size={size}
-            setSize={setSize}
-            speed={speed}
-            setSpeed={setSpeed}
-          />
-
-          <div className="shrink-0">
-            <SortingControls
-              isPlaying={isPlaying}
-              onShuffle={shuffle}
-              onReset={reset}
-              onStepBack={stepBack}
-              onStep={step}
-              onPlayPause={playPause}
-            />
-          </div>
-        </div>
-      </div>
-    </div>
+        return {
+          array: state.run.array,
+          compare: state.run.highlights.compare,
+          swap: state.run.highlights.swap,
+          sorted: state.run.highlights.sorted,
+          cursorIndex: state.run.highlights.cursor,
+          activeRange,
+          statusText,
+          size: state.size as number,
+          setSize: state.setSize as (size: number) => void,
+          speed: state.speed as number,
+          setSpeed: state.setSpeed as (ms: number) => void,
+        };
+      }}
+      getControlsProps={({ state }) => ({
+        isPlaying: state.isPlaying,
+        onShuffle: state.shuffle as () => void,
+        onReset: state.reset as () => void,
+        onStepBack: state.stepBack as () => void,
+        onStep: state.step as () => void,
+        onPlayPause: state.playPause as () => void,
+      })}
+    />
   );
 }

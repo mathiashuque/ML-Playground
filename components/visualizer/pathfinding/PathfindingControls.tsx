@@ -1,18 +1,9 @@
 "use client";
 
+import * as React from "react";
 import { cn } from "@/components/navbar/utils";
-import {
-  RotateCcw,
-  StepForward,
-  StepBack,
-  Play,
-  Pause,
-  Eraser,
-  Square,
-  Weight,
-  Flag,
-  MapPin,
-} from "lucide-react";
+import { PlaybackControls } from "@/components/visualizer/PlaybackControls";
+import { Eraser, Square, Weight, Flag, MapPin } from "lucide-react";
 
 export type PathEditMode = "wall" | "weight" | "start" | "goal";
 
@@ -41,16 +32,6 @@ export function PathfindingControls({
   editMode?: PathEditMode;
   onEditModeChange?: (m: PathEditMode) => void;
 }) {
-  const controlBtn = cn(
-    "flex items-center justify-center",
-    "h-8 w-8 rounded-full",
-    "border border-accent/30",
-    "bg-surface hover:bg-accent/10",
-    "text-slate-700 dark:text-slate-200",
-    "transition-all duration-200",
-    "active:scale-95",
-  );
-
   const toggleBtn = (active: boolean) =>
     cn(
       "flex items-center justify-center",
@@ -65,107 +46,99 @@ export function PathfindingControls({
 
   const canEdit = !!onEditModeChange && !!editMode;
 
-  return (
-    <div className="w-full rounded-xl border border-border bg-surface p-2 shrink-0 space-y-2">
-      {/* Playback row (matches SortingControls vibe) */}
-      <div className="flex items-center justify-center gap-2">
-        <button type="button" onClick={onStepBack} className={controlBtn}>
-          <StepBack size={16} />
+  const toolsRow =
+    canEdit ? (
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <button
+          type="button"
+          className={toggleBtn(editMode === "wall")}
+          onClick={() => onEditModeChange?.("wall")}
+          title="Draw walls"
+          aria-label="Draw walls"
+        >
+          <Square size={16} />
         </button>
 
         <button
           type="button"
-          onClick={onPlayPause}
-          className={cn(
-            "flex items-center justify-center",
-            "h-10 w-10 rounded-full",
-            "transition-all duration-200",
-            "shadow-md hover:scale-105 active:scale-95",
-            isPlaying
-              ? "bg-red-500 text-white hover:bg-red-600"
-              : "bg-accent text-white hover:bg-accent/90",
-          )}
+          className={toggleBtn(editMode === "weight")}
+          onClick={() => onEditModeChange?.("weight")}
+          title="Set weights"
+          aria-label="Set weights"
         >
-          {isPlaying ? <Pause size={18} /> : <Play size={18} />}
+          <Weight size={16} />
         </button>
 
-        <button type="button" onClick={onStep} className={controlBtn}>
-          <StepForward size={16} />
+        <button
+          type="button"
+          className={toggleBtn(editMode === "start")}
+          onClick={() => onEditModeChange?.("start")}
+          title="Place start"
+          aria-label="Place start"
+        >
+          <MapPin size={16} />
         </button>
 
-        <button type="button" onClick={onReset} className={controlBtn}>
-          <RotateCcw size={16} />
+        <button
+          type="button"
+          className={toggleBtn(editMode === "goal")}
+          onClick={() => onEditModeChange?.("goal")}
+          title="Place goal"
+          aria-label="Place goal"
+        >
+          <Flag size={16} />
         </button>
+
+        {!!onClearWalls && (
+          <button
+            type="button"
+            onClick={onClearWalls}
+            className={cn(
+              "flex items-center justify-center",
+              "h-8 w-8 rounded-full",
+              "border border-accent/30",
+              "bg-surface hover:bg-accent/10",
+              "text-slate-700 dark:text-slate-200",
+              "transition-all duration-200",
+              "active:scale-95",
+            )}
+            title="Clear walls"
+            aria-label="Clear walls"
+          >
+            <Eraser size={16} />
+          </button>
+        )}
+
+        {!!onClearWeights && (
+          <button
+            type="button"
+            onClick={onClearWeights}
+            className={cn(
+              "flex items-center justify-center",
+              "h-8 w-8 rounded-full",
+              "border border-accent/30",
+              "bg-surface hover:bg-accent/10",
+              "text-slate-700 dark:text-slate-200",
+              "transition-all duration-200",
+              "active:scale-95",
+            )}
+            title="Clear weights"
+            aria-label="Clear weights"
+          >
+            <Eraser size={16} />
+          </button>
+        )}
       </div>
+    ) : null;
 
-      {/* Edit tools (optional; wire later) */}
-      {canEdit && (
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          <button
-            type="button"
-            className={toggleBtn(editMode === "wall")}
-            onClick={() => onEditModeChange?.("wall")}
-            title="Draw walls"
-            aria-label="Draw walls"
-          >
-            <Square size={16} />
-          </button>
-
-          <button
-            type="button"
-            className={toggleBtn(editMode === "weight")}
-            onClick={() => onEditModeChange?.("weight")}
-            title="Set weights"
-            aria-label="Set weights"
-          >
-            <Weight size={16} />
-          </button>
-
-          <button
-            type="button"
-            className={toggleBtn(editMode === "start")}
-            onClick={() => onEditModeChange?.("start")}
-            title="Place start"
-            aria-label="Place start"
-          >
-            <MapPin size={16} />
-          </button>
-
-          <button
-            type="button"
-            className={toggleBtn(editMode === "goal")}
-            onClick={() => onEditModeChange?.("goal")}
-            title="Place goal"
-            aria-label="Place goal"
-          >
-            <Flag size={16} />
-          </button>
-
-          {!!onClearWalls && (
-            <button
-              type="button"
-              onClick={onClearWalls}
-              className={controlBtn}
-              title="Clear walls"
-              aria-label="Clear walls"
-            >
-              <Eraser size={16} />
-            </button>
-          )}
-
-          {!!onClearWeights && (
-            <button
-              type="button"
-              onClick={onClearWeights}
-              className={controlBtn}
-              title="Clear weights"
-              aria-label="Clear weights"
-            >
-              <Eraser size={16} />
-            </button>
-          )}
-        </div>
-      )}
-    </div>
+  return (
+    <PlaybackControls
+      isPlaying={isPlaying}
+      onStepBack={onStepBack}
+      onPlayPause={onPlayPause}
+      onStep={onStep}
+      onReset={onReset}
+      toolsRow={toolsRow}
+    />
   );
 }
