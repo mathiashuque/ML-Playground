@@ -17,7 +17,7 @@ import { GraphSettingsPopover } from "./GraphSettingsPopover";
 export function GraphCanvas({
   nodes,
   edges,
-
+  isDirected,
   visited,
   frontier,
   path,
@@ -34,7 +34,7 @@ export function GraphCanvas({
 }: {
   nodes: GraphNode[];
   edges: GraphEdge[];
-
+  isDirected: boolean;
   visited?: Set<NodeId>;
   frontier?: Set<NodeId>;
   path?: Set<NodeId>;
@@ -74,7 +74,7 @@ export function GraphCanvas({
     return computeRadialLayout(nodes, {
       viewW: size.w,
       viewH: size.h,
-      padding: -40, 
+      padding: -40,
       nodeRadius: metrics.r,
       extraPad: metrics.extraPadPx,
       radiusScale: 1.8,
@@ -139,6 +139,7 @@ export function GraphCanvas({
               onNodeClick={onNodeClick}
               nodeRadius={metrics.r}
               fontSize={metrics.fontSize}
+              isDirected={isDirected}
             />
           </div>
         </div>

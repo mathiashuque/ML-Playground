@@ -188,6 +188,66 @@
             "done": "return MST"
           }
         }
+      },
+      "toposort": {
+        "title": "Topological Sort",
+        "summary": "Orders the nodes of a directed acyclic graph (DAG) so every edge u → v goes from earlier to later in the order.",
+        "status": {
+          "init": "Compute indegree of each node (incoming edges).",
+          "enqueue": "Node {to} has indegree 0 — add to queue.",
+          "loop": "While queue is not empty…",
+          "pick": "Remove {current} from queue and append to the order.",
+          "processEdge": "Process outgoing edge {from} → {to}.",
+          "decrement": "Decrease indegree of {to}. If it becomes 0, enqueue it.",
+          "cycle": "Cycle detected — topological order does not exist.",
+          "done": "Topological order complete."
+        },
+        "details": {
+          "whenToUse": [
+            "When you need to schedule tasks with prerequisites (DAG).",
+            "For dependency resolution (build systems, package managers)."
+          ],
+          "pros": ["Linear time: O(V + E)", "Simple and reliable for DAGs"],
+          "cons": [
+            "Does not work if the graph contains a cycle",
+            "Defined for directed graphs"
+          ],
+          "complexity": {
+            "time": {
+              "best": "O(V + E)",
+              "average": "O(V + E)",
+              "worst": "O(V + E)"
+            },
+            "space": "O(V + E)",
+            "weighted": false,
+            "directed": true,
+            "negativeWeights": false,
+            "optimal": true
+          },
+          "references": [
+            {
+              "label": "Wikipedia: Topological sorting",
+              "url": "https://en.wikipedia.org/wiki/Topological_sorting"
+            },
+            {
+              "label": "CP-Algorithms: Topological sort",
+              "url": "https://cp-algorithms.com/graph/topological-sort.html"
+            }
+          ]
+        },
+        "pseudocode": {
+          "title": "Pseudocode",
+          "empty": "No pseudocode available",
+          "order": ["init", "enqueue", "loop", "pick", "processEdge", "done"],
+          "lines": {
+            "init": "compute indegree[v] for all v",
+            "enqueue": "enqueue all v with indegree[v] = 0",
+            "loop": "while queue not empty:",
+            "pick": "  u = dequeue(); output u",
+            "processEdge": "  for each edge u → v: indegree[v]--; if indegree[v]=0 enqueue v",
+            "done": "if output has V nodes, return it; else cycle"
+          }
+        }
       }
     }
   }

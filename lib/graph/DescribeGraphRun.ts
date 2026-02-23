@@ -1,4 +1,4 @@
-import { GraphEdge, GraphNode, NodeId } from "@/components/visualizer/graph/graphCanvas";
+import { GraphEdge, GraphNode, NodeId } from "@/components/visualizer/graph/canvas/graphLayout";
 import type { useTranslations } from "next-intl";
 
 // Keep this type local so you can call describe() from components without importing UI state types.

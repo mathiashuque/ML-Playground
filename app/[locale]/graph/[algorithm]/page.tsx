@@ -1,7 +1,7 @@
 import { GraphShell } from "@/components/visualizer/graph/graphShell";
 import { notFound } from "next/navigation";
 
-const PATHFINDING_ALGORITHMS = new Set(["prim", "kruskal"]);
+const PATHFINDING_ALGORITHMS = new Set(["prim", "kruskal", "toposort"]);
 
 type Props = {
   params: Promise<{ algorithm: string }>;
