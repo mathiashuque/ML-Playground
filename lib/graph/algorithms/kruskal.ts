@@ -83,16 +83,13 @@ export const kruskal: GraphAlgorithm = {
       if (edgesAccepted >= nodes.length - 1) break;
 
       // highlight the edge being considered
-      yield step(
-        [{ type: "selectEdge", edgeId: e.edgeId }],
-        {
-          line: "kruskal.consider",
-          from: e.from,
-          to: e.to,
-          edgeId: e.edgeId,
-          weight: e.weight,
-        },
-      );
+      yield step([{ type: "selectEdge", edgeId: e.edgeId }], {
+        line: "kruskal.consider",
+        from: e.from,
+        to: e.to,
+        edgeId: e.edgeId,
+        weight: e.weight,
+      });
 
       const merged = dsu.union(e.from, e.to);
 
@@ -107,6 +104,14 @@ export const kruskal: GraphAlgorithm = {
             { type: "visit", id: e.to },
             { type: "pathAdd", id: e.from },
             { type: "pathAdd", id: e.to },
+            { type: "selectEdge", edgeId: e.edgeId }, // optional, for highlight
+            {
+              type: "mstAddEdge",
+              edgeId: e.edgeId,
+              from: e.from,
+              to: e.to,
+              weight: e.weight,
+            },
           ],
           {
             line: "kruskal.add",

@@ -73,7 +73,7 @@ export function BarsCanvas({
   }, [open]);
 
   return (
-    <div className="w-full rounded-2xl border border-border bg-surface flex flex-col">
+    <div className="w-full rounded-2xl bg-surface flex flex-col">
       {" "}
       {/* Header row (NO absolute positioning) */}
       <div className="flex items-start justify-between gap-3">
@@ -84,7 +84,6 @@ export function BarsCanvas({
                 "inline-flex max-w-full items-center rounded-xl px-3 py-2",
                 "bg-slate-900/70 text-white backdrop-blur",
                 "text-xs md:text-sm font-mono",
-                "ring-1 ring-white/10",
                 "truncate",
               )}
               title={statusText}
@@ -104,7 +103,7 @@ export function BarsCanvas({
             className={cn(
               "inline-flex items-center justify-center",
               "h-9 w-9 rounded-xl",
-              "border border-border bg-surface/80 backdrop-blur",
+              " bg-surface/80 backdrop-blur",
               "text-slate-700 dark:text-slate-200",
               "hover:bg-accent/10 transition",
             )}
@@ -119,7 +118,7 @@ export function BarsCanvas({
               className={cn(
                 "absolute right-0 mt-2",
                 "w-64 max-w-[calc(100vw-2rem)]", // replaces w-65
-                "rounded-2xl border border-border bg-surface/95 backdrop-blur",
+                "rounded-2xl bg-surface/95 backdrop-blur",
                 "shadow-lg",
                 "p-3 space-y-3",
               )}
@@ -228,36 +227,7 @@ export function BarsCanvas({
             </div>
           </div>
         </div>
-
-        {/* Legend */}
-        <div className="mt-3 shrink-0 flex flex-wrap gap-4 text-xs font-mono text-slate-600 dark:text-slate-400">
-          <LegendItem
-            color="bg-slate-400/60 dark:bg-slate-500/50"
-            label={tSorting("canvas.legend.unsorted")}
-          />
-          <LegendItem
-            color="bg-amber-400"
-            label={tSorting("canvas.legend.comparing")}
-          />
-          <LegendItem
-            color="bg-red-500"
-            label={tSorting("canvas.legend.swapping")}
-          />
-          <LegendItem
-            color="bg-emerald-500"
-            label={tSorting("canvas.legend.sorted")}
-          />
-        </div>
       </div>
-    </div>
-  );
-}
-
-function LegendItem({ color, label }: { color: string; label: string }) {
-  return (
-    <div className="flex items-center gap-2">
-      <div className={cn("w-4 h-4 rounded-sm", color)} />
-      <span>{label}</span>
     </div>
   );
 }

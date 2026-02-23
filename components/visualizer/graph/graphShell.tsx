@@ -61,6 +61,7 @@ export function GraphShell({ algorithmKey }: { algorithmKey: string }) {
         frontier: state.run.highlights.frontier,
         path: state.run.highlights.path,
         current: state.run.highlights.current,
+        result: state.run.result,
         statusText,
         speed: state.speed as number,
         isDirected: state.isDirected as boolean, // now correct

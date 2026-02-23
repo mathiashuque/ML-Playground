@@ -6,7 +6,6 @@ import { GridPos, PathRunState, PathStep } from "@/lib/patfinding/types";
 import { applyStep, makeGrid, makeRunFromGrid } from "@/lib/patfinding/run";
 import { getPathfindingAlgorithm } from "@/lib/patfinding/algorithms";
 
-
 // keep aligned with your controls component
 export type PathEditMode = "wall" | "weight" | "start" | "goal";
 
@@ -40,6 +39,13 @@ export function usePathfindingRun({
 
   const genRef = useRef<Generator<PathStep, void, void> | null>(null);
   const timerRef = useRef<number | null>(null);
+
+  // keeps deterministic seed but allows bumping per randomize click
+  const seedRef = useRef(initialSeed);
+
+  useEffect(() => {
+    seedRef.current = seed;
+  }, [seed]);
 
   // base grid used for reset (like initialArrayRef)
   const initialGridRef = useRef(
@@ -172,6 +178,190 @@ export function usePathfindingRun({
     startNewRun(next);
   };
 
+  // --- Maze generation (perfect maze via randomized DFS) ---
+
+  // Deterministic-ish RNG (uses current seed). You can also swap for Math.random if you prefer.
+  const makeRng = (s: number) => {
+    // Mulberry32
+    let t = s >>> 0;
+    return () => {
+      t += 0x6d2b79f5;
+      let x = Math.imul(t ^ (t >>> 15), 1 | t);
+      x ^= x + Math.imul(x ^ (x >>> 7), 61 | x);
+      return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+    };
+  };
+
+  const randomMaze = () => {
+    stop();
+    const g = initialGridRef.current;
+
+    const R = g.rows;
+    const C = g.cols;
+
+    // We build a maze on a grid where walls occupy even/odd structure.
+    // Keep it simple: start with everything walled, then carve corridors.
+    const walls = new Set<string>();
+    for (let r = 0; r < R; r++) {
+      for (let c = 0; c < C; c++) {
+        walls.add(`${r},${c}`);
+      }
+    }
+
+    // bump seed so every click produces a new maze
+    seedRef.current = (seedRef.current + 1) >>> 0;
+    setSeed(seedRef.current);
+
+    const rng = makeRng(seedRef.current);
+
+    // Maze "cells" live on odd coordinates. If your grid is small/even, this still works.
+    const isCell = (r: number, c: number) => r % 2 === 1 && c % 2 === 1;
+
+    const inBounds = (r: number, c: number) =>
+      r >= 0 && r < R && c >= 0 && c < C;
+
+    // Carve function: remove from walls => corridor
+    const carve = (r: number, c: number) => {
+      walls.delete(`${r},${c}`);
+    };
+
+    // Pick a starting cell for DFS
+    const startCell: GridPos = (() => {
+      // try to use existing start if it's on an odd cell; otherwise pick first odd cell
+      if (g.start && isCell(g.start.r, g.start.c)) return { ...g.start };
+      for (let r = 1; r < R; r += 2) {
+        for (let c = 1; c < C; c += 2) return { r, c };
+      }
+      // fallback: if no odd cell exists (very tiny grids), just open everything
+      return { r: 0, c: 0 };
+    })();
+
+    // If no odd cells exist, just make a sparse random-wall map as fallback
+    const hasOddCells = (() => {
+      for (let r = 1; r < R; r += 2) for (let c = 1; c < C; c += 2) return true;
+      return false;
+    })();
+
+    if (!hasOddCells) {
+      // fallback: random noise walls
+      walls.clear();
+      const density = 0.25;
+      for (let r = 0; r < R; r++) {
+        for (let c = 0; c < C; c++) {
+          const k = `${r},${c}`;
+          if (rng() < density) walls.add(k);
+        }
+      }
+    } else {
+      // DFS perfect maze carve
+      const visitedCells = new Set<string>();
+      const stack: GridPos[] = [];
+
+      const key = (p: GridPos) => `${p.r},${p.c}`;
+      const neighbors = (p: GridPos) => {
+        // neighbors are 2 steps away (up/down/left/right)
+        const dirs = [
+          { dr: -2, dc: 0 },
+          { dr: 2, dc: 0 },
+          { dr: 0, dc: -2 },
+          { dr: 0, dc: 2 },
+        ];
+
+        // shuffle dirs
+        for (let i = dirs.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          [dirs[i], dirs[j]] = [dirs[j], dirs[i]];
+        }
+
+        const out: { n: GridPos; between: GridPos }[] = [];
+        for (const d of dirs) {
+          const nr = p.r + d.dr;
+          const nc = p.c + d.dc;
+          if (!inBounds(nr, nc) || !isCell(nr, nc)) continue;
+
+          const br = p.r + d.dr / 2; // wall between
+          const bc = p.c + d.dc / 2;
+
+          out.push({ n: { r: nr, c: nc }, between: { r: br, c: bc } });
+        }
+        return out;
+      };
+
+      // init
+      carve(startCell.r, startCell.c);
+      visitedCells.add(key(startCell));
+      stack.push(startCell);
+
+      while (stack.length) {
+        const cur = stack[stack.length - 1];
+        const nbs = neighbors(cur).filter(({ n }) => !visitedCells.has(key(n)));
+
+        if (nbs.length === 0) {
+          stack.pop();
+          continue;
+        }
+
+        const pick = nbs[0];
+        // carve corridor through the wall between
+        carve(pick.between.r, pick.between.c);
+        carve(pick.n.r, pick.n.c);
+
+        visitedCells.add(key(pick.n));
+        stack.push(pick.n);
+      }
+
+      // Optional: open a border entrance/exit (nice UX)
+      // We'll just ensure at least some perimeter openings exist
+      // (keeps the maze from looking like a solid box in some sizes)
+      carve(0, 1 < C ? 1 : 0);
+      carve(R - 1, C - 2 >= 0 ? C - 2 : C - 1);
+    }
+
+    // Ensure start/goal exist and are not walls
+    const pickOpenCell = (): GridPos => {
+      // try random picks then fallback scan
+      for (let tries = 0; tries < 200; tries++) {
+        const r = Math.floor(rng() * R);
+        const c = Math.floor(rng() * C);
+        if (!walls.has(`${r},${c}`)) return { r, c };
+      }
+      for (let r = 0; r < R; r++) {
+        for (let c = 0; c < C; c++) {
+          if (!walls.has(`${r},${c}`)) return { r, c };
+        }
+      }
+      return { r: 0, c: 0 };
+    };
+
+    const nextStart = g.start ? { ...g.start } : pickOpenCell();
+    const nextGoal = g.goal ? { ...g.goal } : pickOpenCell();
+
+    walls.delete(`${nextStart.r},${nextStart.c}`);
+    walls.delete(`${nextGoal.r},${nextGoal.c}`);
+
+    // If start and goal accidentally collide, move goal
+    if (nextStart.r === nextGoal.r && nextStart.c === nextGoal.c) {
+      const other = pickOpenCell();
+      nextGoal.r = other.r;
+      nextGoal.c = other.c;
+      walls.delete(`${nextGoal.r},${nextGoal.c}`);
+    }
+
+    // Maze usually doesn't want weights
+    const nextWeights =
+      algorithmKey === "dijkstra" || algorithmKey === "astar"
+        ? new Map(g.weights) // keep if you want
+        : new Map<string, number>();
+
+    startNewRun({
+      ...g,
+      start: nextStart,
+      goal: nextGoal,
+      walls,
+      weights: nextWeights,
+    });
+  };
+
   // --- simple editing actions (optional, but makes your Shell click handler work) ---
 
   const toggleWall = (pos: GridPos) => {
@@ -274,6 +464,7 @@ export function usePathfindingRun({
     stepBack,
     playPause,
     stop,
+    randomMaze,
 
     // editor helpers (used by PathfindingShell click handler)
     toggleWall,

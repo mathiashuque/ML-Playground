@@ -31,19 +31,13 @@ export function GraphSvg({
 
   onNodeClick?: (id: NodeId) => void;
 }) {
-  function curvedLabelPoint(
-    x1: number,
-    y1: number,
-    x2: number,
-    y2: number,
-    offset?: number,
-  ) {
+  function curvedLabelPoint(x1: number, y1: number, x2: number, y2: number) {
     return curvedMidpoint(x1, y1, x2, y2);
   }
   const directed = isDirected;
 
   return (
-    <svg viewBox={`0 0 ${size.w} ${size.h}`} className="w-full h-full">
+    <svg viewBox={`0 0 ${size.w} ${size.h}`}>
       <defs>
         <marker
           id="arrow"
@@ -134,13 +128,7 @@ export function GraphSvg({
         const d = `M ${ax1} ${ay1} Q ${mx} ${my} ${ax2} ${ay2}`;
         // ---------------------------------------------------------
 
-        const label = curvedLabelPoint(
-          x1,
-          y1,
-          x2,
-          y2,
-          Math.max(10, nodeRadius * 0.9), // 👈 offset scales with node size
-        );
+        const label = curvedLabelPoint(x1, y1, x2, y2);
 
         const weightFont = Math.max(9, Math.round(fontSize * 0.75));
         return (
@@ -163,7 +151,7 @@ export function GraphSvg({
                 dominantBaseline="middle"
                 className="select-none font-mono fill-slate-900 dark:fill-slate-100"
                 stroke="rgba(255,255,255,0.85)"
-                strokeWidth={Math.max(1.25, weightFont * 0.12)}
+                strokeWidth={1.25}
                 paintOrder="stroke"
               >
                 {e.weight}

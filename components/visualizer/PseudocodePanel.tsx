@@ -51,9 +51,8 @@ export function PseudocodePanel({
 
   // If stepId is a real line id, use it; otherwise try mapping.
   const activeId =
-    (stepId && lineIds.includes(stepId)
-      ? stepId
-      : mapStepToLineId?.(stepId)) ?? stepId;
+    (stepId && lineIds.includes(stepId) ? stepId : mapStepToLineId?.(stepId)) ??
+    stepId;
 
   const lines =
     lineIds.length > 0
@@ -64,7 +63,7 @@ export function PseudocodePanel({
       : [{ id: "none", text: t("pseudocode.empty") }];
 
   return (
-    <div className="rounded-2xl border border-border bg-surface p-4 flex flex-col w-full h-full">
+    <div className="rounded-2xl bg-surface p-4 flex flex-col w-full h-full">
       <div className="text-lg font-mono text-slate-900 dark:text-slate-100">
         {t("pseudocode.title")}
       </div>
@@ -79,7 +78,7 @@ export function PseudocodePanel({
                   "whitespace-pre rounded-md px-2",
                   "min-w-max",
                   line.id === activeId &&
-                    "bg-amber-300/40 dark:bg-amber-400/20 ring-1 ring-amber-400/40",
+                    "bg-amber-300/40 dark:bg-amber-400/20 ",
                 )}
               >
                 {line.text}

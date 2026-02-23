@@ -122,7 +122,7 @@ export function GridCanvas({
   const _path = path ?? new Set<string>();
 
   return (
-    <div className="w-full rounded-2xl border border-border bg-surface p-4 flex flex-col">
+    <div className="rounded-2xl bg-surface p-3 flex flex-col">
       {/* Header row (NO absolute positioning) */}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -132,7 +132,7 @@ export function GridCanvas({
                 "inline-flex max-w-full items-center rounded-xl px-3 py-2",
                 "bg-slate-900/70 text-white backdrop-blur",
                 "text-xs md:text-sm font-mono",
-                "ring-1 ring-white/10",
+
                 "truncate",
               )}
               title={statusText}
@@ -152,7 +152,7 @@ export function GridCanvas({
             className={cn(
               "inline-flex items-center justify-center",
               "h-9 w-9 rounded-xl",
-              "border border-border bg-surface/80 backdrop-blur",
+              "bg-surface/80 backdrop-blur",
               "text-slate-700 dark:text-slate-200",
               "hover:bg-accent/10 transition",
             )}
@@ -167,7 +167,7 @@ export function GridCanvas({
               className={cn(
                 "absolute right-0 mt-2 z-50",
                 "w-72 max-w-[calc(100vw-2rem)]",
-                "rounded-2xl border border-border bg-surface/95 backdrop-blur",
+                "rounded-2xl bg-surface/95 backdrop-blur",
                 "shadow-lg",
                 "p-3 space-y-4",
               )}
@@ -228,20 +228,19 @@ export function GridCanvas({
           )}
         </div>
       </div>
-
       {/* Content */}
       <div className="mt-4 flex-1 min-h-0 flex flex-col">
-        <div className="flex-1 min-h-0 overflow-hidden flex justify-center">
+        <div className="flex-1 min-h-0 overflow-hidden w-full flex justify-center">
           <div
-            className="w-full rounded-xl overflow-hidden border border-border"
-            style={{
-              height: "min(560px, 100%)",
-              minHeight: "260px",
-            }}
+            className={cn(
+              "w-full",
+              "max-w-105", // cap size (tweak as you like)
+              "aspect-square", // ✅ forces a square container
+              "overflow-hidden",
+            )}
           >
-            {/* Square-ish cells, responsive */}
             <div
-              className="h-full grid"
+              className="h-full w-full grid"
               style={{
                 gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
                 gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
@@ -253,11 +252,16 @@ export function GridCanvas({
                 const isStart = startKey === k;
                 const isGoal = goalKey === k;
                 const isWall = _walls.has(k);
-                const w = _weights.get(k); // optional cost label
+                const w = _weights.get(k);
+
                 const isPath = _path.has(k);
-                const isFrontier = _frontier.has(k);
-                const isVisited = _visited.has(k);
-                const isCurrent = currentKey === k;
+
+                const hasFinalPath = _path.size > 0;
+                const showSearchLayers = !hasFinalPath;
+
+                const isFrontier = showSearchLayers && _frontier.has(k);
+                const isVisited = showSearchLayers && _visited.has(k);
+                const isCurrent = showSearchLayers && currentKey === k;
 
                 // Priority: start/goal > wall > current > path > frontier > visited > default
                 const state = isStart
@@ -289,38 +293,7 @@ export function GridCanvas({
           </div>
         </div>
 
-        {/* Legend */}
-        <div className="mt-3 shrink-0 flex flex-wrap gap-4 text-xs font-mono text-slate-600 dark:text-slate-400">
-          <LegendItem
-            color="bg-slate-200 dark:bg-slate-800"
-            label={tPath("canvas.legend.empty")}
-          />
-          <LegendItem
-            color="bg-slate-900 dark:bg-slate-50"
-            label={tPath("canvas.legend.wall")}
-          />
-          <LegendItem
-            color="bg-emerald-500"
-            label={tPath("canvas.legend.start")}
-          />
-          <LegendItem color="bg-rose-500" label={tPath("canvas.legend.goal")} />
-          <LegendItem
-            color="bg-sky-500/70"
-            label={tPath("canvas.legend.visited")}
-          />
-          <LegendItem
-            color="bg-amber-400"
-            label={tPath("canvas.legend.frontier")}
-          />
-          <LegendItem
-            color="bg-violet-500"
-            label={tPath("canvas.legend.path")}
-          />
-          <LegendItem
-            color="bg-white dark:bg-black ring-2 ring-fuchsia-400/70"
-            label={tPath("canvas.legend.current")}
-          />
-        </div>
+       
       </div>
     </div>
   );
@@ -346,27 +319,27 @@ function NodeCell({
   const base = cn(
     "relative",
     "w-full h-full",
-    "border border-slate-200/60 dark:border-slate-700/40",
+
     "transition-[background-color,box-shadow,transform] duration-150",
     onClick && "cursor-pointer hover:brightness-110 active:scale-[0.98]",
   );
 
   const cls =
     state === "empty"
-      ? "bg-slate-100/70 dark:bg-slate-900/40"
+      ? "bg-slate-50 dark:bg-slate-950"
       : state === "wall"
-        ? "bg-slate-900 dark:bg-slate-50"
+        ? "bg-slate-300 dark:bg-slate-700"
         : state === "start"
-          ? "bg-emerald-500 ring-2 ring-emerald-300/70"
+          ? "bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.35)] dark:shadow-[0_0_12px_rgba(16,185,129,0.55)]"
           : state === "goal"
-            ? "bg-rose-500 ring-2 ring-rose-300/70"
+            ? "bg-rose-500 shadow-[0_0_10px_rgba(244,63,94,0.35)] dark:shadow-[0_0_12px_rgba(244,63,94,0.55)]"
             : state === "visited"
-              ? "bg-sky-500/45"
+              ? "bg-sky-300/70 dark:bg-sky-500/35"
               : state === "frontier"
-                ? "bg-amber-400 ring-2 ring-amber-300/70"
+                ? "bg-amber-300 dark:bg-amber-400/80"
                 : state === "path"
-                  ? "bg-violet-500 ring-2 ring-violet-300/70"
-                  : "bg-white dark:bg-black ring-2 ring-fuchsia-400/70 shadow-[0_0_0_2px_rgba(0,0,0,0.05)]";
+                  ? "bg-violet-500 shadow-[0_0_10px_rgba(139,92,246,0.35)] dark:shadow-[0_0_12px_rgba(139,92,246,0.6)]"
+                  : "bg-white dark:bg-slate-950 ring-2 ring-fuchsia-500/70 dark:ring-fuchsia-400/80";
 
   const showWeight = typeof weight === "number" && state !== "wall";
 
@@ -396,7 +369,7 @@ function NodeCell({
 function LegendItem({ color, label }: { color: string; label: string }) {
   return (
     <div className="flex items-center gap-2">
-      <div className={cn("w-4 h-4 rounded-sm border border-border", color)} />
+      <div className={cn("w-4 h-4 rounded-sm ", color)} />
       <span>{label}</span>
     </div>
   );

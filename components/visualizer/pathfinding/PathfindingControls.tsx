@@ -3,7 +3,7 @@
 import * as React from "react";
 import { cn } from "@/components/navbar/utils";
 import { PlaybackControls } from "@/components/visualizer/PlaybackControls";
-import { Eraser, Square, Weight, Flag, MapPin } from "lucide-react";
+import { Eraser, Square, Weight, Flag, MapPin, Dices } from "lucide-react";
 
 export type PathEditMode = "wall" | "weight" | "start" | "goal";
 
@@ -16,6 +16,7 @@ export function PathfindingControls({
 
   onClearWalls,
   onClearWeights,
+  onRandomMaze, // ✅ NEW
 
   editMode,
   onEditModeChange,
@@ -28,6 +29,7 @@ export function PathfindingControls({
 
   onClearWalls?: () => void;
   onClearWeights?: () => void;
+  onRandomMaze?: () => void; // ✅ NEW
 
   editMode?: PathEditMode;
   onEditModeChange?: (m: PathEditMode) => void;
@@ -36,100 +38,105 @@ export function PathfindingControls({
     cn(
       "flex items-center justify-center",
       "h-8 w-8 rounded-full",
-      "border",
       "transition-all duration-200",
       "active:scale-95",
       active
-        ? "bg-accent text-white border-accent/60"
-        : "bg-surface hover:bg-accent/10 border-accent/30 text-slate-700 dark:text-slate-200",
+        ? "bg-accent text-white "
+        : "bg-surface hover:bg-accent/10  text-slate-700 dark:text-slate-200",
     );
+
+  const toolBtn = cn(
+    "flex items-center justify-center",
+    "h-8 w-8 rounded-full",
+    "border border-accent/30",
+    "bg-surface hover:bg-accent/10",
+    "text-slate-700 dark:text-slate-200",
+    "transition-all duration-200",
+    "active:scale-95",
+  );
 
   const canEdit = !!onEditModeChange && !!editMode;
 
-  const toolsRow =
-    canEdit ? (
-      <div className="flex flex-wrap items-center justify-center gap-2">
+  const toolsRow = canEdit ? (
+    <div className="flex flex-wrap items-center justify-center gap-2">
+      <button
+        type="button"
+        className={toggleBtn(editMode === "wall")}
+        onClick={() => onEditModeChange?.("wall")}
+        title="Draw walls"
+        aria-label="Draw walls"
+      >
+        <Square size={16} />
+      </button>
+
+      <button
+        type="button"
+        className={toggleBtn(editMode === "weight")}
+        onClick={() => onEditModeChange?.("weight")}
+        title="Set weights"
+        aria-label="Set weights"
+      >
+        <Weight size={16} />
+      </button>
+
+      <button
+        type="button"
+        className={toggleBtn(editMode === "start")}
+        onClick={() => onEditModeChange?.("start")}
+        title="Place start"
+        aria-label="Place start"
+      >
+        <MapPin size={16} />
+      </button>
+
+      <button
+        type="button"
+        className={toggleBtn(editMode === "goal")}
+        onClick={() => onEditModeChange?.("goal")}
+        title="Place goal"
+        aria-label="Place goal"
+      >
+        <Flag size={16} />
+      </button>
+
+      {/* ✅ Random Maze */}
+      {!!onRandomMaze && (
         <button
           type="button"
-          className={toggleBtn(editMode === "wall")}
-          onClick={() => onEditModeChange?.("wall")}
-          title="Draw walls"
-          aria-label="Draw walls"
+          onClick={onRandomMaze}
+          className={toolBtn}
+          title="Random maze"
+          aria-label="Random maze"
         >
-          <Square size={16} />
+          <Dices size={16} />
         </button>
+      )}
 
+      {!!onClearWalls && (
         <button
           type="button"
-          className={toggleBtn(editMode === "weight")}
-          onClick={() => onEditModeChange?.("weight")}
-          title="Set weights"
-          aria-label="Set weights"
+          onClick={onClearWalls}
+          className={toolBtn}
+          title="Clear walls"
+          aria-label="Clear walls"
         >
-          <Weight size={16} />
+          <Eraser size={16} />
         </button>
+      )}
 
+      {!!onClearWeights && (
         <button
           type="button"
-          className={toggleBtn(editMode === "start")}
-          onClick={() => onEditModeChange?.("start")}
-          title="Place start"
-          aria-label="Place start"
+          onClick={onClearWeights}
+          className={toolBtn}
+          title="Clear weights"
+          aria-label="Clear weights"
         >
-          <MapPin size={16} />
+          <Eraser size={16} />
         </button>
-
-        <button
-          type="button"
-          className={toggleBtn(editMode === "goal")}
-          onClick={() => onEditModeChange?.("goal")}
-          title="Place goal"
-          aria-label="Place goal"
-        >
-          <Flag size={16} />
-        </button>
-
-        {!!onClearWalls && (
-          <button
-            type="button"
-            onClick={onClearWalls}
-            className={cn(
-              "flex items-center justify-center",
-              "h-8 w-8 rounded-full",
-              "border border-accent/30",
-              "bg-surface hover:bg-accent/10",
-              "text-slate-700 dark:text-slate-200",
-              "transition-all duration-200",
-              "active:scale-95",
-            )}
-            title="Clear walls"
-            aria-label="Clear walls"
-          >
-            <Eraser size={16} />
-          </button>
-        )}
-
-        {!!onClearWeights && (
-          <button
-            type="button"
-            onClick={onClearWeights}
-            className={cn(
-              "flex items-center justify-center",
-              "h-8 w-8 rounded-full",
-              "border border-accent/30",
-              "bg-surface hover:bg-accent/10",
-              "text-slate-700 dark:text-slate-200",
-              "transition-all duration-200",
-              "active:scale-95",
-            )}
-            title="Clear weights"
-            aria-label="Clear weights"
-          >
-            <Eraser size={16} />
-          </button>
-        )}
-      </div>
-    ) : null;
+      )}
+    </div>
+  ) : null;
 
   return (
     <PlaybackControls

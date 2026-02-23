@@ -124,6 +124,14 @@ export const prim: GraphAlgorithm = {
           { type: "visit", id: v },
           { type: "pathAdd", id: v },
           { type: "frontierRemove", id: v },
+          { type: "selectEdge", edgeId: best.edgeId }, // optional, for highlight
+          {
+            type: "mstAddEdge",
+            edgeId: best.edgeId,
+            from: best.from,
+            to: v,
+            weight: best.weight,
+          },
         ],
         {
           line: "prim.add",

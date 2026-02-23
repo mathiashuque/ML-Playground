@@ -1,12 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
 import { motion } from "framer-motion";
-import { categories, topLinks } from "./nav-data";
+import { topLinks } from "./nav-data";
 import { cn } from "./utils";
 import { ThemeToggle } from "./theme-toggle";
-import { CategoriesDropdown } from "./dropdown";
 import { useLocale, useTranslations } from "next-intl";
 import { withLocale } from "@/i18n/path";
 import { LocaleSwitch } from "./locale-switch";
@@ -15,12 +13,7 @@ export function DesktopNav({ pathname }: { pathname: string }) {
   const tLinks = useTranslations("nav");
   const locale = useLocale();
 
-  const allCategoryItems = useMemo(
-    () => categories.flatMap((c) => c.items),
-    [],
-  );
   const isActive = (href: string) => pathname === href;
-  const isInCategories = allCategoryItems.some((x) => x.href === pathname);
 
   return (
     <nav className="hidden md:flex items-center gap-2">
@@ -46,8 +39,6 @@ export function DesktopNav({ pathname }: { pathname: string }) {
           <span className="relative z-10">{tLinks(l.key)}</span>
         </Link>
       ))}
-
-      <CategoriesDropdown pathname={pathname} active={isInCategories} />
 
       <div className="ml-2 flex items-center gap-2">
         <LocaleSwitch />

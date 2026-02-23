@@ -18,30 +18,24 @@ export const toposort: GraphAlgorithm = {
       return;
     }
 
-    // Build adjacency + indegree
+    // Build adjacency + indegree (DIRECTED ONLY)
     const adj = new Map<NodeId, { to: NodeId; edgeId: string }[]>();
     const indeg = new Map<NodeId, number>();
 
     for (const n of nodes) indeg.set(n.id, 0);
 
     for (const e of edges) {
+      // Toposort is defined for directed graphs.
+      // If the UI allows undirected edges, ignore them here.
+      if (!e.directed) continue;
+
       const edgeId = e.id ?? `${e.from}-${e.to}`;
 
-      // Always add forward direction
-      const listF = adj.get(e.from) ?? [];
-      listF.push({ to: e.to, edgeId });
-      adj.set(e.from, listF);
+      const list = adj.get(e.from) ?? [];
+      list.push({ to: e.to, edgeId });
+      adj.set(e.from, list);
 
       indeg.set(e.to, (indeg.get(e.to) ?? 0) + 1);
-
-      // If undirected, also add reverse direction
-      if (!e.directed) {
-        const listR = adj.get(e.to) ?? [];
-        listR.push({ to: e.from, edgeId });
-        adj.set(e.to, listR);
-
-        indeg.set(e.from, (indeg.get(e.from) ?? 0) + 1);
-      }
     }
 
     yield step([], { line: "toposort.init" });
@@ -52,7 +46,7 @@ export const toposort: GraphAlgorithm = {
       if ((indeg.get(n.id) ?? 0) === 0) queue.push(n.id);
     }
 
-    // Use frontier to visualize "available to pick next"
+    // Visualize "available to pick next"
     for (const id of queue) {
       yield step([{ type: "frontierAdd", id }], {
         line: "toposort.enqueue",
@@ -70,11 +64,15 @@ export const toposort: GraphAlgorithm = {
           { type: "setCurrent", id: u },
           { type: "frontierRemove", id: u },
           { type: "visit", id: u },
-          { type: "pathAdd", id: u }, // "output order" visualization
+
+          // keep this if you like the canvas highlight
+          { type: "pathAdd", id: u },
+
+          // ✅ this is the real ordered result
+          { type: "toposortPush", id: u },
         ],
         { line: "toposort.pick", current: u },
       );
-
       outCount++;
 
       for (const { to: v, edgeId } of adj.get(u) ?? []) {
@@ -97,6 +95,7 @@ export const toposort: GraphAlgorithm = {
 
         if (nextDeg === 0) {
           queue.push(v);
+
           yield step([{ type: "frontierAdd", id: v }], {
             line: "toposort.enqueue",
             from: u,
@@ -108,8 +107,8 @@ export const toposort: GraphAlgorithm = {
       yield step([], { line: "toposort.loop" });
     }
 
+    // If we didn't output all nodes => cycle exists (in directed subgraph)
     if (outCount !== nodes.length) {
-      // Cycle detected (or undirected-only edges were ignored)
       yield step([{ type: "done" }], { line: "toposort.cycle" });
       return;
     }

@@ -41,6 +41,7 @@
         "status": {
           "init": "Initializing BFS at {node}.",
           "dequeue": "Expanding {node}.",
+          "loop": "While the queue is not empty…",
           "visit": "Visiting {node}.",
           "expand": "Checking neighbors of {node}.",
           "mark": "Marking {to} as discovered (parent = {from}).",
@@ -103,6 +104,7 @@
         "status": {
           "init": "Initializing DFS at {node}.",
           "pop": "Exploring {node}.",
+          "loop": "While the stack is not empty…",
           "visit": "Visiting {node}.",
           "expand": "Checking neighbors of {node}.",
           "push": "Adding {to} to the frontier.",

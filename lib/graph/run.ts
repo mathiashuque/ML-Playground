@@ -18,6 +18,18 @@ export type GraphAction =
   | { type: "clearPath" }
   | { type: "selectEdge"; edgeId: string }
   | { type: "clearSelectedEdge" }
+  | {
+      type: "mstAddEdge";
+      edgeId: string;
+      from: NodeId;
+      to: NodeId;
+      weight?: number;
+    }
+  | { type: "mstRemoveLastEdge" } // optional, useful for stepBack correctness if you want
+  | { type: "mstClear" }
+  | { type: "toposortPush"; id: NodeId }
+  | { type: "toposortPop" } // optional (helps if you ever do synthetic steps)
+  | { type: "toposortClear" }
   | { type: "done" };
 
 export type GraphStepMeta = {
@@ -60,12 +72,30 @@ export type GraphMetrics = {
   edgePicks?: number; // for MST
 };
 
+export type GraphResult = {
+  mst?: {
+    edges: { edgeId: string; from: NodeId; to: NodeId; weight?: number }[];
+    totalWeight: number;
+  };
+  toposort?: {
+    order: NodeId[];
+  };
+};
+
 export type GraphRunState = {
   graph: GraphRunGraph;
   highlights: GraphHighlights;
   metrics: GraphMetrics;
   activeLine?: string;
-  meta?: GraphStepMeta; // store latest meta for UI/debug
+  meta?: GraphStepMeta;
+  result?: GraphResult;
+};
+
+export type MstEdge = {
+  edgeId: string;
+  from: NodeId;
+  to: NodeId;
+  weight?: number;
 };
 
 /**
@@ -87,6 +117,17 @@ export function applyGraphStep(
     metrics: { ...state.metrics, steps: state.metrics.steps + 1 },
     activeLine: step.meta?.line ?? state.activeLine,
     meta: step.meta ?? state.meta,
+    result: {
+      mst: state.result?.mst
+        ? {
+            edges: [...state.result.mst.edges],
+            totalWeight: state.result.mst.totalWeight,
+          }
+        : { edges: [], totalWeight: 0 },
+      toposort: state.result?.toposort
+        ? { order: [...state.result.toposort.order] }
+        : { order: [] },
+    },
   };
 
   // If meta contains current, it’s a nice shorthand
@@ -137,8 +178,48 @@ export function applyGraphStep(
         next.highlights.selectedEdgeId = undefined;
         break;
 
+      case "mstAddEdge": {
+        const mst = next.result!.mst!;
+        mst.edges.push({
+          edgeId: action.edgeId,
+          from: action.from,
+          to: action.to,
+          weight: action.weight,
+        });
+        mst.totalWeight += action.weight ?? 0;
+
+        // Optional: also visually mark it as part of the result path
+        // by reusing your existing "selectEdge" / "path" highlighting logic.
+        next.highlights.selectedEdgeId = action.edgeId;
+        break;
+      }
+
+      case "mstRemoveLastEdge": {
+        const mst = next.result!.mst!;
+        const last = mst.edges.pop();
+        if (last) mst.totalWeight -= last.weight ?? 0;
+        break;
+      }
+
+      case "mstClear": {
+        next.result!.mst = { edges: [], totalWeight: 0 };
+        break;
+      }
+
+      case "toposortPush":
+        next.result!.toposort!.order.push(action.id);
+        break;
+
+      case "toposortPop":
+        next.result!.toposort!.order.pop();
+        break;
+
+      case "toposortClear":
+        next.result!.toposort = { order: [] };
+        break;
+
       case "done":
-        // keep visited/path as-is, but ensure the run is visually “settled”
+        // keep as you have
         next.highlights.frontier = new Set();
         next.highlights.current = undefined;
         next.highlights.selectedEdgeId = undefined;
@@ -249,13 +330,12 @@ export function makeRunFromGraph(graph: GraphRunGraph): GraphRunState {
       current: undefined,
       selectedEdgeId: undefined,
     },
-    metrics: {
-      steps: 0,
-      visits: 0,
-      relaxations: 0,
-      edgePicks: 0,
-    },
+    metrics: { steps: 0, visits: 0, relaxations: 0, edgePicks: 0 },
     activeLine: undefined,
     meta: undefined,
+    result: {
+      mst: { edges: [], totalWeight: 0 },
+      toposort: { order: [] },
+    },
   };
 }

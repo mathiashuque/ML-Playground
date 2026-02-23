@@ -3,7 +3,7 @@
 import { usePathfindingRun } from "@/hooks/usePathfindingRun";
 import { PathfindingPseudocode } from "@/components/visualizer/pathfinding/PathfindingPseudocode";
 import { PathfindingAlgorithmInfo } from "./PathfindingAlgorithmInfo";
-import { GridCanvas } from "./GridPathfinding";
+import { GridCanvas } from "./GridCanvas";
 import { PathEditMode, PathfindingControls } from "./PathfindingControls";
 import { describePathfindingStatus } from "@/lib/patfinding/describe";
 import type { GridPos } from "@/lib/patfinding/types";
@@ -27,31 +27,31 @@ export function PathfindingShell({ algorithmKey }: { algorithmKey: string }) {
       })}
       getCanvasProps={({ state, statusText }) => {
         const handleCellClick = (pos: GridPos) => {
-          switch ((state).editMode) {
+          switch (state.editMode) {
             case "wall":
-              ((state).toggleWall as (pos: GridPos) => void)?.(pos);
+              (state.toggleWall as (pos: GridPos) => void)?.(pos);
               break;
             case "weight":
-              ((state).cycleWeight as (pos: GridPos) => void)?.(pos);
+              (state.cycleWeight as (pos: GridPos) => void)?.(pos);
               break;
             case "start":
-              ((state).setStart as (pos: GridPos) => void)?.(pos);
+              (state.setStart as (pos: GridPos) => void)?.(pos);
               break;
             case "goal":
-              ((state).setGoal as (pos: GridPos) => void)?.(pos);
+              (state.setGoal as (pos: GridPos) => void)?.(pos);
               break;
             default:
-              ((state).toggleWall as (pos: GridPos) => void)?.(pos);
+              (state.toggleWall as (pos: GridPos) => void)?.(pos);
           }
         };
 
         return {
-          rows: (state).rows as number,
-          cols: (state).cols as number,
-          setRows: (state).setRows as (n: number) => void,
-          setCols: (state).setCols as (n: number) => void,
-          speed: (state).speed as number,
-          setSpeed: (state).setSpeed as (ms: number) => void,
+          rows: state.rows as number,
+          cols: state.cols as number,
+          setRows: state.setRows as (n: number) => void,
+          setCols: state.setCols as (n: number) => void,
+          speed: state.speed as number,
+          setSpeed: state.setSpeed as (ms: number) => void,
           statusText,
           start: state.run.grid.start,
           goal: state.run.grid.goal,
@@ -69,6 +69,7 @@ export function PathfindingShell({ algorithmKey }: { algorithmKey: string }) {
         onReset: state.reset as () => void,
         onClearWalls: state.clearWalls as () => void,
         onClearWeights: state.clearWeights as () => void,
+        onRandomMaze: state.randomMaze as () => void, // ✅ NEW
         onStepBack: state.stepBack as () => void,
         onStep: state.step as () => void,
         onPlayPause: state.playPause as () => void,
