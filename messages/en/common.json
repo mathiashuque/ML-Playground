@@ -2,39 +2,43 @@
   "nav": {
     "home": "Home",
     "visualizer": "Visualizer",
-    "about": "About",
     "categories": "Categories",
+    "about": "About",
     "tip": "tip: press {key} to search (wire it later)"
   },
+
   "category": {
     "sorting": "Sorting",
     "pathfinding": "Pathfinding",
     "graph": "Graph"
   },
+
   "algo": {
-    "bubble": "Bubble",
-    "selection": "Selection",
-    "insertion": "Insertion",
-    "merge": "Merge",
-    "quick": "Quick",
-    "bfs": "BFS",
-    "dfs": "DFS",
-    "dijkstra": "Dijkstra",
     "astar": "A*",
-    "prim": "Prim",
+    "bfs": "BFS",
+    "bubble": "Bubble",
+    "dfs": "DFS",
+    "heap": "Heap",
+    "dijkstra": "Dijkstra",
+    "insertion": "Insertion",
     "kruskal": "Kruskal",
+    "merge": "Merge",
+    "prim": "Prim",
+    "quick": "Quick",
+    "selection": "Selection",
     "topologicalSort": "Topological Sort"
   },
+
+  "theme": {
+    "light": "light",
+    "dark": "dark",
+    "toggle": "Toggle theme"
+  },
+
   "status": {
     "status": "status:",
     "build": "build:",
     "stable": "stable",
     "dev": "dev"
-  },
-
-  "theme": {
-    "dark": "dark",
-    "light": "light",
-    "toggle": "Toggle theme"
   }
 }

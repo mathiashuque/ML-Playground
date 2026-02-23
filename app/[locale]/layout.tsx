@@ -3,8 +3,10 @@ import "../globals.css";
 
 import ThemeProvider from "@/components/ThemeProvider";
 import Navbar from "@/components/navbar/navbar";
-import { NextIntlClientProvider } from "next-intl";
+import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { notFound } from "next/navigation";
+import { getMessages, setRequestLocale } from "next-intl/server";
+import { routing } from "@/i18n/routing";
 
 const locales = ["en", "es"] as const;
 
@@ -22,11 +24,11 @@ export default async function LocaleLayout({
 }>) {
   const { locale } = await params;
 
-  if (!locales.includes(locale as (typeof locales)[number])) {
-    notFound();
-  }
+  if (!hasLocale(routing.locales, locale)) notFound();
 
-  const messages = (await import(`../../messages/${locale}.json`)).default;
+  // IMPORTANT: do this before getMessages / useTranslations
+  setRequestLocale(locale);
+  const messages = await getMessages();
 
   return (
     <html lang={locale} suppressHydrationWarning>

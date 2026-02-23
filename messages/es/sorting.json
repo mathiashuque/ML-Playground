@@ -1,0 +1,476 @@
+{
+  "sorting": {
+    "controls": {
+      "arraySize": "Tamaño del arreglo",
+      "speed": "Velocidad",
+      "shuffle": "Mezclar",
+      "reset": "Reiniciar",
+      "step": "Paso",
+      "play": "Reproducir",
+      "pause": "Pausar"
+    },
+
+    "stats": {
+      "title": "Estadísticas",
+      "comparisons": "Comparaciones",
+      "swaps": "Intercambios",
+      "writes": "Escrituras",
+      "steps": "Pasos"
+    },
+
+    "info": {
+      "complexity": "Complejidad",
+      "timeBest": "Mejor",
+      "timeAvg": "Promedio",
+      "timeWorst": "Peor",
+      "space": "Espacio",
+      "stable": "Estable",
+      "inPlace": "In-place",
+      "whenToUse": "Cuándo usarlo",
+      "pros": "Ventajas",
+      "cons": "Desventajas",
+      "references": "Referencias",
+      "more": "Más detalles",
+      "yes": "Sí",
+      "no": "No"
+    },
+
+    "canvas": {
+      "legend": {
+        "unsorted": "Sin ordenar",
+        "comparing": "Comparando",
+        "swapping": "Intercambiando",
+        "sorted": "Ordenado"
+      }
+    },
+
+    "status": {
+      "waiting": "Esperando para iniciar…",
+      "processing": "Procesando…",
+      "done": "Ordenado.",
+      "compare": "Comparando {a} y {b}.",
+      "swap": "{left} es mayor que {right} → intercambiando.",
+      "passStart": "Comenzando una nueva pasada.",
+      "nextPair": "Avanzando al siguiente par adyacente.",
+      "markSorted": "Esta barra está ahora en su posición final.",
+      "recurse": "Ordenando recursivamente un subarreglo.",
+      "recurseLeft": "Ordenando recursivamente la partición izquierda.",
+      "recurseRight": "Ordenando recursivamente la partición derecha.",
+      "choosePivot": "Eligiendo un elemento pivote.",
+      "partition": "Particionando elementos alrededor del pivote."
+    },
+
+    "pseudocode": {
+      "title": "Pseudocódigo",
+      "empty": "No hay pseudocódigo disponible"
+    },
+
+    "algorithms": {
+      "bubble": {
+        "title": "Ordenamiento Burbuja",
+        "summary": "Compara elementos adyacentes y los intercambia si están en el orden incorrecto.",
+        "status": {
+          "outer": "Iniciando pasada {pass}.",
+          "inner": "Avanzo a la siguiente barra.",
+          "compare": "Comparando {a} y {b}.",
+          "swap": "{left} es mayor que {right} → intercambiando.",
+          "markSorted": "El elemento {value} ya está ordenado.",
+          "done": "Arreglo ordenado."
+        },
+        "details": {
+          "whenToUse": [
+            "Principalmente educativo; casi no se usa en producción.",
+            "Aceptable para arreglos muy pequeños o casi ordenados (con optimización de salida temprana)."
+          ],
+          "pros": [
+            "Muy simple de implementar",
+            "In-place (O(1) de espacio extra)"
+          ],
+          "cons": ["Lento para entradas grandes (O(n²) en promedio/peor caso)"],
+          "complexity": {
+            "time": {
+              "best": "O(n) (con salida temprana)",
+              "average": "O(n²)",
+              "worst": "O(n²)"
+            },
+            "space": "O(1)",
+            "stable": true,
+            "inPlace": false
+          },
+          "references": [
+            {
+              "label": "Wikipedia: Bubble sort",
+              "url": "https://en.wikipedia.org/wiki/Bubble_sort"
+            },
+            {
+              "label": "VisuAlgo (Ordenamiento)",
+              "url": "https://visualgo.net/en/sorting"
+            },
+            {
+              "label": "CP-Algorithms (Resumen)",
+              "url": "https://cp-algorithms.com/"
+            }
+          ]
+        },
+        "pseudocode": {
+          "title": "Pseudocódigo",
+          "empty": "No hay pseudocódigo disponible",
+          "order": ["outer", "inner", "compare", "swap"],
+          "lines": {
+            "outer": "para i desde 0 hasta n-1",
+            "inner": "  para j desde 0 hasta n-i-2",
+            "compare": "    si arr[j] > arr[j+1]",
+            "swap": "      intercambiar arr[j], arr[j+1]"
+          }
+        }
+      },
+
+      "quick": {
+        "title": "Ordenamiento Rápido (Quicksort)",
+        "summary": "Particiona el arreglo alrededor de un pivote y luego ordena recursivamente los subarreglos.",
+        "status": {
+          "choosePivot": "Eligiendo pivote {pivot}.",
+          "initI": "Inicializando el puntero i en {i}.",
+          "loopJ": "Moviendo el puntero j a {j}.",
+          "compare": "Verificando si {a} < {pivot}.",
+          "incI": "a[j] < pivote, así que i se mueve de {prevI} a {i}.",
+          "swap": "i != j, así que intercambiamos {left} y {right}.",
+          "swapPivot": "Colocando el pivote en su posición final.",
+          "markSorted": "El pivote {pivot} está ahora en su posición final.",
+          "recurse": "Ordenando recursivamente el subarreglo.",
+          "recurseLeft": "Ordenando recursivamente la partición izquierda.",
+          "recurseRight": "Ordenando recursivamente la partición derecha.",
+          "done": "Arreglo ordenado."
+        },
+        "details": {
+          "whenToUse": [
+            "Excelente como ordenamiento general en memoria.",
+            "Muy rápido en promedio; común en la práctica."
+          ],
+          "pros": [
+            "Excelente rendimiento promedio (O(n log n))",
+            "In-place en implementaciones típicas"
+          ],
+          "cons": [
+            "Peor caso O(n²) con una mala elección de pivote",
+            "No es estable por defecto"
+          ],
+          "complexity": {
+            "time": {
+              "best": "O(n log n)",
+              "average": "O(n log n)",
+              "worst": "O(n²)"
+            },
+            "space": "O(log n) (pila de recursión)",
+            "stable": false,
+            "inPlace": true
+          },
+          "references": [
+            {
+              "label": "Wikipedia: Quicksort",
+              "url": "https://en.wikipedia.org/wiki/Quicksort"
+            },
+            {
+              "label": "VisuAlgo (Ordenamiento)",
+              "url": "https://visualgo.net/en/sorting"
+            }
+          ]
+        },
+        "pseudocode": {
+          "title": "Pseudocódigo",
+          "empty": "No hay pseudocódigo disponible",
+          "order": [
+            "choosePivot",
+            "initI",
+            "loopJ",
+            "compare",
+            "incI",
+            "swap",
+            "swapPivot",
+            "markSorted",
+            "recurseLeft",
+            "recurseRight",
+            "done"
+          ],
+          "lines": {
+            "choosePivot": "p = a[high]",
+            "initI": "i = low - 1",
+            "loopJ": "para j desde low hasta high - 1",
+            "compare": "  si a[j] < p",
+            "incI": "    i++",
+            "swap": "    si i != j: intercambiar a[i], a[j]",
+            "swapPivot": "intercambiar a[i + 1], a[high]",
+            "markSorted": "el pivote está en su posición final",
+            "recurseLeft": "quicksort(low, pivotIndex - 1)",
+            "recurseRight": "quicksort(pivotIndex + 1, high)",
+            "done": "fin"
+          }
+        }
+      },
+      "merge": {
+        "title": "Ordenamiento por Mezcla (Merge sort)",
+        "summary": "Divide recursivamente el arreglo y fusiona mitades ordenadas.",
+        "status": {
+          "split": "Dividiendo el rango [{low}, {high}].",
+          "recurseLeft": "Ordenando la mitad izquierda [{low}, {mid}].",
+          "recurseRight": "Ordenando la mitad derecha [{midPlus}, {high}].",
+          "mergeStart": "Fusionando [{low}, {mid}] y [{midPlus}, {high}].",
+          "compare": "Comparando {a} y {b}.",
+          "write": "Escribiendo {value} en la posición {index}.",
+          "mergeDone": "Rango fusionado [{low}, {high}].",
+          "done": "Arreglo ordenado."
+        },
+        "details": {
+          "whenToUse": [
+            "Útil cuando necesitas un ordenamiento estable.",
+            "O(n log n) garantizado incluso en el peor caso."
+          ],
+          "pros": ["Estable", "Tiempo O(n log n) predecible"],
+          "cons": [
+            "Usa memoria extra (O(n))",
+            "No es in-place en implementaciones típicas"
+          ],
+          "complexity": {
+            "time": {
+              "best": "O(n log n)",
+              "average": "O(n log n)",
+              "worst": "O(n log n)"
+            },
+            "space": "O(n)",
+            "stable": true,
+            "inPlace": false
+          },
+          "references": [
+            {
+              "label": "Wikipedia: Merge sort",
+              "url": "https://en.wikipedia.org/wiki/Merge_sort"
+            },
+            {
+              "label": "VisuAlgo (Ordenamiento)",
+              "url": "https://visualgo.net/en/sorting"
+            }
+          ]
+        },
+        "pseudocode": {
+          "title": "Pseudocódigo",
+          "empty": "No hay pseudocódigo disponible",
+          "order": [
+            "split",
+            "recurseLeft",
+            "recurseRight",
+            "mergeStart",
+            "compare",
+            "write",
+            "mergeDone",
+            "done"
+          ],
+          "lines": {
+            "split": "mergesort(low, high)",
+            "recurseLeft": "  mergesort(low, mid)",
+            "recurseRight": "  mergesort(mid+1, high)",
+            "mergeStart": "  merge(low, mid, high)",
+            "compare": "  si left[i] <= right[j]",
+            "write": "    a[k] = left[i] (si no right[j])",
+            "mergeDone": "  rango fusionado",
+            "done": "fin"
+          }
+        }
+      },
+      "insertion": {
+        "title": "Ordenamiento por Inserción",
+        "summary": "Construye un prefijo ordenado insertando cada nuevo elemento en su posición correcta.",
+        "status": {
+          "pickKey": "Seleccionando la clave {key} en el índice {i}.",
+          "compare": "Comparando {a} y {b}.",
+          "shiftRight": "Desplazando {value} a la derecha (al índice {index}).",
+          "insertKey": "Insertando la clave {value} en el índice {index}.",
+          "markSorted": "Prefijo ordenado extendido.",
+          "done": "Arreglo ordenado."
+        },
+        "details": {
+          "whenToUse": [
+            "Ideal para arreglos pequeños.",
+            "Muy eficiente cuando los datos están casi ordenados."
+          ],
+          "pros": [
+            "Simple",
+            "Estable",
+            "In-place",
+            "Rápido con entradas casi ordenadas"
+          ],
+          "cons": [
+            "Lento en entradas grandes aleatorias (O(n²) en promedio/peor caso)"
+          ],
+          "complexity": {
+            "time": { "best": "O(n)", "average": "O(n²)", "worst": "O(n²)" },
+            "space": "O(1)",
+            "stable": true,
+            "inPlace": true
+          },
+          "references": [
+            {
+              "label": "Wikipedia: Insertion sort",
+              "url": "https://en.wikipedia.org/wiki/Insertion_sort"
+            },
+            {
+              "label": "VisuAlgo (Ordenamiento)",
+              "url": "https://visualgo.net/en/sorting"
+            }
+          ]
+        },
+        "pseudocode": {
+          "title": "Pseudocódigo",
+          "empty": "No hay pseudocódigo disponible",
+          "order": ["pickKey", "compare", "shiftRight", "insertKey", "done"],
+          "lines": {
+            "pickKey": "para i desde 1 hasta n-1: key = a[i]",
+            "compare": "  mientras j >= 0 y a[j] > key",
+            "shiftRight": "    a[j+1] = a[j]",
+            "insertKey": "  a[j+1] = key",
+            "done": "fin"
+          }
+        }
+      },
+      "selection": {
+        "title": "Ordenamiento por Selección",
+        "summary": "Selecciona el elemento más pequeño restante y lo coloca en la siguiente posición.",
+        "status": {
+          "outer": "Fijando la posición {i} (buscando el mínimo en el rango restante).",
+          "inner": "Revisando el índice {j}.",
+          "compare": "Comparando {a} y {b}.",
+          "newMin": "Nuevo mínimo encontrado en el índice {min}.",
+          "swap": "Intercambiando el mínimo seleccionado a la posición {i}.",
+          "markSorted": "La posición {i} ya quedó fija.",
+          "done": "Arreglo ordenado."
+        },
+        "details": {
+          "whenToUse": [
+            "Principalmente educativo; útil cuando quieres minimizar intercambios.",
+            "Aceptable para arreglos muy pequeños."
+          ],
+          "pros": ["Muy simple", "Pocos intercambios (O(n) intercambios)"],
+          "cons": [
+            "Lento para entradas grandes (O(n²) comparaciones)",
+            "No es estable por defecto"
+          ],
+          "complexity": {
+            "time": { "best": "O(n²)", "average": "O(n²)", "worst": "O(n²)" },
+            "space": "O(1)",
+            "stable": false,
+            "inPlace": true
+          },
+          "references": [
+            {
+              "label": "Wikipedia: Selection sort",
+              "url": "https://en.wikipedia.org/wiki/Selection_sort"
+            },
+            {
+              "label": "VisuAlgo (Ordenamiento)",
+              "url": "https://visualgo.net/en/sorting"
+            }
+          ]
+        },
+        "pseudocode": {
+          "title": "Pseudocódigo",
+          "empty": "No hay pseudocódigo disponible",
+          "order": [
+            "outer",
+            "inner",
+            "compare",
+            "newMin",
+            "swap",
+            "markSorted",
+            "done"
+          ],
+          "lines": {
+            "outer": "para i desde 0 hasta n-1",
+            "inner": "  min = i; para j desde i+1 hasta n-1",
+            "compare": "    si a[j] < a[min]",
+            "newMin": "      min = j",
+            "swap": "  intercambiar a[i], a[min]",
+            "markSorted": "  marcar i como ordenado",
+            "done": "fin"
+          }
+        }
+      },
+      "heap": {
+        "title": "Ordenamiento por Heap (Heapsort)",
+        "summary": "Construye un max-heap y luego mueve repetidamente el máximo al final.",
+        "status": {
+          "buildStart": "Construyendo un max-heap.",
+          "heapifyNode": "Heapificando el nodo en el índice {i}.",
+          "compareLeft": "Comparando el padre {a} con el hijo izquierdo {b}.",
+          "compareRight": "Comparando el mayor actual {a} con el hijo derecho {b}.",
+          "swapDown": "Intercambiando hacia abajo para restaurar la propiedad del heap.",
+          "siftStart": "Bajando (sift down) desde el índice {root}.",
+          "siftDone": "La propiedad del heap se cumple en el índice {root}.",
+          "buildDone": "Max-heap construido.",
+          "swapRoot": "Moviendo el máximo a la posición {j}.",
+          "markSorted": "La posición {end} ya quedó fija.",
+          "fixHeap": "Restaurando el heap en el rango [0, {high}].",
+          "done": "Arreglo ordenado."
+        },
+        "details": {
+          "whenToUse": [
+            "Útil cuando necesitas O(n log n) garantizado y comportamiento in-place.",
+            "Buena alternativa para evitar el peor caso de quicksort."
+          ],
+          "pros": [
+            "Tiempo O(n log n) garantizado",
+            "In-place (O(1) espacio extra)"
+          ],
+          "cons": [
+            "No es estable",
+            "A menudo más lento que quicksort en la práctica"
+          ],
+          "complexity": {
+            "time": {
+              "best": "O(n log n)",
+              "average": "O(n log n)",
+              "worst": "O(n log n)"
+            },
+            "space": "O(1)",
+            "stable": false,
+            "inPlace": true
+          },
+          "references": [
+            {
+              "label": "Wikipedia: Heapsort",
+              "url": "https://en.wikipedia.org/wiki/Heapsort"
+            },
+            {
+              "label": "VisuAlgo (Ordenamiento)",
+              "url": "https://visualgo.net/en/sorting"
+            }
+          ]
+        },
+        "pseudocode": {
+          "title": "Pseudocódigo",
+          "empty": "No hay pseudocódigo disponible",
+          "order": [
+            "buildStart",
+            "heapifyNode",
+            "compareLeft",
+            "compareRight",
+            "swapDown",
+            "swapRoot",
+            "markSorted",
+            "fixHeap",
+            "done"
+          ],
+          "lines": {
+            "buildStart": "buildMaxHeap(a)",
+            "heapifyNode": "para i desde floor(n/2)-1 hasta 0: siftDown(i)",
+            "compareLeft": "si left < heapSize y a[left] > a[largest]",
+            "compareRight": "si right < heapSize y a[right] > a[largest]",
+            "swapDown": "intercambiar a[root], a[largest]; root = largest",
+            "swapRoot": "intercambiar a[0], a[end]",
+            "markSorted": "marcar end como ordenado",
+            "fixHeap": "siftDown(0) con heapSize = end",
+            "done": "fin"
+          }
+        }
+      }
+    }
+  }
+}
