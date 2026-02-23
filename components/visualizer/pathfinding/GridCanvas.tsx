@@ -121,11 +121,8 @@ export function GridCanvas({
   const _frontier = frontier ?? new Set<string>();
   const _path = path ?? new Set<string>();
 
-  const hasFinalPath = _path.size > 0;
-  const showSearchLayers = !hasFinalPath;
-
   return (
-    <div className="w-full rounded-2xl border border-border bg-surface p-4 flex flex-col">
+    <div className="w-full rounded-2xl border border-border bg-surface p-3 flex flex-col">
       {/* Header row (NO absolute positioning) */}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -231,20 +228,19 @@ export function GridCanvas({
           )}
         </div>
       </div>
-
       {/* Content */}
       <div className="mt-4 flex-1 min-h-0 flex flex-col">
-        <div className="flex-1 min-h-0 overflow-hidden flex justify-center">
+        <div className="flex-1 min-h-0 overflow-hidden w-full flex justify-center">
           <div
-            className="w-full rounded-xl overflow-hidden border border-border"
-            style={{
-              height: "min(560px, 100%)",
-              minHeight: "260px",
-            }}
+            className={cn(
+              "w-full",
+              "max-w-105", // cap size (tweak as you like)
+              "aspect-square", // ✅ forces a square container
+              "overflow-hidden border border-border",
+            )}
           >
-            {/* Square-ish cells, responsive */}
             <div
-              className="h-full grid"
+              className="h-full w-full grid"
               style={{
                 gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
                 gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
@@ -354,27 +350,27 @@ function NodeCell({
   const base = cn(
     "relative",
     "w-full h-full",
-    "border border-slate-200/60 dark:border-slate-700/40",
+
     "transition-[background-color,box-shadow,transform] duration-150",
     onClick && "cursor-pointer hover:brightness-110 active:scale-[0.98]",
   );
 
   const cls =
     state === "empty"
-      ? "bg-slate-100/70 dark:bg-slate-900/40"
+      ? "bg-slate-50 dark:bg-slate-950"
       : state === "wall"
-        ? "bg-slate-900 dark:bg-slate-50"
+        ? "bg-slate-300 dark:bg-slate-700"
         : state === "start"
-          ? "bg-emerald-500 ring-2 ring-emerald-300/70"
+          ? "bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.35)] dark:shadow-[0_0_12px_rgba(16,185,129,0.55)]"
           : state === "goal"
-            ? "bg-rose-500 ring-2 ring-rose-300/70"
+            ? "bg-rose-500 shadow-[0_0_10px_rgba(244,63,94,0.35)] dark:shadow-[0_0_12px_rgba(244,63,94,0.55)]"
             : state === "visited"
-              ? "bg-sky-500/45"
+              ? "bg-sky-300/70 dark:bg-sky-500/35"
               : state === "frontier"
-                ? "bg-amber-400 ring-2 ring-amber-300/70"
+                ? "bg-amber-300 dark:bg-amber-400/80"
                 : state === "path"
-                  ? "bg-violet-500 ring-2 ring-violet-300/70"
-                  : "bg-white dark:bg-black ring-2 ring-fuchsia-400/70 shadow-[0_0_0_2px_rgba(0,0,0,0.05)]";
+                  ? "bg-violet-500 shadow-[0_0_10px_rgba(139,92,246,0.35)] dark:shadow-[0_0_12px_rgba(139,92,246,0.6)]"
+                  : "bg-white dark:bg-slate-950 ring-2 ring-fuchsia-500/70 dark:ring-fuchsia-400/80";
 
   const showWeight = typeof weight === "number" && state !== "wall";
 

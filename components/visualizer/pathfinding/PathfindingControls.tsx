@@ -3,7 +3,7 @@
 import * as React from "react";
 import { cn } from "@/components/navbar/utils";
 import { PlaybackControls } from "@/components/visualizer/PlaybackControls";
-import { Eraser, Square, Weight, Flag, MapPin } from "lucide-react";
+import { Eraser, Square, Weight, Flag, MapPin, Dices } from "lucide-react";
 
 export type PathEditMode = "wall" | "weight" | "start" | "goal";
 
@@ -16,6 +16,7 @@ export function PathfindingControls({
 
   onClearWalls,
   onClearWeights,
+  onRandomMaze, // ✅ NEW
 
   editMode,
   onEditModeChange,
@@ -28,6 +29,7 @@ export function PathfindingControls({
 
   onClearWalls?: () => void;
   onClearWeights?: () => void;
+  onRandomMaze?: () => void; // ✅ NEW
 
   editMode?: PathEditMode;
   onEditModeChange?: (m: PathEditMode) => void;
@@ -43,6 +45,16 @@ export function PathfindingControls({
         ? "bg-accent text-white border-accent/60"
         : "bg-surface hover:bg-accent/10 border-accent/30 text-slate-700 dark:text-slate-200",
     );
+
+  const toolBtn = cn(
+    "flex items-center justify-center",
+    "h-8 w-8 rounded-full",
+    "border border-accent/30",
+    "bg-surface hover:bg-accent/10",
+    "text-slate-700 dark:text-slate-200",
+    "transition-all duration-200",
+    "active:scale-95",
+  );
 
   const canEdit = !!onEditModeChange && !!editMode;
 
@@ -89,19 +101,24 @@ export function PathfindingControls({
           <Flag size={16} />
         </button>
 
+        {/* ✅ Random Maze */}
+        {!!onRandomMaze && (
+          <button
+            type="button"
+            onClick={onRandomMaze}
+            className={toolBtn}
+            title="Random maze"
+            aria-label="Random maze"
+          >
+            <Dices size={16} />
+          </button>
+        )}
+
         {!!onClearWalls && (
           <button
             type="button"
             onClick={onClearWalls}
-            className={cn(
-              "flex items-center justify-center",
-              "h-8 w-8 rounded-full",
-              "border border-accent/30",
-              "bg-surface hover:bg-accent/10",
-              "text-slate-700 dark:text-slate-200",
-              "transition-all duration-200",
-              "active:scale-95",
-            )}
+            className={toolBtn}
             title="Clear walls"
             aria-label="Clear walls"
           >
@@ -113,15 +130,7 @@ export function PathfindingControls({
           <button
             type="button"
             onClick={onClearWeights}
-            className={cn(
-              "flex items-center justify-center",
-              "h-8 w-8 rounded-full",
-              "border border-accent/30",
-              "bg-surface hover:bg-accent/10",
-              "text-slate-700 dark:text-slate-200",
-              "transition-all duration-200",
-              "active:scale-95",
-            )}
+            className={toolBtn}
             title="Clear weights"
             aria-label="Clear weights"
           >
