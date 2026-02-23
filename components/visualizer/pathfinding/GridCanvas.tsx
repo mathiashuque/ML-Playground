@@ -122,7 +122,7 @@ export function GridCanvas({
   const _path = path ?? new Set<string>();
 
   return (
-    <div className="w-full rounded-2xl border border-border bg-surface p-3 flex flex-col">
+    <div className="w-full rounded-2xl bg-surface p-3 flex flex-col">
       {/* Header row (NO absolute positioning) */}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -132,7 +132,7 @@ export function GridCanvas({
                 "inline-flex max-w-full items-center rounded-xl px-3 py-2",
                 "bg-slate-900/70 text-white backdrop-blur",
                 "text-xs md:text-sm font-mono",
-                "ring-1 ring-white/10",
+
                 "truncate",
               )}
               title={statusText}
@@ -152,7 +152,7 @@ export function GridCanvas({
             className={cn(
               "inline-flex items-center justify-center",
               "h-9 w-9 rounded-xl",
-              "border border-border bg-surface/80 backdrop-blur",
+              "bg-surface/80 backdrop-blur",
               "text-slate-700 dark:text-slate-200",
               "hover:bg-accent/10 transition",
             )}
@@ -167,7 +167,7 @@ export function GridCanvas({
               className={cn(
                 "absolute right-0 mt-2 z-50",
                 "w-72 max-w-[calc(100vw-2rem)]",
-                "rounded-2xl border border-border bg-surface/95 backdrop-blur",
+                "rounded-2xl bg-surface/95 backdrop-blur",
                 "shadow-lg",
                 "p-3 space-y-4",
               )}
@@ -236,7 +236,7 @@ export function GridCanvas({
               "w-full",
               "max-w-105", // cap size (tweak as you like)
               "aspect-square", // ✅ forces a square container
-              "overflow-hidden border border-border",
+              "overflow-hidden",
             )}
           >
             <div
@@ -400,7 +400,7 @@ function NodeCell({
 function LegendItem({ color, label }: { color: string; label: string }) {
   return (
     <div className="flex items-center gap-2">
-      <div className={cn("w-4 h-4 rounded-sm border border-border", color)} />
+      <div className={cn("w-4 h-4 rounded-sm ", color)} />
       <span>{label}</span>
     </div>
   );

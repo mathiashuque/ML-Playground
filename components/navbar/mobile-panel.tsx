@@ -58,20 +58,6 @@ export function MobilePanel({
                 </Link>
               ))}
 
-              <Link
-                href={withLocale(locale, "/algorithms")}
-                onClick={() => setMobileOpen(false)}
-                className={cn(
-                  "rounded-lg px-3 py-2 font-mono text-sm transition-colors",
-                  "border border-border bg-surface hover:bg-accent/10",
-                  isActive("/algorithms")
-                    ? "text-accent"
-                    : "text-slate-700 dark:text-slate-300",
-                )}
-              >
-                {tNav("categories")}
-              </Link>
-
               {/* Status section */}
               <div className="pt-1 text-xs font-mono text-slate-600 dark:text-slate-400">
                 <span className="text-accent">{tStatus("status")}</span>{" "}

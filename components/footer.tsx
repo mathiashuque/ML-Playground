@@ -15,7 +15,7 @@ export function Footer() {
   );
 
   return (
-    <footer className="mt-20 w-full border-t border-nav-border/30 bg-nav/60 backdrop-blur-md">
+    <footer className="mt-3 w-full border-t border-nav-border/30 bg-nav/60 backdrop-blur-md">
       <div className="mx-auto w-full max-w-3xl px-6 py-14 text-center">
 
         {/* Brand */}

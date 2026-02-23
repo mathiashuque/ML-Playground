@@ -82,7 +82,7 @@ export function PlaybackControls({
   return (
     <div
       className={cn(
-        "w-full rounded-xl border border-border bg-surface p-2 shrink-0",
+        "w-full rounded-xl  bg-surface p-2 shrink-0",
         toolsRow ? "space-y-2" : false,
       )}
     >

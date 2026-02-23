@@ -1,10 +1,8 @@
 {
   "nav": {
     "home": "Inicio",
-    "visualizer": "Visualizador",
-    "categories": "Categorías",
-    "about": "Acerca de",
-    "tip": "consejo: presiona {key} para buscar (conéctalo luego)"
+    "glossary": "Glosario",
+    "algorithms": "Algoritmos"
   },
 
   "landing": {

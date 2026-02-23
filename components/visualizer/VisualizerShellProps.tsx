@@ -8,7 +8,7 @@ type VisualizerShellProps<
   TInfoProps extends Record<string, unknown>,
   TPseudoProps extends Record<string, unknown>,
   TCanvasProps extends Record<string, unknown>,
-  TControlsProps extends Record<string, unknown>
+  TControlsProps extends Record<string, unknown>,
 > = {
   algorithmKey: string;
 
@@ -26,7 +26,11 @@ type VisualizerShellProps<
   };
 
   /** Builds the status text */
-  describeStatus: (t: ReturnType<typeof useTranslations>, algorithmKey: string, run: TRun) => string;
+  describeStatus: (
+    t: ReturnType<typeof useTranslations>,
+    algorithmKey: string,
+    run: TRun,
+  ) => string;
 
   /** Left panel */
   AlgorithmInfo: React.ComponentType<TInfoProps>;
@@ -40,26 +44,58 @@ type VisualizerShellProps<
   getInfoProps: (ctx: {
     algorithmKey: string;
     t: ReturnType<typeof useTranslations>;
-    state: ReturnType<VisualizerShellProps<TRun, TInfoProps, TPseudoProps, TCanvasProps, TControlsProps>["useRun"]>;
+    state: ReturnType<
+      VisualizerShellProps<
+        TRun,
+        TInfoProps,
+        TPseudoProps,
+        TCanvasProps,
+        TControlsProps
+      >["useRun"]
+    >;
   }) => TInfoProps;
 
   getPseudocodeProps: (ctx: {
     algorithmKey: string;
     t: ReturnType<typeof useTranslations>;
-    state: ReturnType<VisualizerShellProps<TRun, TInfoProps, TPseudoProps, TCanvasProps, TControlsProps>["useRun"]>;
+    state: ReturnType<
+      VisualizerShellProps<
+        TRun,
+        TInfoProps,
+        TPseudoProps,
+        TCanvasProps,
+        TControlsProps
+      >["useRun"]
+    >;
   }) => TPseudoProps;
 
   getCanvasProps: (ctx: {
     algorithmKey: string;
     t: ReturnType<typeof useTranslations>;
-    state: ReturnType<VisualizerShellProps<TRun, TInfoProps, TPseudoProps, TCanvasProps, TControlsProps>["useRun"]>;
+    state: ReturnType<
+      VisualizerShellProps<
+        TRun,
+        TInfoProps,
+        TPseudoProps,
+        TCanvasProps,
+        TControlsProps
+      >["useRun"]
+    >;
     statusText: string;
   }) => TCanvasProps;
 
   getControlsProps: (ctx: {
     algorithmKey: string;
     t: ReturnType<typeof useTranslations>;
-    state: ReturnType<VisualizerShellProps<TRun, TInfoProps, TPseudoProps, TCanvasProps, TControlsProps>["useRun"]>;
+    state: ReturnType<
+      VisualizerShellProps<
+        TRun,
+        TInfoProps,
+        TPseudoProps,
+        TCanvasProps,
+        TControlsProps
+      >["useRun"]
+    >;
   }) => TControlsProps;
 };
 
@@ -68,7 +104,7 @@ export function VisualizerShell<
   TInfoProps extends Record<string, unknown>,
   TPseudoProps extends Record<string, unknown>,
   TCanvasProps extends Record<string, unknown>,
-  TControlsProps extends Record<string, unknown>
+  TControlsProps extends Record<string, unknown>,
 >({
   algorithmKey,
   tNamespace,
@@ -82,7 +118,13 @@ export function VisualizerShell<
   getPseudocodeProps,
   getCanvasProps,
   getControlsProps,
-}: VisualizerShellProps<TRun, TInfoProps, TPseudoProps, TCanvasProps, TControlsProps>) {
+}: VisualizerShellProps<
+  TRun,
+  TInfoProps,
+  TPseudoProps,
+  TCanvasProps,
+  TControlsProps
+>) {
   const t = useTranslations(tNamespace);
   const state = useRun({ algorithmKey });
 
@@ -104,7 +146,7 @@ export function VisualizerShell<
         </div>
 
         {/* Right: canvas + controls */}
-        <div className="rounded-2xl border border-border bg-surface p-2 min-w-0 min-h-0 flex flex-col gap-1 overflow-auto">
+        <div className="rounded-2xl  bg-surface p-2 min-w-0 min-h-0 flex flex-col gap-1 overflow-auto">
           <Canvas {...canvasProps} />
 
           <div className="shrink-0">

@@ -1,10 +1,8 @@
 {
   "nav": {
     "home": "Home",
-    "visualizer": "Visualizer",
-    "categories": "Categories",
-    "about": "About",
-    "tip": "tip: press {key} to search (wire it later)"
+    "glossary": "Glossary",
+    "algorithms": "Algorithms"
   },
 
   "landing": {
@@ -153,5 +151,51 @@
     "build": "build:",
     "stable": "stable",
     "dev": "dev"
+  },
+
+  "glossary": {
+    "headline": "Glossary",
+    "subhead": "Definitions, mental models, and quick examples for the ideas you’ll see in the visualizer.",
+    "badges": {
+      "search": "searchable",
+      "examples": "code examples",
+      "links": "deep links"
+    },
+    "preview": {
+      "title": "quick reference",
+      "row1": { "label": "terms", "value": "growing" },
+      "row2": { "label": "focus", "value": "clarity" },
+      "row3": { "label": "format", "value": "practical" },
+      "tip": "Use search + categories. Share a link to a term with #hash."
+    },
+    "controls": {
+      "title": "lookup",
+      "searchPlaceholder": "Search terms, definitions, keywords...",
+      "backToVisualizer": "Back to visualizer"
+    },
+    "results": {
+      "one": "1 result",
+      "many": "{count} results"
+    },
+    "categories": {
+      "all": "All",
+      "complexity": "Complexity",
+      "recursion": "Recursion",
+      "data-structures": "Data Structures",
+      "algorithms": "Algorithms",
+      "math": "Math",
+      "paradigms": "Paradigms"
+    },
+    "card": {
+      "expand": "expand",
+      "collapse": "collapse",
+      "copyLink": "copy link",
+      "seeAlso": "see",
+      "openDocs": "Open in docs"
+    },
+    "empty": {
+      "title": "No matches.",
+      "tip": "Try fewer keywords or switch categories."
+    }
   }
 }

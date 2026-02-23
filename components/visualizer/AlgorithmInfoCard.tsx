@@ -83,7 +83,7 @@ function Chip({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-mono",
+        "inline-flex items-center gap-1 rounded-full  px-2 py-0.5 text-[10px] font-mono",
         tones[tone],
       )}
     >
@@ -127,7 +127,7 @@ export function AlgorithmInfoCard({
   const no = ti("no");
 
   return (
-    <div className="rounded-xl border border-border bg-surface p-3 space-y-3">
+    <div className="rounded-xl bg-surface p-3 space-y-3">
       {/* Top row */}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">

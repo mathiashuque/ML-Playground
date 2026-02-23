@@ -38,12 +38,11 @@ export function PathfindingControls({
     cn(
       "flex items-center justify-center",
       "h-8 w-8 rounded-full",
-      "border",
       "transition-all duration-200",
       "active:scale-95",
       active
-        ? "bg-accent text-white border-accent/60"
-        : "bg-surface hover:bg-accent/10 border-accent/30 text-slate-700 dark:text-slate-200",
+        ? "bg-accent text-white "
+        : "bg-surface hover:bg-accent/10  text-slate-700 dark:text-slate-200",
     );
 
   const toolBtn = cn(
@@ -58,87 +57,86 @@ export function PathfindingControls({
 
   const canEdit = !!onEditModeChange && !!editMode;
 
-  const toolsRow =
-    canEdit ? (
-      <div className="flex flex-wrap items-center justify-center gap-2">
+  const toolsRow = canEdit ? (
+    <div className="flex flex-wrap items-center justify-center gap-2">
+      <button
+        type="button"
+        className={toggleBtn(editMode === "wall")}
+        onClick={() => onEditModeChange?.("wall")}
+        title="Draw walls"
+        aria-label="Draw walls"
+      >
+        <Square size={16} />
+      </button>
+
+      <button
+        type="button"
+        className={toggleBtn(editMode === "weight")}
+        onClick={() => onEditModeChange?.("weight")}
+        title="Set weights"
+        aria-label="Set weights"
+      >
+        <Weight size={16} />
+      </button>
+
+      <button
+        type="button"
+        className={toggleBtn(editMode === "start")}
+        onClick={() => onEditModeChange?.("start")}
+        title="Place start"
+        aria-label="Place start"
+      >
+        <MapPin size={16} />
+      </button>
+
+      <button
+        type="button"
+        className={toggleBtn(editMode === "goal")}
+        onClick={() => onEditModeChange?.("goal")}
+        title="Place goal"
+        aria-label="Place goal"
+      >
+        <Flag size={16} />
+      </button>
+
+      {/* ✅ Random Maze */}
+      {!!onRandomMaze && (
         <button
           type="button"
-          className={toggleBtn(editMode === "wall")}
-          onClick={() => onEditModeChange?.("wall")}
-          title="Draw walls"
-          aria-label="Draw walls"
+          onClick={onRandomMaze}
+          className={toolBtn}
+          title="Random maze"
+          aria-label="Random maze"
         >
-          <Square size={16} />
+          <Dices size={16} />
         </button>
+      )}
 
+      {!!onClearWalls && (
         <button
           type="button"
-          className={toggleBtn(editMode === "weight")}
-          onClick={() => onEditModeChange?.("weight")}
-          title="Set weights"
-          aria-label="Set weights"
+          onClick={onClearWalls}
+          className={toolBtn}
+          title="Clear walls"
+          aria-label="Clear walls"
         >
-          <Weight size={16} />
+          <Eraser size={16} />
         </button>
+      )}
 
+      {!!onClearWeights && (
         <button
           type="button"
-          className={toggleBtn(editMode === "start")}
-          onClick={() => onEditModeChange?.("start")}
-          title="Place start"
-          aria-label="Place start"
+          onClick={onClearWeights}
+          className={toolBtn}
+          title="Clear weights"
+          aria-label="Clear weights"
         >
-          <MapPin size={16} />
+          <Eraser size={16} />
         </button>
-
-        <button
-          type="button"
-          className={toggleBtn(editMode === "goal")}
-          onClick={() => onEditModeChange?.("goal")}
-          title="Place goal"
-          aria-label="Place goal"
-        >
-          <Flag size={16} />
-        </button>
-
-        {/* ✅ Random Maze */}
-        {!!onRandomMaze && (
-          <button
-            type="button"
-            onClick={onRandomMaze}
-            className={toolBtn}
-            title="Random maze"
-            aria-label="Random maze"
-          >
-            <Dices size={16} />
-          </button>
-        )}
-
-        {!!onClearWalls && (
-          <button
-            type="button"
-            onClick={onClearWalls}
-            className={toolBtn}
-            title="Clear walls"
-            aria-label="Clear walls"
-          >
-            <Eraser size={16} />
-          </button>
-        )}
-
-        {!!onClearWeights && (
-          <button
-            type="button"
-            onClick={onClearWeights}
-            className={toolBtn}
-            title="Clear weights"
-            aria-label="Clear weights"
-          >
-            <Eraser size={16} />
-          </button>
-        )}
-      </div>
-    ) : null;
+      )}
+    </div>
+  ) : null;
 
   return (
     <PlaybackControls

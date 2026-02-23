@@ -64,7 +64,7 @@ export function GraphSettingsPopover({
         className={cn(
           "inline-flex items-center justify-center",
           "h-9 w-9 rounded-xl",
-          "border border-border bg-surface/80 backdrop-blur",
+          " bg-surface/80 backdrop-blur",
           "text-slate-700 dark:text-slate-200",
           "hover:bg-accent/10 transition",
         )}
@@ -79,7 +79,7 @@ export function GraphSettingsPopover({
           className={cn(
             "absolute right-0 mt-2",
             "w-72 max-w-[calc(100vw-2rem)]",
-            "rounded-2xl border border-border bg-surface/95 backdrop-blur",
+            "rounded-2xl bg-surface/95 backdrop-blur",
             "shadow-lg",
             "p-3 space-y-4",
           )}

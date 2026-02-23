@@ -94,7 +94,7 @@ export function GraphCanvas({
   const topo = result?.toposort;
 
   return (
-    <div className="w-full rounded-2xl border border-border bg-surface p-4 flex flex-col">
+    <div className="w-full rounded-2xl bg-surface p-4 flex flex-col">
       {/* Header row */}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -104,7 +104,7 @@ export function GraphCanvas({
                 "inline-flex max-w-full items-center rounded-xl px-3 py-2",
                 "bg-slate-900/70 text-white backdrop-blur",
                 "text-xs md:text-sm font-mono",
-                "ring-1 ring-white/10",
+
                 "truncate",
               )}
               title={statusText}
@@ -184,7 +184,7 @@ export function GraphCanvas({
         <div className="flex-1 min-h-0  flex justify-center">
           <div
             ref={stageRef}
-            className="w-full rounded-xl  border border-border bg-slate-50/40 dark:bg-slate-900/20"
+            className="w-full rounded-xl bg-slate-50/40 dark:bg-slate-900/20"
             style={{ height: "min(420px, 100%)", minHeight: "220px" }}
           >
             <GraphSvg

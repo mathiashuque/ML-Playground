@@ -26,7 +26,7 @@ export default async function LandingPage({
         )}
       >
         {/* subtle gradient wash */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-accent/10 via-transparent to-transparent opacity-70" />
+        <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-accent/10 via-transparent to-transparent opacity-70" />
 
         <div className="relative px-6 sm:px-10 py-12 sm:py-16">
           <div className="flex items-center justify-center sm:justify-start">
