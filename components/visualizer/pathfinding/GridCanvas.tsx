@@ -122,7 +122,7 @@ export function GridCanvas({
   const _path = path ?? new Set<string>();
 
   return (
-    <div className="w-full rounded-2xl bg-surface p-3 flex flex-col">
+    <div className="rounded-2xl bg-surface p-3 flex flex-col">
       {/* Header row (NO absolute positioning) */}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -293,38 +293,7 @@ export function GridCanvas({
           </div>
         </div>
 
-        {/* Legend */}
-        <div className="mt-3 shrink-0 flex flex-wrap gap-4 text-xs font-mono text-slate-600 dark:text-slate-400">
-          <LegendItem
-            color="bg-slate-200 dark:bg-slate-800"
-            label={tPath("canvas.legend.empty")}
-          />
-          <LegendItem
-            color="bg-slate-900 dark:bg-slate-50"
-            label={tPath("canvas.legend.wall")}
-          />
-          <LegendItem
-            color="bg-emerald-500"
-            label={tPath("canvas.legend.start")}
-          />
-          <LegendItem color="bg-rose-500" label={tPath("canvas.legend.goal")} />
-          <LegendItem
-            color="bg-sky-500/70"
-            label={tPath("canvas.legend.visited")}
-          />
-          <LegendItem
-            color="bg-amber-400"
-            label={tPath("canvas.legend.frontier")}
-          />
-          <LegendItem
-            color="bg-violet-500"
-            label={tPath("canvas.legend.path")}
-          />
-          <LegendItem
-            color="bg-white dark:bg-black ring-2 ring-fuchsia-400/70"
-            label={tPath("canvas.legend.current")}
-          />
-        </div>
+       
       </div>
     </div>
   );
