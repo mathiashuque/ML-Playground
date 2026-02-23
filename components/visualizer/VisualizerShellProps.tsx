@@ -19,9 +19,6 @@ type VisualizerShellProps<
   useRun: (args: { algorithmKey: string }) => {
     run: TRun;
     isPlaying: boolean;
-
-    // common-ish controls, but you can ignore or map them in wrappers
-    // (we pass everything else through to Canvas/Controls via extra props)
     [key: string]: unknown;
   };
 
@@ -136,22 +133,22 @@ export function VisualizerShell<
   const controlsProps = getControlsProps({ algorithmKey, t, state });
 
   return (
-    <div className="space-y-4">
-      <AlgorithmInfo {...infoProps} />
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 min-h-0">
+      {/* Left column: 2 rows (AlgorithmInfo, Pseudocode) */}
+      <div className="min-h-0 flex flex-col gap-4">
+        <AlgorithmInfo {...infoProps} />
 
-      <div className="grid grid-cols-1 lg:grid-cols-[auto_1fr] gap-4">
-        {/* Left: pseudocode */}
         <div className="min-h-0 flex">
           <Pseudocode {...pseudoProps} />
         </div>
+      </div>
 
-        {/* Right: canvas + controls */}
-        <div className="rounded-2xl  bg-surface p-2 min-w-0 min-h-0 flex flex-col gap-1 overflow-auto">
-          <Canvas {...canvasProps} />
+      {/* Right column: canvas + controls (as before) */}
+      <div className="rounded-2xl bg-surface p-2 min-w-0 min-h-0 flex flex-col gap-1 overflow-auto">
+        <Canvas {...canvasProps} />
 
-          <div className="shrink-0">
-            <Controls {...controlsProps} />
-          </div>
+        <div className="shrink-0">
+          <Controls {...controlsProps} />
         </div>
       </div>
     </div>

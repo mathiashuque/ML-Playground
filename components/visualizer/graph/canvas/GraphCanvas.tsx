@@ -203,7 +203,6 @@ export function GraphCanvas({
             />
           </div>
         </div>
-        <GraphLegend />
       </div>
     </div>
   );
