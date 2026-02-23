@@ -13,6 +13,7 @@ import {
 import { GraphLegend } from "./GraphLegend";
 import { GraphSvg } from "./GraphSvg";
 import { GraphSettingsPopover } from "./GraphSettingsPopover";
+import { GraphResult } from "@/lib/graph/run";
 
 export function GraphCanvas({
   nodes,
@@ -22,7 +23,7 @@ export function GraphCanvas({
   frontier,
   path,
   current,
-
+  result,
   statusText,
 
   speed,
@@ -39,7 +40,7 @@ export function GraphCanvas({
   frontier?: Set<NodeId>;
   path?: Set<NodeId>;
   current?: NodeId;
-
+  result?: GraphResult | undefined;
   statusText?: string;
 
   speed: number;
@@ -89,6 +90,8 @@ export function GraphCanvas({
     }
     return m;
   }, [nodes, layoutPos]);
+  const mst = result?.mst;
+  const topo = result?.toposort;
 
   return (
     <div className="w-full rounded-2xl border border-border bg-surface p-4 flex flex-col">
@@ -109,6 +112,63 @@ export function GraphCanvas({
               {statusText}
             </div>
           )}
+
+          {/* RESULTS (MST / Toposort) */}
+          {mst?.edges?.length || topo?.order?.length ? (
+            <div className="mt-2 space-y-2">
+              {/* MST */}
+              {mst?.edges?.length ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="inline-flex items-center rounded-xl px-3 py-2 bg-slate-900/70 text-white ring-1 ring-white/10 text-xs md:text-sm font-mono">
+                    MST: {mst.edges.length} edges • W={mst.totalWeight}
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    {mst.edges.map((e, i) => (
+                      <span
+                        key={`${e.edgeId}-${i}`}
+                        className="rounded-lg px-2 py-1 text-xs font-mono bg-slate-100/80 dark:bg-slate-800/60 ring-1 ring-black/5 dark:ring-white/10"
+                      >
+                        {e.from}—{e.to}
+                        {typeof e.weight === "number" ? `(${e.weight})` : ""}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+
+              {/* Topological Order */}
+              {topo?.order?.length ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="inline-flex items-center rounded-xl px-3 py-2 bg-slate-900/70 text-white ring-1 ring-white/10 text-xs md:text-sm font-mono">
+                    Topological order
+                  </div>
+
+                  {/* Option A: pretty chips */}
+                  <div className="flex flex-wrap gap-2">
+                    {topo.order.map((id, i) => (
+                      <span
+                        key={`${id}-${i}`}
+                        className="rounded-lg px-2 py-1 text-xs font-mono bg-slate-100/80 dark:bg-slate-800/60 ring-1 ring-black/5 dark:ring-white/10"
+                      >
+                        {id}
+                      </span>
+                    ))}
+                  </div>
+
+                  {/* Option B: one-line arrow string (uncomment if you prefer) */}
+                  {/*
+                  <div
+                    className="max-w-full truncate text-xs md:text-sm font-mono text-slate-700 dark:text-slate-200"
+                    title={topo.order.join(" → ")}
+                  >
+                    {topo.order.join(" → ")}
+                  </div>
+                  */}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
         </div>
 
         <GraphSettingsPopover
