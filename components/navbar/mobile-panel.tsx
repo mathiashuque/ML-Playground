@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { categories, topLinks } from "./nav-data";
+import { topLinks } from "./nav-data";
 import { cn } from "./utils";
 import { useLocale, useTranslations } from "next-intl";
 import { withLocale } from "@/i18n/path";
@@ -19,8 +19,7 @@ export function MobilePanel({
   const locale = useLocale();
 
   const tNav = useTranslations("nav");
-  const tCategory = useTranslations("category");
-  const tAlgo = useTranslations("algo");
+
   const tStatus = useTranslations("status");
 
   const isActive = (href: string) => pathname === href;
@@ -59,41 +58,19 @@ export function MobilePanel({
                 </Link>
               ))}
 
-              {/* Categories */}
-              <div className="mt-2 rounded-xl border border-border bg-surface/70 backdrop-blur-md">
-                <div className="px-3 py-2 text-xs font-mono text-accent/90">
-                  {tNav("categories")}
-                </div>
-
-                <div className="px-3 pb-3 space-y-3">
-                  {categories.map((cat) => (
-                    <div key={cat.labelKey}>
-                      <div className="mb-1 text-xs font-mono text-slate-600 dark:text-slate-400">
-                        {tCategory(cat.labelKey)}
-                      </div>
-
-                      <div className="flex flex-wrap gap-2">
-                        {cat.items.map((item) => (
-                          <Link
-                            key={item.href}
-                            href={withLocale(locale, item.href)}
-                            onClick={() => setMobileOpen(false)}
-                            className={cn(
-                              "rounded-lg px-2.5 py-1.5 text-sm font-mono transition-colors",
-                              "border border-border bg-surface hover:bg-accent/10",
-                              isActive(item.href)
-                                ? "text-accent"
-                                : "text-slate-700 dark:text-slate-300",
-                            )}
-                          >
-                            {tAlgo(item.key)}
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
+              <Link
+                href={withLocale(locale, "/algorithms")}
+                onClick={() => setMobileOpen(false)}
+                className={cn(
+                  "rounded-lg px-3 py-2 font-mono text-sm transition-colors",
+                  "border border-border bg-surface hover:bg-accent/10",
+                  isActive("/algorithms")
+                    ? "text-accent"
+                    : "text-slate-700 dark:text-slate-300",
+                )}
+              >
+                {tNav("categories")}
+              </Link>
 
               {/* Status section */}
               <div className="pt-1 text-xs font-mono text-slate-600 dark:text-slate-400">

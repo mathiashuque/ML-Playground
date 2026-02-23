@@ -1,8 +1,39 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { withLocale } from "@/i18n/path";
-import { categories } from "@/components/navbar/nav-data";
 import { cn } from "@/components/navbar/utils";
+
+type NavLink = { key: string; href: string };
+
+export const categories: { labelKey: string; items: NavLink[] }[] = [
+  {
+    labelKey: "sorting",
+    items: [
+      { key: "bubble", href: "algorithms/sorting/bubble" },
+      { key: "selection", href: "algorithms/sorting/selection" },
+      { key: "insertion", href: "algorithms/sorting/insertion" },
+      { key: "merge", href: "algorithms/sorting/merge" },
+      { key: "quick", href: "algorithms/sorting/quick" },
+    ],
+  },
+  {
+    labelKey: "pathfinding",
+    items: [
+      { key: "bfs", href: "algorithms/pathfinding/bfs" },
+      { key: "dfs", href: "algorithms/pathfinding/dfs" },
+      { key: "dijkstra", href: "algorithms/pathfinding/dijkstra" },
+      { key: "astar", href: "algorithms/pathfinding/astar" },
+    ],
+  },
+  {
+    labelKey: "graph",
+    items: [
+      { key: "prim", href: "algorithms/graph/prim" },
+      { key: "kruskal", href: "algorithms/graph/kruskal" },
+      { key: "topologicalSort", href: "algorithms/graph/topological-sort" },
+    ],
+  },
+];
 
 export default async function AlgorithmsPage({
   params,
@@ -41,7 +72,7 @@ export default async function AlgorithmsPage({
                   "border border-slate-200/10 dark:border-slate-800/40",
                   "bg-surface/40 backdrop-blur-md",
                   "hover:border-accent/40 hover:bg-accent/5",
-                  "transition-all duration-200"
+                  "transition-all duration-200",
                 )}
               >
                 <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
