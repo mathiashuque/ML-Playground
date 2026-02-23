@@ -21,7 +21,8 @@ export default async function LandingPage({
           "border border-nav-border/40",
           "bg-nav/55 backdrop-blur-md",
           "shadow-[0_1px_0_rgba(255,255,255,0.06)_inset,0_18px_60px_rgba(0,0,0,0.22)]",
-          "terminal-grid"
+          "terminal-grid",
+          
         )}
       >
         {/* subtle gradient wash */}
@@ -49,7 +50,7 @@ export default async function LandingPage({
                     "inline-flex items-center justify-center rounded-xl px-5 py-3",
                     "bg-accent text-slate-950 font-mono text-sm",
                     "shadow-[0_1px_0_rgba(255,255,255,0.25)_inset]",
-                    "hover:brightness-110 transition"
+                    "hover:brightness-110 transition",
                   )}
                 >
                   {t("cta.primary")}
@@ -61,7 +62,7 @@ export default async function LandingPage({
                     "inline-flex items-center justify-center rounded-xl px-5 py-3",
                     "border border-accent/25 bg-surface/40",
                     "text-slate-800 dark:text-slate-200 font-mono text-sm",
-                    "hover:bg-accent/10 transition"
+                    "hover:bg-accent/10 transition",
                   )}
                 >
                   {t("cta.secondary")}
@@ -88,7 +89,7 @@ export default async function LandingPage({
                   "rounded-2xl border border-slate-200/10 dark:border-slate-800/40",
                   "bg-surface/40",
                   "shadow-[0_1px_0_rgba(255,255,255,0.06)_inset]",
-                  "p-5"
+                  "p-5",
                 )}
               >
                 <p className="text-xs font-mono text-slate-500 dark:text-slate-400">
@@ -96,9 +97,18 @@ export default async function LandingPage({
                 </p>
 
                 <div className="mt-3 space-y-3">
-                  <PreviewRow label={t("preview.row1.label")} value={t("preview.row1.value")} />
-                  <PreviewRow label={t("preview.row2.label")} value={t("preview.row2.value")} />
-                  <PreviewRow label={t("preview.row3.label")} value={t("preview.row3.value")} />
+                  <PreviewRow
+                    label={t("preview.row1.label")}
+                    value={t("preview.row1.value")}
+                  />
+                  <PreviewRow
+                    label={t("preview.row2.label")}
+                    value={t("preview.row2.value")}
+                  />
+                  <PreviewRow
+                    label={t("preview.row3.label")}
+                    value={t("preview.row3.value")}
+                  />
                 </div>
 
                 <div className="mt-5 rounded-xl border border-accent/20 bg-accent/10 p-4">
@@ -115,9 +125,18 @@ export default async function LandingPage({
 
       {/* Features */}
       <div className="mt-10 grid gap-4 md:grid-cols-3">
-        <FeatureCard title={t("features.f1.title")} desc={t("features.f1.desc")} />
-        <FeatureCard title={t("features.f2.title")} desc={t("features.f2.desc")} />
-        <FeatureCard title={t("features.f3.title")} desc={t("features.f3.desc")} />
+        <FeatureCard
+          title={t("features.f1.title")}
+          desc={t("features.f1.desc")}
+        />
+        <FeatureCard
+          title={t("features.f2.title")}
+          desc={t("features.f2.desc")}
+        />
+        <FeatureCard
+          title={t("features.f3.title")}
+          desc={t("features.f3.desc")}
+        />
       </div>
 
       {/* Bottom CTA */}
@@ -125,7 +144,7 @@ export default async function LandingPage({
         className={cn(
           "mt-10 rounded-2xl border border-slate-200/10 dark:border-slate-800/40",
           "bg-surface/35 backdrop-blur-md",
-          "p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+          "p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4",
         )}
       >
         <div>
@@ -143,7 +162,7 @@ export default async function LandingPage({
             "inline-flex items-center justify-center rounded-xl px-5 py-3",
             "bg-accent text-slate-950 font-mono text-sm",
             "shadow-[0_1px_0_rgba(255,255,255,0.25)_inset]",
-            "hover:brightness-110 transition"
+            "hover:brightness-110 transition",
           )}
         >
           {t("bottom.cta")}
@@ -159,7 +178,7 @@ function FeatureCard({ title, desc }: { title: string; desc: string }) {
       className={cn(
         "rounded-2xl border border-slate-200/10 dark:border-slate-800/40",
         "bg-surface/35 backdrop-blur-md",
-        "p-6"
+        "p-6",
       )}
     >
       <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
@@ -176,7 +195,9 @@ function PreviewRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-4 text-sm">
       <span className="text-slate-600 dark:text-slate-400">{label}</span>
-      <span className="font-mono text-slate-900 dark:text-slate-100">{value}</span>
+      <span className="font-mono text-slate-900 dark:text-slate-100">
+        {value}
+      </span>
     </div>
   );
 }

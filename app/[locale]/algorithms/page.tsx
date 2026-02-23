@@ -44,7 +44,7 @@ export default async function AlgorithmsPage({
   const t = await getTranslations("algorithms");
 
   return (
-    <section className="space-y-12">
+    <section className="space-y-12 mt-5">
       {/* Header */}
       <div>
         <h1 className="text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-slate-100">
