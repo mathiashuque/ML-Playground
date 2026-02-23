@@ -7,6 +7,43 @@
     "tip": "tip: press {key} to search (wire it later)"
   },
 
+  "landing": {
+    "headline": "Understand algorithms by watching them run.",
+    "subhead": "Explore step-by-step animations for classic algorithms and data structures. Slow it down, inspect the state, and build intuition that sticks.",
+    "cta": { "primary": "Open Visualizer", "secondary": "Read Docs" },
+    "badges": {
+      "step": "Step-by-step",
+      "visual": "Interactive",
+      "practice": "Learn faster"
+    },
+    "preview": {
+      "title": "Live session",
+      "row1": { "label": "Algorithm", "value": "Dijkstra" },
+      "row2": { "label": "Speed", "value": "0.75×" },
+      "row3": { "label": "Mode", "value": "Explain" },
+      "tip": "Use the controls to step, play, and reset at any time."
+    },
+    "features": {
+      "f1": {
+        "title": "Clear states",
+        "desc": "See the frontier, visited set, and current node update in real time."
+      },
+      "f2": {
+        "title": "Consistent UI",
+        "desc": "Same controls and styling across algorithms so you can focus on learning."
+      },
+      "f3": {
+        "title": "Built for intuition",
+        "desc": "Animations emphasize what changes each step—no noisy distractions."
+      }
+    },
+    "bottom": {
+      "title": "Ready to explore?",
+      "desc": "Pick an algorithm and start stepping through it.",
+      "cta": "Browse Algorithms"
+    }
+  },
+
   "footer": {
     "subtitle": "Interactive visualizations that make algorithms intuitive and engaging.",
     "credits": "All rights reserved.",
