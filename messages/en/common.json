@@ -44,6 +44,47 @@
     }
   },
 
+  "algorithms": {
+    "title": "Algorithm Visualizers",
+    "subtitle": "Explore interactive step-by-step animations for classic algorithms and data structures.",
+    "items": {
+      "bubble": { "desc": "Repeatedly swap adjacent elements until sorted." },
+      "selection": {
+        "desc": "Select the smallest remaining element and place it in order."
+      },
+      "insertion": {
+        "desc": "Build a sorted prefix by inserting each element into place."
+      },
+      "merge": {
+        "desc": "Divide, sort subarrays, then merge them back together."
+      },
+      "quick": {
+        "desc": "Partition around a pivot, then recursively sort partitions."
+      },
+
+      "bfs": { "desc": "Traverse the graph level by level using a queue." },
+      "dfs": {
+        "desc": "Traverse the graph depth-first using a stack/recursion."
+      },
+      "dijkstra": {
+        "desc": "Find shortest paths in weighted graphs with non-negative weights."
+      },
+      "astar": {
+        "desc": "Heuristic-guided shortest path search for faster routing."
+      },
+
+      "prim": {
+        "desc": "Grow a minimum spanning tree by adding the cheapest edge."
+      },
+      "kruskal": {
+        "desc": "Build a minimum spanning tree by sorting edges and unioning sets."
+      },
+      "topologicalSort": {
+        "desc": "Order nodes in a DAG so all edges point forward."
+      }
+    }
+  },
+
   "footer": {
     "subtitle": "Interactive visualizations that make algorithms intuitive and engaging.",
     "credits": "All rights reserved.",

@@ -1,10 +1,6 @@
 export type NavLink = { key: string; href: string };
 
-export const topLinks: NavLink[] = [
-  { key: "home", href: "/" },
-  { key: "visualizer", href: "/visualizer" },
-  { key: "about", href: "/about" },
-];
+export const topLinks: NavLink[] = [{ key: "home", href: "/" }];
 
 export const categories: { labelKey: string; items: NavLink[] }[] = [
   {
