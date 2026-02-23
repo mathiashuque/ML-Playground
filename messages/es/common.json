@@ -1,0 +1,54 @@
+{
+  "nav": {
+    "home": "Inicio",
+    "visualizer": "Visualizador",
+    "categories": "Categorías",
+    "about": "Acerca de",
+    "tip": "tip: presiona {key} para buscar (conéctalo luego)"
+  },
+
+  "footer": {
+    "subtitle": "Visualizaciones interactivas que hacen que los algoritmos sean intuitivos y atractivos.",
+    "credits": "Todos los derechos reservados.",
+    "social": {
+      "github": "GitHub",
+      "portfolio": "Portafolio",
+      "linkedin": "LinkedIn"
+    }
+  },
+
+  "category": {
+    "sorting": "Ordenamiento",
+    "pathfinding": "Búsqueda de caminos",
+    "graph": "Grafos"
+  },
+
+  "algo": {
+    "astar": "A*",
+    "bfs": "BFS",
+    "bubble": "Burbuja",
+    "dfs": "DFS",
+    "heap": "Heap",
+    "dijkstra": "Dijkstra",
+    "insertion": "Inserción",
+    "kruskal": "Kruskal",
+    "merge": "Mezcla",
+    "prim": "Prim",
+    "quick": "Rápido",
+    "selection": "Selección",
+    "topologicalSort": "Orden topológico"
+  },
+
+  "status": {
+    "status": "estado:",
+    "build": "build:",
+    "stable": "estable",
+    "dev": "dev"
+  },
+
+  "theme": {
+    "light": "claro",
+    "dark": "oscuro",
+    "toggle": "Cambiar tema"
+  }
+}
