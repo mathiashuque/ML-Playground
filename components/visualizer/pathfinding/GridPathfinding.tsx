@@ -121,6 +121,9 @@ export function GridCanvas({
   const _frontier = frontier ?? new Set<string>();
   const _path = path ?? new Set<string>();
 
+  const hasFinalPath = _path.size > 0;
+  const showSearchLayers = !hasFinalPath;
+
   return (
     <div className="w-full rounded-2xl border border-border bg-surface p-4 flex flex-col">
       {/* Header row (NO absolute positioning) */}
@@ -253,11 +256,16 @@ export function GridCanvas({
                 const isStart = startKey === k;
                 const isGoal = goalKey === k;
                 const isWall = _walls.has(k);
-                const w = _weights.get(k); // optional cost label
+                const w = _weights.get(k);
+
                 const isPath = _path.has(k);
-                const isFrontier = _frontier.has(k);
-                const isVisited = _visited.has(k);
-                const isCurrent = currentKey === k;
+
+                const hasFinalPath = _path.size > 0;
+                const showSearchLayers = !hasFinalPath;
+
+                const isFrontier = showSearchLayers && _frontier.has(k);
+                const isVisited = showSearchLayers && _visited.has(k);
+                const isCurrent = showSearchLayers && currentKey === k;
 
                 // Priority: start/goal > wall > current > path > frontier > visited > default
                 const state = isStart
