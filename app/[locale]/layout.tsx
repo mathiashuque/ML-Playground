@@ -7,8 +7,7 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { notFound } from "next/navigation";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
-
-const locales = ["en", "es"] as const;
+import { Footer } from "@/components/footer";
 
 export const metadata: Metadata = {
   title: "Create Next App",
@@ -26,7 +25,6 @@ export default async function LocaleLayout({
 
   if (!hasLocale(routing.locales, locale)) notFound();
 
-  // IMPORTANT: do this before getMessages / useTranslations
   setRequestLocale(locale);
   const messages = await getMessages();
 
@@ -35,10 +33,17 @@ export default async function LocaleLayout({
       <body className="min-h-screen bg-background text-foreground">
         <NextIntlClientProvider locale={locale} messages={messages}>
           <ThemeProvider>
-            <main className="mx-auto max-w-7xl px-3 py-5">
-              <Navbar />
-              {children}
-            </main>
+            {/* Full-width page wrapper */}
+            <div className="min-h-screen flex flex-col">
+              {/* Centered content wrapper */}
+              <div className="mx-auto w-full max-w-7xl px-3 py-5 flex-1">
+                <Navbar />
+                {children}
+              </div>
+
+              {/* Full-width footer */}
+              <Footer />
+            </div>
           </ThemeProvider>
         </NextIntlClientProvider>
       </body>

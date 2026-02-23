@@ -7,6 +7,16 @@
     "tip": "tip: presiona {key} para buscar (conéctalo luego)"
   },
 
+  "footer": {
+    "subtitle": "Visualizaciones interactivas que hacen que los algoritmos sean intuitivos y atractivos.",
+    "credits": "Todos los derechos reservados.",
+    "social": {
+      "github": "GitHub",
+      "portfolio": "Portafolio",
+      "linkedin": "LinkedIn"
+    }
+  },
+
   "category": {
     "sorting": "Ordenamiento",
     "pathfinding": "Búsqueda de caminos",
