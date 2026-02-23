@@ -10,9 +10,9 @@ import { GraphCanvas } from "./canvas/GraphCanvas";
 import { GraphControls } from "./GraphControls";
 
 const algorithmConfig: Record<string, { forceDirected?: boolean }> = {
-  toposort: { forceDirected: true },
-  prim: { forceDirected: false },
-  kruskal: { forceDirected: false },
+  "topological-sort": { forceDirected: true },
+  "prim": { forceDirected: false },
+  "kruskal": { forceDirected: false },
 };
 
 export function GraphShell({ algorithmKey }: { algorithmKey: string }) {

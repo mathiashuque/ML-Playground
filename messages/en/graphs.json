@@ -189,7 +189,7 @@
           }
         }
       },
-      "toposort": {
+      "topological-sort": {
         "title": "Topological Sort",
         "summary": "Orders the nodes of a directed acyclic graph (DAG) so every edge u → v goes from earlier to later in the order.",
         "status": {

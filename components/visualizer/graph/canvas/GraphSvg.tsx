@@ -161,9 +161,9 @@ export function GraphSvg({
                 fontSize={weightFont}
                 textAnchor="middle"
                 dominantBaseline="middle"
-                className="select-none fill-white"
-                stroke="rgba(0,0,0,0.75)"
-                strokeWidth={Math.max(4, weightFont * 0.35)}
+                className="select-none font-mono fill-slate-900 dark:fill-slate-100"
+                stroke="rgba(255,255,255,0.85)"
+                strokeWidth={Math.max(1.25, weightFont * 0.12)}
                 paintOrder="stroke"
               >
                 {e.weight}
