@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { cn } from "@/components/navbar/utils";
 import { Brand } from "@/components/navbar/brand";
 import GlossaryClient from "./glossary-client";
+import { getGlossaryTerms } from "@/lib/glossary/getGlossaryTerms";
 
 export default async function GlossaryPage({
   params,
@@ -10,6 +11,7 @@ export default async function GlossaryPage({
 }) {
   const { locale } = await params;
   const t = await getTranslations("glossary");
+  const terms = await getGlossaryTerms();
 
   return (
     <section className="relative">
@@ -83,7 +85,7 @@ export default async function GlossaryPage({
           </div>
 
           <div className="mt-10">
-            <GlossaryClient locale={locale} />
+            <GlossaryClient locale={locale} terms={terms} />
           </div>
         </div>
       </div>
