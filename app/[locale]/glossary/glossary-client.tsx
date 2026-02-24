@@ -42,7 +42,8 @@ function getGlossaryTerms(locale: string): GlossaryTerm[] {
       id: "big-o-notation",
       term: "Big O Notation",
       category: "complexity",
-      short: "Describes how an algorithm’s runtime or memory grows with input size.",
+      short:
+        "Describes how an algorithm’s runtime or memory grows with input size.",
       definition:
         "Big O gives an upper bound on growth rate as input size n increases. It focuses on the dominant term and ignores constant factors, which makes it useful for comparing algorithms at scale.",
       bullets: [
@@ -115,7 +116,11 @@ function getGlossaryTerms(locale: string): GlossaryTerm[] {
       short: "Caching results of expensive calls to avoid recomputation.",
       definition:
         "Memoization stores the output for given inputs. It’s commonly used with recursion (top-down dynamic programming) to turn exponential recursive solutions into polynomial-time ones.",
-      bullets: ["Top-down DP", "Cache keyed by arguments", "Trade memory for speed"],
+      bullets: [
+        "Top-down DP",
+        "Cache keyed by arguments",
+        "Trade memory for speed",
+      ],
     },
     {
       id: "divide-and-conquer",
@@ -146,7 +151,8 @@ function getGlossaryTerms(locale: string): GlossaryTerm[] {
       id: "amortized-analysis",
       term: "Amortized Analysis",
       category: "complexity",
-      short: "Average cost per operation over a sequence, even if some are expensive.",
+      short:
+        "Average cost per operation over a sequence, even if some are expensive.",
       definition:
         "Amortized analysis proves that while some operations may be costly, the total cost over many operations is bounded, so the average per operation remains small (e.g., dynamic array resizing).",
     },
@@ -168,7 +174,9 @@ export default function GlossaryClient({ locale }: { locale: string }) {
   const terms = React.useMemo(() => getGlossaryTerms(locale), [locale]);
 
   const [query, setQuery] = React.useState("");
-  const [activeCategory, setActiveCategory] = React.useState<GlossaryCategory | "all">("all");
+  const [activeCategory, setActiveCategory] = React.useState<
+    GlossaryCategory | "all"
+  >("all");
   const [openId, setOpenId] = React.useState<string | null>(null);
 
   // Open term if user navigates with #hash
@@ -187,16 +195,12 @@ export default function GlossaryClient({ locale }: { locale: string }) {
   const filtered = React.useMemo(() => {
     const q = query.trim().toLowerCase();
     return terms.filter((x) => {
-      const categoryOk = activeCategory === "all" || x.category === activeCategory;
+      const categoryOk =
+        activeCategory === "all" || x.category === activeCategory;
       if (!categoryOk) return false;
       if (!q) return true;
 
-      const haystack = [
-        x.term,
-        x.short,
-        x.definition,
-        ...(x.bullets ?? []),
-      ]
+      const haystack = [x.term, x.short, x.definition, ...(x.bullets ?? [])]
         .join(" ")
         .toLowerCase();
 
@@ -204,22 +208,23 @@ export default function GlossaryClient({ locale }: { locale: string }) {
     });
   }, [terms, query, activeCategory]);
 
-  const resultsLabel = filtered.length === 1 ? t("results.one") : t("results.many", { count: filtered.length });
+  const resultsLabel =
+    filtered.length === 1
+      ? t("results.one")
+      : t("results.many", { count: filtered.length });
 
   return (
     <div className="grid gap-4">
       {/* Controls */}
-      <div
-        className={cn(
-          "rounded-2xl border border-slate-200/10 dark:border-slate-800/40",
-          "bg-surface/35 backdrop-blur-md",
-          "p-4 sm:p-5",
-        )}
-      >
+      <div className={cn("panel p-4 sm:p-5")}>
         <div className="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
           <div className="flex flex-col gap-1">
-            <p className="text-xs font-mono text-slate-500 dark:text-slate-400">{t("controls.title")}</p>
-            <p className="text-sm text-slate-700 dark:text-slate-300">{resultsLabel}</p>
+            <p className="text-xs font-mono text-slate-500 dark:text-slate-400">
+              {t("controls.title")}
+            </p>
+            <p className="text-sm text-slate-700 dark:text-slate-300">
+              {resultsLabel}
+            </p>
           </div>
 
           <div className="flex flex-col sm:flex-row gap-3">
@@ -232,11 +237,11 @@ export default function GlossaryClient({ locale }: { locale: string }) {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t("controls.searchPlaceholder")}
                 className={cn(
-                  "w-full sm:w-[340px] rounded-xl pl-7 pr-3 py-2 text-sm",
-                  "border border-slate-200/10 dark:border-slate-800/40",
-                  "bg-nav/40 backdrop-blur-md",
+                  "w-full sm:w-85 rounded-xl pl-7 pr-3 py-2 text-sm",
+                  "border border-border/60",
+                  "bg-panel-muted",
                   "text-slate-900 dark:text-slate-100",
-                  "placeholder:text-slate-500 dark:placeholder:text-slate-500",
+                  "placeholder:text-slate-500",
                   "outline-none focus:ring-2 focus:ring-accent/30",
                 )}
               />
@@ -246,9 +251,9 @@ export default function GlossaryClient({ locale }: { locale: string }) {
               href={withLocale(locale, "/algorithms")}
               className={cn(
                 "inline-flex items-center justify-center rounded-xl px-4 py-2",
-                "border border-accent/25 bg-surface/40",
+                "border border-border/60 bg-panel",
                 "text-slate-800 dark:text-slate-200 font-mono text-sm",
-                "hover:bg-accent/10 transition",
+                "hover:bg-accent/10 hover:border-accent/40 transition",
               )}
             >
               {t("controls.backToVisualizer")}
@@ -300,7 +305,9 @@ export default function GlossaryClient({ locale }: { locale: string }) {
               "p-6",
             )}
           >
-            <p className="text-sm text-slate-700 dark:text-slate-300">{t("empty.title")}</p>
+            <p className="text-sm text-slate-700 dark:text-slate-300">
+              {t("empty.title")}
+            </p>
             <p className="mt-2 text-xs font-mono text-slate-500 dark:text-slate-400">
               {t("empty.tip")}
             </p>
@@ -326,8 +333,10 @@ function Chip({
       onClick={onClick}
       className={cn(
         "rounded-xl px-3 py-1.5 text-xs font-mono transition",
-        "border border-slate-200/10 dark:border-slate-800/40",
-        active ? "bg-accent/20 text-slate-900 dark:text-slate-100" : "bg-surface/30 text-slate-700 dark:text-slate-300 hover:bg-accent/10",
+        "border border-border/60",
+        active
+          ? "bg-accent/15 text-slate-900 dark:text-slate-100"
+          : "bg-panel-muted text-slate-700 dark:text-slate-300 hover:bg-accent/10",
       )}
     >
       {label}
@@ -351,21 +360,11 @@ function GlossaryCard({
   t: ReturnType<typeof useTranslations>;
 }) {
   return (
-    <div
-      id={item.id}
-      className={cn(
-        "rounded-2xl border border-slate-200/10 dark:border-slate-800/40",
-        "bg-surface/35 backdrop-blur-md",
-        "overflow-hidden",
-      )}
-    >
+    <div id={item.id} className={cn("panel overflow-hidden")}>
       <button
         type="button"
         onClick={onToggle}
-        className={cn(
-          "w-full text-left p-5",
-          "hover:bg-surface/25 transition",
-        )}
+        className={cn("w-full text-left p-5", "hover:bg-accent/5 transition")}
       >
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -390,11 +389,10 @@ function GlossaryCard({
 
       {isOpen ? (
         <div className="px-5 pb-5">
-          <div className="rounded-xl border border-slate-200/10 dark:border-slate-800/40 bg-nav/35 p-4">
+          <div className="rounded-xl border border-border/60 bg-panel-muted p-4">
             <p className="text-sm leading-6 text-slate-800 dark:text-slate-200">
               {item.definition}
             </p>
-
             {item.bullets?.length ? (
               <ul className="mt-3 space-y-1 text-sm text-slate-700 dark:text-slate-300 list-disc pl-5">
                 {item.bullets.map((b) => (
@@ -402,7 +400,6 @@ function GlossaryCard({
                 ))}
               </ul>
             ) : null}
-
             {item.example ? (
               <div className="mt-4">
                 <p className="text-xs font-mono text-slate-500 dark:text-slate-400">
@@ -411,8 +408,8 @@ function GlossaryCard({
                 <pre
                   className={cn(
                     "mt-2 rounded-xl p-4 overflow-auto text-xs leading-5",
-                    "border border-slate-200/10 dark:border-slate-800/40",
-                    "bg-surface/30",
+                    "border border-border/60",
+                    "bg-panel-muted",
                     "text-slate-900 dark:text-slate-100",
                   )}
                 >
@@ -420,7 +417,6 @@ function GlossaryCard({
                 </pre>
               </div>
             ) : null}
-
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <CopyLinkButton id={item.id} label={t("card.copyLink")} />
               {item.seeAlso?.map((x) => (
@@ -429,7 +425,7 @@ function GlossaryCard({
                   href={x.href}
                   className={cn(
                     "text-xs font-mono rounded-lg px-2 py-1 transition",
-                    "border border-slate-200/10 dark:border-slate-800/40 bg-surface/30",
+                    "border border-border/60 bg-panel",
                     "text-slate-700 dark:text-slate-300 hover:bg-accent/10",
                   )}
                 >
@@ -437,10 +433,12 @@ function GlossaryCard({
                 </a>
               ))}
             </div>
-
             <div className="mt-4">
               <Link
-                href={withLocale(locale, `/docs?term=${encodeURIComponent(item.term)}`)}
+                href={withLocale(
+                  locale,
+                  `/docs?term=${encodeURIComponent(item.term)}`,
+                )}
                 className="text-xs font-mono text-accent hover:underline"
               >
                 {t("card.openDocs")}

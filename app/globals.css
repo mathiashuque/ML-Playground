@@ -16,7 +16,9 @@
   --accent-foreground: 0 0% 100%;
 
   --nav: 0 0% 100%;
-  --panel: 0 0% 100%;
+  /* Panels should NOT equal background in light mode */
+  --panel: 210 40% 99%;
+  --panel-muted: 210 40% 98%;
 
   /* Optional: separate navbar border token (nice for theming) */
   --nav-border: 214.3 31.8% 91.4%;
@@ -36,6 +38,7 @@
 
   --nav: 222.2 47.4% 8%;
   --panel: 222.2 47.4% 10%;
+  --panel-muted: 222.2 44% 13.5%;
 
   --nav-border: 217.2 32.6% 17.5%;
 }
@@ -97,3 +100,32 @@
 .scrollbar-pretty::-webkit-scrollbar-thumb { background: rgba(148,163,184,.6); border-radius: 999px; }
 .scrollbar-pretty { scrollbar-width: thin; }
 */
+
+
+
+
+@layer components {
+  .panel {
+    @apply rounded-2xl border bg-panel;
+    @apply border-border/60;
+    @apply shadow-[0_1px_0_rgba(255,255,255,0.7)_inset,0_10px_30px_rgba(2,6,23,0.08)];
+  }
+
+  /* Optional: hoverable card */
+  .panel-hover {
+    @apply transition duration-200;
+    @apply hover:-translate-y-0.5 hover:shadow-[0_1px_0_rgba(255,255,255,0.7)_inset,0_18px_50px_rgba(2,6,23,0.12)];
+  }
+
+  /* Optional: accent-topped card for feature items */
+  .panel-accent {
+    @apply relative overflow-hidden;
+  }
+  .panel-accent::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: hsl(var(--accent) / 0.9);
+  }
+}

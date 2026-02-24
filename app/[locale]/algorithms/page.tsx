@@ -68,9 +68,7 @@ export default async function AlgorithmsPage({
                 key={algo.href}
                 href={withLocale(locale, algo.href)}
                 className={cn(
-                  "rounded-2xl p-5",
-                  "border border-slate-200/10 dark:border-slate-800/40",
-                  "bg-surface/40 backdrop-blur-md",
+                  "panel panel-hover p-5",
                   "hover:border-accent/40 hover:bg-accent/5",
                   "transition-all duration-200",
                 )}

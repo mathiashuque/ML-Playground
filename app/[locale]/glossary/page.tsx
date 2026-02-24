@@ -15,9 +15,7 @@ export default async function GlossaryPage({
     <section className="relative">
       <div
         className={cn(
-          "relative overflow-hidden rounded-2xl",
-          "border border-nav-border/40",
-          "bg-nav/55 backdrop-blur-md",
+          "relative overflow-hidden rounded-2xl panel",
           "shadow-[0_1px_0_rgba(255,255,255,0.06)_inset,0_18px_60px_rgba(0,0,0,0.22)]",
           "terminal-grid",
         )}
@@ -54,22 +52,24 @@ export default async function GlossaryPage({
 
             {/* Right preview card */}
             <div className="lg:col-span-5">
-              <div
-                className={cn(
-                  "rounded-2xl border border-slate-200/10 dark:border-slate-800/40",
-                  "bg-surface/40",
-                  "shadow-[0_1px_0_rgba(255,255,255,0.06)_inset]",
-                  "p-5",
-                )}
-              >
+              <div className={cn("panel p-5")}>
                 <p className="text-xs font-mono text-slate-500 dark:text-slate-400">
                   {t("preview.title")}
                 </p>
 
                 <div className="mt-3 space-y-3 text-sm">
-                  <PreviewRow label={t("preview.row1.label")} value={t("preview.row1.value")} />
-                  <PreviewRow label={t("preview.row2.label")} value={t("preview.row2.value")} />
-                  <PreviewRow label={t("preview.row3.label")} value={t("preview.row3.value")} />
+                  <PreviewRow
+                    label={t("preview.row1.label")}
+                    value={t("preview.row1.value")}
+                  />
+                  <PreviewRow
+                    label={t("preview.row2.label")}
+                    value={t("preview.row2.value")}
+                  />
+                  <PreviewRow
+                    label={t("preview.row3.label")}
+                    value={t("preview.row3.value")}
+                  />
                 </div>
 
                 <div className="mt-5 rounded-xl border border-accent/20 bg-accent/10 p-4">
@@ -95,7 +95,9 @@ function PreviewRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-4">
       <span className="text-slate-600 dark:text-slate-400">{label}</span>
-      <span className="font-mono text-slate-900 dark:text-slate-100">{value}</span>
+      <span className="font-mono text-slate-900 dark:text-slate-100">
+        {value}
+      </span>
     </div>
   );
 }

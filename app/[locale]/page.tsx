@@ -17,12 +17,9 @@ export default async function LandingPage({
       {/* Hero */}
       <div
         className={cn(
-          "relative overflow-hidden rounded-2xl",
-          "border border-nav-border/40",
-          "bg-nav/55 backdrop-blur-md",
+          "relative rounded-xl overflow-hidden panel",
           "shadow-[0_1px_0_rgba(255,255,255,0.06)_inset,0_18px_60px_rgba(0,0,0,0.22)]",
           "terminal-grid",
-          
         )}
       >
         {/* subtle gradient wash */}
@@ -140,13 +137,7 @@ export default async function LandingPage({
       </div>
 
       {/* Bottom CTA */}
-      <div
-        className={cn(
-          "mt-10 rounded-2xl border border-slate-200/10 dark:border-slate-800/40",
-          "bg-surface/35 backdrop-blur-md",
-          "p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4",
-        )}
-      >
+      <div className="panel panel-hover mt-4 p-6 sm:p-8 flex panel-accent flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
             {t("bottom.title")}
@@ -174,13 +165,7 @@ export default async function LandingPage({
 
 function FeatureCard({ title, desc }: { title: string; desc: string }) {
   return (
-    <div
-      className={cn(
-        "rounded-2xl border border-slate-200/10 dark:border-slate-800/40",
-        "bg-surface/35 backdrop-blur-md",
-        "p-6",
-      )}
-    >
+    <div className="panel panel-hover panel-accent p-6">
       <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
         {title}
       </h3>
