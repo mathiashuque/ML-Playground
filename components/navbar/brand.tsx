@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { cn } from "./utils";
 import { APP_VERSION } from "@/lib/version";
 import { useLocale } from "next-intl";
@@ -7,6 +8,7 @@ import { withLocale } from "@/i18n/path";
 export function Brand() {
   const version = APP_VERSION;
   const locale = useLocale();
+
   return (
     <Link
       href={withLocale(locale, "/")}
@@ -15,9 +17,14 @@ export function Brand() {
         "font-mono tracking-tight",
       )}
     >
-      <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-accent/25 bg-accent/10">
-        <span className="text-accent">&gt;_</span>
-      </span>
+      <Image
+        src="/logo.png"
+        alt="Algorithm Visualizer logo"
+        width={24}
+        height={24}
+        className="object-contain"
+        priority
+      />
 
       <span className="text-base md:text-lg font-semibold">
         <span className="text-accent">Algo</span>

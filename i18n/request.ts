@@ -15,8 +15,10 @@ export default getRequestConfig(async ({ requestLocale }) => {
     ...(await import(`../messages/${locale}/pathfinding.json`)).default,
     ...(await import(`../messages/${locale}/graphs.json`)).default,
 
-    // Namespaced content:
-    glossaryTerms: (await import(`../messages/${locale}/glossary-terms.json`)).default
+    meta: (await import(`../messages/${locale}/meta.json`)).default,
+
+    glossaryTerms: (await import(`../messages/${locale}/glossary-terms.json`))
+      .default,
   };
 
   return { locale, messages };

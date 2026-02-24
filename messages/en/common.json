@@ -15,11 +15,11 @@
       "practice": "Learn faster"
     },
     "preview": {
-      "title": "Live session",
-      "row1": { "label": "Algorithm", "value": "Dijkstra" },
-      "row2": { "label": "Speed", "value": "0.75×" },
-      "row3": { "label": "Mode", "value": "Explain" },
-      "tip": "Use the controls to step, play, and reset at any time."
+      "title": "Controls",
+      "row1": { "label": "Transport", "value": "Play / Pause" },
+      "row2": { "label": "Step", "value": "Forward / Back" },
+      "row3": { "label": "Speed", "value": "Slider" },
+      "tip": "Step through each change, adjust speed anytime, and reset to replay from the start."
     },
     "features": {
       "f1": {

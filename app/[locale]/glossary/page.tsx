@@ -1,6 +1,5 @@
 import { getTranslations } from "next-intl/server";
 import { cn } from "@/components/navbar/utils";
-import { Brand } from "@/components/navbar/brand";
 import GlossaryClient from "./glossary-client";
 import { getGlossaryTerms } from "@/lib/glossary/getGlossaryTerms";
 
@@ -25,10 +24,6 @@ export default async function GlossaryPage({
         <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-accent/10 via-transparent to-transparent opacity-70" />
 
         <div className="relative px-6 sm:px-10 py-12 sm:py-16">
-          <div className="flex items-center justify-center sm:justify-start">
-            <Brand />
-          </div>
-
           <div className="mt-10 grid gap-8 lg:grid-cols-12 lg:items-start">
             <div className="lg:col-span-7">
               <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
