@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { withLocale } from "@/i18n/path";
-import { Brand } from "@/components/navbar/brand";
 import { cn } from "@/components/navbar/utils";
 
 export default async function LandingPage({
@@ -17,22 +16,15 @@ export default async function LandingPage({
       {/* Hero */}
       <div
         className={cn(
-          "relative overflow-hidden rounded-2xl",
-          "border border-nav-border/40",
-          "bg-nav/55 backdrop-blur-md",
+          "relative rounded-xl overflow-hidden panel",
           "shadow-[0_1px_0_rgba(255,255,255,0.06)_inset,0_18px_60px_rgba(0,0,0,0.22)]",
           "terminal-grid",
-          
         )}
       >
         {/* subtle gradient wash */}
         <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-accent/10 via-transparent to-transparent opacity-70" />
 
         <div className="relative px-6 sm:px-10 py-12 sm:py-16">
-          <div className="flex items-center justify-center sm:justify-start">
-            <Brand />
-          </div>
-
           <div className="mt-10 grid gap-10 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-7">
               <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
@@ -55,18 +47,6 @@ export default async function LandingPage({
                 >
                   {t("cta.primary")}
                 </Link>
-
-                <Link
-                  href={withLocale(locale, "/docs")}
-                  className={cn(
-                    "inline-flex items-center justify-center rounded-xl px-5 py-3",
-                    "border border-accent/25 bg-surface/40",
-                    "text-slate-800 dark:text-slate-200 font-mono text-sm",
-                    "hover:bg-accent/10 transition",
-                  )}
-                >
-                  {t("cta.secondary")}
-                </Link>
               </div>
 
               <div className="mt-6 flex flex-wrap gap-2 text-xs font-mono text-slate-600 dark:text-slate-400">
@@ -86,8 +66,7 @@ export default async function LandingPage({
             <div className="lg:col-span-5">
               <div
                 className={cn(
-                  "rounded-2xl border border-slate-200/10 dark:border-slate-800/40",
-                  "bg-surface/40",
+                  "rounded-2xl border bg-panel panel-hover border-accent/20 dark:border-slate-800/40",
                   "shadow-[0_1px_0_rgba(255,255,255,0.06)_inset]",
                   "p-5",
                 )}
@@ -140,13 +119,7 @@ export default async function LandingPage({
       </div>
 
       {/* Bottom CTA */}
-      <div
-        className={cn(
-          "mt-10 rounded-2xl border border-slate-200/10 dark:border-slate-800/40",
-          "bg-surface/35 backdrop-blur-md",
-          "p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4",
-        )}
-      >
+      <div className="panel panel-hover mt-4 p-6 sm:p-8 flex panel-accent flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
             {t("bottom.title")}
@@ -174,13 +147,7 @@ export default async function LandingPage({
 
 function FeatureCard({ title, desc }: { title: string; desc: string }) {
   return (
-    <div
-      className={cn(
-        "rounded-2xl border border-slate-200/10 dark:border-slate-800/40",
-        "bg-surface/35 backdrop-blur-md",
-        "p-6",
-      )}
-    >
+    <div className="panel panel-hover panel-accent p-6">
       <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
         {title}
       </h3>
@@ -195,7 +162,7 @@ function PreviewRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-4 text-sm">
       <span className="text-slate-600 dark:text-slate-400">{label}</span>
-      <span className="font-mono text-slate-900 dark:text-slate-100">
+      <span className="font-mono text-slate-900 dark:text-slate-100 rounded-lg border border-slate-200/10 dark:border-slate-800/40 bg-surface/30 px-2 py-1">
         {value}
       </span>
     </div>

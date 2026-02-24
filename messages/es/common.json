@@ -8,7 +8,10 @@
   "landing": {
     "headline": "Comprende los algoritmos viéndolos en ejecución.",
     "subhead": "Explora animaciones paso a paso de algoritmos y estructuras de datos clásicas. Reduce la velocidad, inspecciona el estado y desarrolla una intuición duradera.",
-    "cta": { "primary": "Abrir Visualizador", "secondary": "Leer Documentación" },
+    "cta": {
+      "primary": "Abrir Visualizador",
+      "secondary": "Leer Documentación"
+    },
     "badges": {
       "step": "Paso a paso",
       "visual": "Interactivo",
@@ -152,5 +155,51 @@
     "build": "versión:",
     "stable": "estable",
     "dev": "desarrollo"
+  },
+
+  "glossary": {
+    "headline": "Glosario",
+    "subhead": "Definiciones, modelos mentales y ejemplos rápidos de los conceptos que verás en el visualizador.",
+    "badges": {
+      "search": "buscable",
+      "examples": "ejemplos de código",
+      "links": "enlaces directos"
+    },
+    "preview": {
+      "title": "referencia rápida",
+      "row1": { "label": "términos", "value": "en crecimiento" },
+      "row2": { "label": "enfoque", "value": "claridad" },
+      "row3": { "label": "formato", "value": "práctico" },
+      "tip": "Usa la búsqueda + categorías. Comparte un enlace a un término con #hash."
+    },
+    "controls": {
+      "title": "búsqueda",
+      "searchPlaceholder": "Buscar términos, definiciones, palabras clave...",
+      "backToVisualizer": "Volver al visualizador"
+    },
+    "results": {
+      "one": "1 resultado",
+      "many": "{count} resultados"
+    },
+    "categories": {
+      "all": "Todos",
+      "complexity": "Complejidad",
+      "recursion": "Recursión",
+      "data-structures": "Estructuras de Datos",
+      "algorithms": "Algoritmos",
+      "math": "Matemática",
+      "paradigms": "Paradigmas"
+    },
+    "card": {
+      "expand": "expandir",
+      "collapse": "colapsar",
+      "copyLink": "copiar enlace",
+      "seeAlso": "ver también",
+      "openDocs": "Abrir en documentación"
+    },
+    "empty": {
+      "title": "Sin resultados.",
+      "tip": "Prueba con menos palabras clave o cambia de categoría."
+    }
   }
 }

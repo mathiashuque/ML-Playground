@@ -144,9 +144,9 @@ export function VisualizerShell<
       </div>
 
       {/* Right column: canvas + controls (as before) */}
-      <div className="rounded-2xl bg-surface p-2 min-w-0 min-h-0 flex flex-col gap-1 overflow-auto">
+      <div className="panel min-w-0 min-h-0 flex flex-col gap-2 overflow-auto p-3">
+        {" "}
         <Canvas {...canvasProps} />
-
         <div className="shrink-0">
           <Controls {...controlsProps} />
         </div>

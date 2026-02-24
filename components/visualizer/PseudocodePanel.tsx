@@ -49,7 +49,6 @@ export function PseudocodePanel({
   const lineIds = order ?? [];
   const stepId = stripPrefix(activeLine);
 
-  // If stepId is a real line id, use it; otherwise try mapping.
   const activeId =
     (stepId && lineIds.includes(stepId) ? stepId : mapStepToLineId?.(stepId)) ??
     stepId;
@@ -63,27 +62,28 @@ export function PseudocodePanel({
       : [{ id: "none", text: t("pseudocode.empty") }];
 
   return (
-    <div className="rounded-2xl bg-surface p-4 flex flex-col w-full h-full">
+    <div className={cn("panel p-4 flex flex-col w-full h-full")}>
       <div className="text-lg font-mono text-slate-900 dark:text-slate-100">
         {t("pseudocode.title")}
       </div>
 
-      <div className="rounded-lg bg-slate-900/5 dark:bg-slate-800/40 p-3 mt-3">
-        <div className={cn("overflow-x-auto max-w-full")}>
+      <div className="mt-3 rounded-xl border border-border/50 bg-panel-muted p-3">
+        <div className="overflow-x-auto max-w-full">
           <pre className="text-sm font-mono text-slate-800 dark:text-slate-200 leading-6">
-            {lines.map((line) => (
-              <div
-                key={line.id}
-                className={cn(
-                  "whitespace-pre rounded-md px-2",
-                  "min-w-max",
-                  line.id === activeId &&
-                    "bg-amber-300/40 dark:bg-amber-400/20 ",
-                )}
-              >
-                {line.text}
-              </div>
-            ))}
+            {lines.map((line) => {
+              const active = line.id === activeId;
+              return (
+                <div
+                  key={line.id}
+                  className={cn(
+                    "whitespace-pre rounded-md px-2 min-w-max",
+                    active && "bg-accent/15 border-l-2 border-accent"
+                  )}
+                >
+                  {line.text}
+                </div>
+              );
+            })}
           </pre>
         </div>
       </div>

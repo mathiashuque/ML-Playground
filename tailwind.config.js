@@ -19,6 +19,8 @@ const config = {
         nav: "hsl(var(--nav) / <alpha-value>)",
         panel: "hsl(var(--panel) / <alpha-value>)",
         "nav-border": "hsl(var(--nav-border) / <alpha-value>)",
+
+        "panel-muted": "hsl(var(--panel-muted) / <alpha-value>)",
       },
     },
   },

@@ -9,15 +9,16 @@ export function Footer() {
   const t = useTranslations("footer");
   const year = new Date().getFullYear();
 
-  const iconClass = cn(
-    "text-slate-600 dark:text-slate-400",
-    "hover:text-accent transition-colors",
-  );
-
   return (
-    <footer className="mt-3 w-full border-t border-nav-border/30 bg-nav/60 backdrop-blur-md">
+    <footer
+      className={cn(
+        "mt-10 w-full",
+        "border-t border-border/60",
+        "bg-surface-2",
+        "shadow-[0_-8px_30px_rgba(2,6,23,0.06)]",
+      )}
+    >
       <div className="mx-auto w-full max-w-3xl px-6 py-14 text-center">
-
         {/* Brand */}
         <div className="flex justify-center">
           <Brand />
@@ -33,7 +34,7 @@ export function Footer() {
           <SocialLink
             href="https://github.com/mathiashuque"
             label="GitHub"
-            className={iconClass}
+            className="h-5 w-5 text-slate-600 dark:text-slate-400"
           >
             <Github className="h-5 w-5" />
           </SocialLink>
@@ -41,7 +42,7 @@ export function Footer() {
           <SocialLink
             href="https://mathiashuque.dev"
             label="Portfolio"
-            className={iconClass}
+            className="h-5 w-5 text-slate-600 dark:text-slate-400"
           >
             <Globe className="h-5 w-5" />
           </SocialLink>
@@ -49,14 +50,14 @@ export function Footer() {
           <SocialLink
             href="https://linkedin.com/in/mathias-huque"
             label="LinkedIn"
-            className={iconClass}
+            className="h-5 w-5 text-slate-600 dark:text-slate-400"
           >
             <Linkedin className="h-5 w-5" />
           </SocialLink>
         </div>
 
         {/* Divider */}
-        <div className="my-10 h-px w-full bg-slate-200/20 dark:bg-slate-800/40" />
+        <div className="my-10 h-px w-full bg-border/60" />
 
         {/* Copyright */}
         <p className="text-xs text-slate-500 dark:text-slate-500">
@@ -70,13 +71,13 @@ export function Footer() {
 function SocialLink({
   href,
   label,
-  className,
   children,
+  className,
 }: {
   href: string;
   label: string;
-  className?: string;
   children: React.ReactNode;
+  className?: string;
 }) {
   return (
     <a
@@ -84,9 +85,15 @@ function SocialLink({
       aria-label={label}
       target="_blank"
       rel="noopener noreferrer"
-      className={className}
+      className={cn(
+        "rounded-xl p-3",
+        "bg-panel hover:bg-accent/10",
+        "border border-border/40",
+        "transition duration-200",
+        "hover:-translate-y-0.5 hover:shadow-md",
+      )}
     >
-      {children}
+      <span className={className}>{children}</span>
     </a>
   );
 }

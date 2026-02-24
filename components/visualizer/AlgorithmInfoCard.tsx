@@ -52,11 +52,13 @@ type CapabilityChip = {
 
 function Metric({ label, value }: { label: string; value?: string }) {
   return (
-    <div className="rounded-lg border border-border/60 bg-muted/30 px-2.5 py-1.5">
-      <div className="text-[9px] font-mono uppercase tracking-wide text-muted-foreground">
+    <div className="rounded-lg border border-border/50 bg-panel-muted px-2.5 py-1.5">
+      <div className="text-[9px] font-mono uppercase tracking-wide text-slate-500 dark:text-slate-400">
         {label}
       </div>
-      <div className="font-mono text-xs text-foreground">{value ?? "—"}</div>
+      <div className="font-mono text-xs text-slate-900 dark:text-slate-100">
+        {value ?? "—"}
+      </div>
     </div>
   );
 }
@@ -75,7 +77,8 @@ function Chip({
   if (value == null) return null;
 
   const tones = {
-    neutral: "bg-muted/50 text-muted-foreground border-border/60",
+    neutral:
+      "bg-panel-muted text-slate-600 dark:text-slate-400 border-border/60",
     good: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20",
     bad: "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/20",
   } as const;
@@ -83,7 +86,7 @@ function Chip({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full  px-2 py-0.5 text-[10px] font-mono",
+        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-mono",
         tones[tone],
       )}
     >
@@ -127,7 +130,7 @@ export function AlgorithmInfoCard({
   const no = ti("no");
 
   return (
-    <div className="rounded-xl bg-surface p-3 space-y-3">
+    <div className={cn("panel p-3 space-y-3")}>
       {/* Top row */}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -170,13 +173,11 @@ export function AlgorithmInfoCard({
           </div>
         )}
       </div>
-
       {/* Complexity row */}
       <div className="flex items-center gap-2 text-[10px] font-mono text-muted-foreground">
         <Clock className="h-3.5 w-3.5" />
         <span>{ti("complexity")}</span>
       </div>
-
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
         <Metric
           label={ti("timeBest")}
@@ -191,7 +192,7 @@ export function AlgorithmInfoCard({
           value={c?.time?.worst as string | undefined}
         />
 
-        <div className="rounded-lg border border-border/60 bg-muted/30 px-2.5 py-1.5 flex items-center justify-between">
+        <div className="rounded-lg border border-border/50 bg-panel-muted px-2.5 py-1.5 flex items-center justify-between">
           <div>
             <div className="text-[9px] font-mono uppercase tracking-wide text-muted-foreground">
               {ti("space")}
@@ -200,10 +201,9 @@ export function AlgorithmInfoCard({
               {(c?.space as string | undefined) ?? "—"}
             </div>
           </div>
-          <HardDrive className="h-3.5 w-3.5 text-muted-foreground" />
+          <HardDrive className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
         </div>
       </div>
-
       {/* Notes (single compact row) */}
       {(details?.whenToUse?.[0] ||
         details?.pros?.[0] ||
