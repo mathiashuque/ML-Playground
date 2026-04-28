@@ -1,36 +1,143 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Algorithm Visualizer
+
+Interactive algorithm visualizations built with Next.js, React, and TypeScript.
+
+This project helps you understand algorithm behavior step by step through animated runs, pseudocode, and runtime stats.
+
+## Features
+
+- Interactive visualizers for sorting, pathfinding, and graph algorithms
+- Step, play, pause, reset, and speed controls
+- Live status narration and pseudocode panels
+- Algorithm info cards (complexity, tradeoffs, and usage notes)
+- English and Spanish localization (`en`, `es`)
+- Responsive UI with theme support
+
+## Implemented Algorithms
+
+### Sorting
+
+- Bubble Sort
+- Insertion Sort
+- Selection Sort
+- Merge Sort
+- Quick Sort
+- Heap Sort
+
+### Pathfinding
+
+- Breadth-First Search (BFS)
+- Depth-First Search (DFS)
+- Dijkstra
+- A*
+
+### Graph
+
+- Prim's Minimum Spanning Tree
+- Kruskal's Minimum Spanning Tree
+- Topological Sort
+
+## Tech Stack
+
+- Next.js 16 (App Router)
+- React 19
+- TypeScript
+- Tailwind CSS 4
+- `next-intl` for localization
+- `framer-motion` for animations
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js 20+
+- npm 10+
+
+### Install
+
+```bash
+npm install
+```
+
+### Run Development Server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `npm run dev` - start local development server
+- `npm run build` - create production build
+- `npm run start` - run production build locally
+- `npm run lint` - run ESLint
+- `npm run typecheck` - run TypeScript checks
+- `npm run check` - run lint + typecheck
 
-## Learn More
+## Project Structure
 
-To learn more about Next.js, take a look at the following resources:
+```text
+app/                # Next.js app routes and layouts
+components/         # UI and visualizer components
+hooks/              # Run/playback hooks per algorithm family
+lib/                # Core algorithm implementations and runners
+messages/           # i18n message catalogs (en, es)
+i18n/               # Locale routing and request config
+public/             # Static assets
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Contributing
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Fork the repository
+2. Create a feature branch
+3. Run `npm run check` and verify behavior locally
+4. Open a pull request with a clear summary
 
-## Deploy on Vercel
+## Maintenance
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+This project is intended to be easy to resume after long pauses.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Quick Start (When You Return)
+
+1. Update dependencies: `npm install`
+2. Run health checks: `npm run check`
+3. Start app locally: `npm run dev`
+
+### Before Opening a PR
+
+1. `npm run check`
+2. Verify key flows manually:
+- Sorting visualizer can play/pause/step
+- Pathfinding visualizer can play/pause/step
+- Graph visualizer can play/pause/step
+- Locale switch works for `en` and `es`
+
+### Dependency Hygiene
+
+1. Review outdated packages: `npm outdated`
+2. Apply safe updates intentionally (small batches preferred)
+3. Re-run `npm run check` after each batch
+
+### Version and Environment
+
+- Required Node.js: `>=20`
+- Required npm: `>=10`
+
+If runtime behavior looks inconsistent, verify your versions first:
+
+```bash
+node -v
+npm -v
+```
+
+### Suggested Cadence
+
+- Every return: run Quick Start checklist
+- Every 2-3 months: review dependency updates
+- Before release: run `npm run build` and smoke test
+
+## License
+
+MIT - see [LICENSE](LICENSE).

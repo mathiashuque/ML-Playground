@@ -65,7 +65,6 @@ export function GridCanvas({
   // Optional interactivity (build maze, set weights, etc.)
   onCellClick?: (pos: GridPos) => void;
 }) {
-  const tPath = useTranslations("pathfinding");
   const tControls = useTranslations("pathfinding.controls");
 
   // speed mapping
@@ -293,7 +292,6 @@ export function GridCanvas({
           </div>
         </div>
 
-       
       </div>
     </div>
   );
@@ -362,15 +360,6 @@ function NodeCell({
           {weight}
         </div>
       )}
-    </div>
-  );
-}
-
-function LegendItem({ color, label }: { color: string; label: string }) {
-  return (
-    <div className="flex items-center gap-2">
-      <div className={cn("w-4 h-4 rounded-sm ", color)} />
-      <span>{label}</span>
     </div>
   );
 }

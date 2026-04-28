@@ -31,7 +31,6 @@ export function BarsCanvas({
   speed: number;
   setSpeed: (ms: number) => void;
 }) {
-  const tSorting = useTranslations("sorting");
   const tControls = useTranslations("sorting.controls");
 
   const max = Math.max(...array, 1);

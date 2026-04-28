@@ -10,7 +10,6 @@ import {
   type GraphNode,
   type NodeId,
 } from "./graphLayout";
-import { GraphLegend } from "./GraphLegend";
 import { GraphSvg } from "./GraphSvg";
 import { GraphSettingsPopover } from "./GraphSettingsPopover";
 import { GraphResult } from "@/lib/graph/run";

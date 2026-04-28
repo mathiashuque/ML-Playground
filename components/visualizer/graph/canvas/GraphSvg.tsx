@@ -1,6 +1,6 @@
 import { cn } from "@/components/navbar/utils";
 import type { GraphEdge, GraphNode, NodeId } from "./graphLayout";
-import { curvedMidpoint, curvedPath } from "./graphLayout";
+import { curvedMidpoint } from "./graphLayout";
 
 export function GraphSvg({
   size,
