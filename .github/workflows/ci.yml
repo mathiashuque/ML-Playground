@@ -6,6 +6,8 @@ on:
     branches:
       - main
       - develop
+  schedule:
+    - cron: "0 9 * * 1"
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -31,6 +33,10 @@ jobs:
 
       - name: Audit high-severity vulnerabilities
         run: npm run audit:high
+
+      - name: Audit moderate-severity vulnerabilities
+        if: github.event_name == 'schedule'
+        run: npm audit --audit-level=moderate
 
   lint:
     name: Lint
