@@ -19,8 +19,8 @@ export function useSortingRun({
   initialSeed = 1337,
   initialSpeed = 120,
 }: UseSortingRunArgs) {
-  const [size, setSize] = useState(initialSize);
-  const [seed, setSeed] = useState(initialSeed);
+  const [size, setSizeState] = useState(initialSize);
+  const [seed, setSeedState] = useState(initialSeed);
   const [speed, setSpeed] = useState(initialSpeed);
   const [isPlaying, setIsPlaying] = useState(false);
 
@@ -32,14 +32,15 @@ export function useSortingRun({
   const genRef = useRef<Generator<SortStep, void, void> | null>(null);
   const timerRef = useRef<number | null>(null);
 
-  const initialArrayRef = useRef<number[]>(makeArray(initialSize, initialSeed));
-
-  const historyRef = useRef<SortRunState[]>([
-    makeRunFromArray(initialArrayRef.current.slice()),
-  ]);
+  const [initialArray] = useState(() => makeArray(initialSize, initialSeed));
+  const [initialRun] = useState(() =>
+    makeRunFromArray(initialArray.slice()),
+  );
+  const initialArrayRef = useRef<number[]>(initialArray);
+  const historyRef = useRef<SortRunState[]>([initialRun]);
   const cursorRef = useRef(0);
 
-  const [run, setRun] = useState<SortRunState>(() => historyRef.current[0]);
+  const [run, setRun] = useState<SortRunState>(initialRun);
 
   const stop = () => {
     setIsPlaying(false);
@@ -59,19 +60,15 @@ export function useSortingRun({
     genRef.current = algorithm.generate(arr.slice());
   };
 
-  // restart when algorithm changes (keep current initial array)
-  useEffect(() => {
-    startNewRun(initialArrayRef.current.slice());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [algorithmKey]);
+  const setSize = (nextSize: number) => {
+    setSizeState(nextSize);
+    startNewRun(makeArray(clamp(nextSize, 10, 120), seed));
+  };
 
-  // size/seed => new deterministic array
-  useEffect(() => {
-    const nextSize = clamp(size, 10, 120);
-    const arr = makeArray(nextSize, seed);
-    startNewRun(arr);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [size, seed]);
+  const setSeed = (nextSeed: number) => {
+    setSeedState(nextSeed);
+    startNewRun(makeArray(clamp(size, 10, 120), nextSeed));
+  };
 
   const stepForward = () => {
     const history = historyRef.current;
@@ -109,7 +106,7 @@ export function useSortingRun({
     setRun(historyRef.current[cursor - 1]);
   };
 
-  const shuffle = () => setSeed((s) => s + 1);
+  const shuffle = () => setSeed(seed + 1);
 
   const reset = () => startNewRun(initialArrayRef.current.slice());
 

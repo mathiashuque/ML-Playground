@@ -24,9 +24,9 @@ export function usePathfindingRun({
   initialSeed = 1337,
   initialSpeed = 60,
 }: UsePathfindingRunArgs) {
-  const [rows, setRows] = useState(initialRows);
-  const [cols, setCols] = useState(initialCols);
-  const [seed, setSeed] = useState(initialSeed);
+  const [rows, setRowsState] = useState(initialRows);
+  const [cols, setColsState] = useState(initialCols);
+  const [seed, setSeedState] = useState(initialSeed);
   const [speed, setSpeed] = useState(initialSpeed);
   const [isPlaying, setIsPlaying] = useState(false);
 
@@ -43,25 +43,19 @@ export function usePathfindingRun({
   // keeps deterministic seed but allows bumping per randomize click
   const seedRef = useRef(initialSeed);
 
-  useEffect(() => {
-    seedRef.current = seed;
-  }, [seed]);
-
   // base grid used for reset (like initialArrayRef)
-  const initialGridRef = useRef(
+  const [initialGrid] = useState(() =>
     makeGrid(initialRows, initialCols, initialSeed, {
       wallRate: 0.18,
       weighted: algorithmKey === "dijkstra" || algorithmKey === "astar",
     }),
   );
-
-  // history for stepBack
-  const historyRef = useRef<PathRunState[]>([
-    makeRunFromGrid(initialGridRef.current),
-  ]);
+  const [initialRun] = useState(() => makeRunFromGrid(initialGrid));
+  const initialGridRef = useRef(initialGrid);
+  const historyRef = useRef<PathRunState[]>([initialRun]);
   const cursorRef = useRef(0);
 
-  const [run, setRun] = useState<PathRunState>(() => historyRef.current[0]);
+  const [run, setRun] = useState<PathRunState>(initialRun);
 
   const stop = () => {
     setIsPlaying(false);
@@ -97,18 +91,12 @@ export function usePathfindingRun({
     });
   };
 
-  // restart when algorithm changes (keep current initial grid)
-  useEffect(() => {
-    startNewRun(initialGridRef.current);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [algorithmKey]);
-
-  // rows/cols/seed => new deterministic grid
-  useEffect(() => {
-    const nextRows = clamp(rows, 8, 30);
-    const nextCols = clamp(cols, 8, 30);
-
-    const grid = makeGrid(nextRows, nextCols, seed, {
+  const makeCurrentGrid = (
+    nextRows: number,
+    nextCols: number,
+    nextSeed: number,
+  ) =>
+    makeGrid(clamp(nextRows, 8, 30), clamp(nextCols, 8, 30), nextSeed, {
       wallRate: 0.18,
       weighted: algorithmKey === "dijkstra" || algorithmKey === "astar",
       weightRate: 0.15,
@@ -116,9 +104,21 @@ export function usePathfindingRun({
       maxW: 9,
     });
 
-    startNewRun(grid);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rows, cols, seed]);
+  const setRows = (nextRows: number) => {
+    setRowsState(nextRows);
+    startNewRun(makeCurrentGrid(nextRows, cols, seed));
+  };
+
+  const setCols = (nextCols: number) => {
+    setColsState(nextCols);
+    startNewRun(makeCurrentGrid(rows, nextCols, seed));
+  };
+
+  const setSeed = (nextSeed: number) => {
+    seedRef.current = nextSeed;
+    setSeedState(nextSeed);
+    startNewRun(makeCurrentGrid(rows, cols, nextSeed));
+  };
 
   const stepForward = () => {
     const history = historyRef.current;
@@ -210,7 +210,7 @@ export function usePathfindingRun({
 
     // bump seed so every click produces a new maze
     seedRef.current = (seedRef.current + 1) >>> 0;
-    setSeed(seedRef.current);
+    setSeedState(seedRef.current);
 
     const rng = makeRng(seedRef.current);
 

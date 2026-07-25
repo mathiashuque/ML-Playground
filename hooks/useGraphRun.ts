@@ -32,8 +32,8 @@ export function useGraphRun({
   weighted = true,
   directed = false,
 }: UseGraphRunArgs) {
-  const [nodeCount, setNodeCount] = useState(initialNodeCount);
-  const [seed, setSeed] = useState(initialSeed);
+  const [nodeCount, setNodeCountState] = useState(initialNodeCount);
+  const [seed, setSeedState] = useState(initialSeed);
   const [speed, setSpeed] = useState(initialSpeed);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isDirected, setIsDirected] = useState(directed);
@@ -46,20 +46,19 @@ export function useGraphRun({
   const genRef = useRef<Generator<GraphStep, void, void> | null>(null);
   const timerRef = useRef<number | null>(null);
 
-  const initialGraphRef = useRef(
+  const [initialGraph] = useState(() =>
     makeGraph(initialNodeCount, initialSeed, {
       edgeProbability,
       weighted,
-      directed: isDirected,
+      directed,
     }),
   );
-
-  const historyRef = useRef<GraphRunState[]>([
-    makeRunFromGraph(initialGraphRef.current),
-  ]);
+  const [initialRun] = useState(() => makeRunFromGraph(initialGraph));
+  const initialGraphRef = useRef(initialGraph);
+  const historyRef = useRef<GraphRunState[]>([initialRun]);
   const cursorRef = useRef(0);
 
-  const [run, setRun] = useState<GraphRunState>(() => historyRef.current[0]);
+  const [run, setRun] = useState<GraphRunState>(initialRun);
 
   const stop = () => {
     setIsPlaying(false);
@@ -79,23 +78,26 @@ export function useGraphRun({
     genRef.current = algorithm.generate(graph);
   };
 
-  // restart when algorithm changes (keep current initial graph)
-  useEffect(() => {
-    startNewRun(initialGraphRef.current);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [algorithmKey]);
-
-  // nodeCount/seed => new deterministic graph
-  useEffect(() => {
-    const n = clamp(nodeCount, 5, 40);
-    const g = makeGraph(n, seed, {
+  const makeCurrentGraph = (
+    nextNodeCount: number,
+    nextSeed: number,
+    nextDirected: boolean,
+  ) =>
+    makeGraph(clamp(nextNodeCount, 5, 40), nextSeed, {
       edgeProbability,
       weighted,
-      directed: isDirected,
+      directed: nextDirected,
     });
-    startNewRun(g);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nodeCount, seed, edgeProbability, weighted, isDirected]);
+
+  const setNodeCount = (nextNodeCount: number) => {
+    setNodeCountState(nextNodeCount);
+    startNewRun(makeCurrentGraph(nextNodeCount, seed, isDirected));
+  };
+
+  const setSeed = (nextSeed: number) => {
+    setSeedState(nextSeed);
+    startNewRun(makeCurrentGraph(nodeCount, nextSeed, isDirected));
+  };
 
   const stepForward = () => {
     const history = historyRef.current;
@@ -135,10 +137,10 @@ export function useGraphRun({
   };
 
   const setDirected = (v: boolean) => {
-    stop();
     setIsDirected(v);
+    startNewRun(makeCurrentGraph(nodeCount, seed, v));
   };
-  const generate = () => setSeed((s) => s + 1);
+  const generate = () => setSeed(seed + 1);
 
   const reset = () => startNewRun(initialGraphRef.current);
 

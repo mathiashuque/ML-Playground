@@ -11,6 +11,7 @@ import { VisualizerShell } from "../VisualizerShellProps";
 export function SortingShell({ algorithmKey }: { algorithmKey: string }) {
   return (
     <VisualizerShell
+      key={algorithmKey}
       algorithmKey={algorithmKey}
       tNamespace="sorting"
       useRun={useSortingRun}

@@ -2,7 +2,6 @@
 
 import { useGraphRun } from "@/hooks/useGraphRun";
 import { VisualizerShell } from "../VisualizerShellProps";
-import React from "react";
 import { describeGraphStatus } from "@/lib/graph/DescribeGraphRun";
 import { GraphAlgorithmInfo } from "./graphAlgorithmInfo";
 import { GraphPseudocode } from "./graphPseudocode";
@@ -25,22 +24,12 @@ export function GraphShell({ algorithmKey }: { algorithmKey: string }) {
       directed: forcedDirection ?? false, // initial value
     });
 
-    // ✅ if forced, keep the internal state in sync
-    React.useEffect(() => {
-      if (
-        forcedDirection !== undefined &&
-        state.isDirected !== forcedDirection
-      ) {
-        state.setIsDirected(forcedDirection);
-      }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [forcedDirection, algorithmKey]);
-
     return state;
   };
 
   return (
     <VisualizerShell
+      key={algorithmKey}
       algorithmKey={algorithmKey}
       tNamespace="graphs"
       useRun={useRun}

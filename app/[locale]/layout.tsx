@@ -33,7 +33,9 @@ export async function generateMetadata({
     const t = await getTranslations({ locale, namespace: "meta" });
     title = t("title");
     description = t("description");
-  } catch {}
+  } catch {
+    // Keep the default metadata if localized messages are unavailable.
+  }
 
   const canonical = new URL(`/${locale}`, SITE_URL);
 

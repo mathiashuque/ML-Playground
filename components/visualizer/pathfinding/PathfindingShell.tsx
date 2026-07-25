@@ -12,6 +12,7 @@ import { VisualizerShell } from "../VisualizerShellProps";
 export function PathfindingShell({ algorithmKey }: { algorithmKey: string }) {
   return (
     <VisualizerShell
+      key={algorithmKey}
       algorithmKey={algorithmKey}
       tNamespace="pathfinding"
       useRun={usePathfindingRun}

@@ -16,6 +16,13 @@ const CATEGORY_ORDER: GlossaryCategory[] = [
   "math",
 ];
 
+const subscribeToHash = (onStoreChange: () => void) => {
+  window.addEventListener("hashchange", onStoreChange);
+  return () => window.removeEventListener("hashchange", onStoreChange);
+};
+
+const getHash = () => window.location.hash.replace("#", "");
+
 export default function GlossaryClient({
   locale,
   terms,
@@ -29,14 +36,8 @@ export default function GlossaryClient({
   const [activeCategory, setActiveCategory] = React.useState<
     GlossaryCategory | "all"
   >("all");
-  const [openId, setOpenId] = React.useState<string | null>(null);
-
-  // Open term if user navigates with #hash
-  React.useEffect(() => {
-    const hash = window.location.hash.replace("#", "");
-    if (!hash) return;
-    if (terms.some((x) => x.id === hash)) setOpenId(hash);
-  }, [terms]);
+  const hash = React.useSyncExternalStore(subscribeToHash, getHash, () => "");
+  const openId = terms.some((term) => term.id === hash) ? hash : null;
 
   const categories = React.useMemo(() => {
     const set = new Set(terms.map((x) => x.category));
@@ -139,8 +140,12 @@ export default function GlossaryClient({
             locale={locale}
             isOpen={openId === item.id}
             onToggle={() => {
-              setOpenId((prev) => (prev === item.id ? null : item.id));
-              history.replaceState(null, "", `#${item.id}`);
+              const nextHash = openId === item.id ? "" : item.id;
+              const url = nextHash
+                ? `#${nextHash}`
+                : `${window.location.pathname}${window.location.search}`;
+              history.replaceState(null, "", url);
+              window.dispatchEvent(new HashChangeEvent("hashchange"));
             }}
             categoryLabel={t(`categories.${item.category}`)}
             t={t}
