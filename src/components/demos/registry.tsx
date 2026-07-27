@@ -1,5 +1,7 @@
 import type { Demo } from "@/types/demo";
 import { RegressionDemoPage } from "./regression/regression-demo-page";
+import { KnnDemoPage } from "./knn/knn-demo-page";
+import { DecisionTreeDemoPage } from "./decision-tree/decision-tree-demo-page";
 
 export type DemoPageComponent = (props: { demo: Demo; searchParams: URLSearchParams }) => React.ReactNode;
 
@@ -11,4 +13,6 @@ export type DemoPageComponent = (props: { demo: Demo; searchParams: URLSearchPar
  */
 export const demoPageRegistry: Record<string, DemoPageComponent> = {
   "regresion-lineal": RegressionDemoPage,
+  knn: KnnDemoPage,
+  "arbol-decision": DecisionTreeDemoPage,
 };

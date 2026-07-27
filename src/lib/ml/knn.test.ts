@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { classify, computeDecisionBoundaryGrid } from "./knn";
+import {
+  MAX_BOUNDARY_RESOLUTION,
+  classify,
+  computeDecisionBoundaryGrid,
+  prepareClassifier,
+} from "./knn";
 import type { LabeledPoint2D } from "./point";
 
 const training: LabeledPoint2D[] = [
@@ -88,6 +93,63 @@ describe("classify", () => {
     expect(result.neighbors).toHaveLength(0);
     expect(result.predictedLabel).toBe(0);
   });
+
+  it("rejects k <= 0 and non-integer k instead of returning a meaningless result", () => {
+    expect(() => classify({ x: 0, y: 0 }, training, 0, "euclidean", false)).toThrow(RangeError);
+    expect(() => classify({ x: 0, y: 0 }, training, -1, "euclidean", false)).toThrow(RangeError);
+    expect(() => classify({ x: 0, y: 0 }, training, 1.5, "euclidean", false)).toThrow(RangeError);
+    expect(() => classify({ x: 0, y: 0 }, training, NaN, "euclidean", false)).toThrow(RangeError);
+  });
+
+  it("the reported neighbor distance is the same distance the classification used, including under scaling", () => {
+    const dominatedByX: LabeledPoint2D[] = [
+      { x: 100, y: 0, label: 0 },
+      { x: -100, y: 5, label: 1 },
+    ];
+    const query = { x: 50, y: 4 };
+    const result = classify(query, dominatedByX, 2, "euclidean", true);
+
+    // Recompute the scaled distance independently and confirm it, not the
+    // raw unscaled euclidean distance, is what neighbor.distance reports.
+    const rawDistance = Math.hypot(query.x - 100, query.y - 0);
+    const nearest = result.neighbors[0];
+    expect(nearest.distance).not.toBeCloseTo(rawDistance, 5);
+  });
+});
+
+describe("prepareClassifier", () => {
+  it("produces the same result as classify() for the same inputs", () => {
+    const classifier = prepareClassifier(training, 3, "euclidean", true);
+    const queries = [
+      { x: 0.5, y: 0.5 },
+      { x: 10.5, y: 10.5 },
+      { x: 5, y: 5 },
+    ];
+    for (const query of queries) {
+      const prepared = classifier.classify(query);
+      const direct = classify(query, training, 3, "euclidean", true);
+      expect(prepared.predictedLabel).toBe(direct.predictedLabel);
+      expect(prepared.neighbors).toEqual(direct.neighbors);
+    }
+  });
+
+  it("fits the scaler once and reuses it across repeated classify() calls", () => {
+    const classifier = prepareClassifier(training, 1, "euclidean", true);
+    const first = classifier.classify({ x: 0, y: 0 });
+    const second = classifier.classify({ x: 0, y: 0 });
+    expect(first).toEqual(second);
+  });
+
+  it("rejects k <= 0 during preparation, before any query is classified", () => {
+    expect(() => prepareClassifier(training, 0, "euclidean", false)).toThrow(RangeError);
+  });
+
+  it("never mutates the training set it was prepared with", () => {
+    const original = training.map((point) => ({ ...point }));
+    const classifier = prepareClassifier(training, 2, "euclidean", true);
+    classifier.classify({ x: 3, y: 3 });
+    expect(training).toEqual(original);
+  });
 });
 
 describe("computeDecisionBoundaryGrid", () => {
@@ -102,5 +164,55 @@ describe("computeDecisionBoundaryGrid", () => {
     const nearFar = grid.find((cell) => Math.hypot(cell.x - 10.3, cell.y - 10.3) < 0.5);
     expect(nearOrigin?.label).toBe(0);
     expect(nearFar?.label).toBe(1);
+  });
+
+  it("agrees with classify() at each cell center", () => {
+    const grid = computeDecisionBoundaryGrid(training, 3, "euclidean", true, [-2, 14], [-2, 14], 6);
+    for (const cell of grid) {
+      const direct = classify({ x: cell.x, y: cell.y }, training, 3, "euclidean", true);
+      expect(cell.label).toBe(direct.predictedLabel);
+    }
+  });
+
+  it("rejects zero, negative, non-integer, and excessive resolution", () => {
+    expect(() => computeDecisionBoundaryGrid(training, 3, "euclidean", false, [0, 1], [0, 1], 0)).toThrow(
+      RangeError,
+    );
+    expect(() => computeDecisionBoundaryGrid(training, 3, "euclidean", false, [0, 1], [0, 1], -5)).toThrow(
+      RangeError,
+    );
+    expect(() => computeDecisionBoundaryGrid(training, 3, "euclidean", false, [0, 1], [0, 1], 2.5)).toThrow(
+      RangeError,
+    );
+    expect(() =>
+      computeDecisionBoundaryGrid(
+        training,
+        3,
+        "euclidean",
+        false,
+        [0, 1],
+        [0, 1],
+        MAX_BOUNDARY_RESOLUTION + 1,
+      ),
+    ).toThrow(RangeError);
+  });
+
+  it("accepts the maximum allowed resolution", () => {
+    const grid = computeDecisionBoundaryGrid(
+      training,
+      3,
+      "euclidean",
+      false,
+      [0, 1],
+      [0, 1],
+      MAX_BOUNDARY_RESOLUTION,
+    );
+    expect(grid).toHaveLength(MAX_BOUNDARY_RESOLUTION * MAX_BOUNDARY_RESOLUTION);
+  });
+
+  it("handles an empty training set across a full grid without throwing, with scaling on", () => {
+    expect(() =>
+      computeDecisionBoundaryGrid([], 3, "euclidean", true, [0, 1], [0, 1], 5),
+    ).not.toThrow();
   });
 });

@@ -62,15 +62,35 @@ export default function EngineeringPage() {
 
       <Section title="Qué se ejecuta en el navegador">
         <p>
-          Los filtros y la regresión lineal se ejecutan en el cliente. Regresión
-          calcula OLS y permite recorrer descenso de gradiente hasta
-          convergencia, divergencia o el límite de 500 pasos. Sus métricas usan
-          todo el dataset visible.
+          Los filtros, la regresión lineal, KNN y el árbol de decisión se
+          ejecutan en el cliente. Regresión calcula OLS y permite recorrer
+          descenso de gradiente hasta convergencia, divergencia o el límite de
+          500 pasos. Sus métricas usan todo el dataset visible.
+        </p>
+        <p>
+          KNN clasifica por fuerza bruta: cada consulta calcula su distancia a
+          todo el dataset de entrenamiento y ordena el resultado, sin índice
+          espacial. La frontera de decisión se pinta clasificando una
+          cuadrícula acotada por <code>MAX_BOUNDARY_RESOLUTION</code>; el
+          escalador de estandarización se ajusta una sola vez por
+          configuración (dataset, k, métrica, escalado), no por celda de esa
+          cuadrícula ni por vecino consultado.
+        </p>
+        <p>
+          El árbol de decisión reconstruye el árbol completo (CART, impureza
+          Gini) en cada cambio de hiperparámetro. Cada nodo ordena su propio
+          subconjunto de puntos por cada feature para buscar el mejor split,
+          con coste aproximado <code>O(profundidad × n log n)</code>; la
+          profundidad está acotada por <code>MAX_TREE_DEPTH</code>. Sus
+          regiones de clasificación son rectángulos exactos obtenidos
+          recortando una caja delimitadora en cada split
+          (<code>computeLeafRegions</code>), no una cuadrícula muestreada como
+          la frontera de KNN, así que no hay resolución que ajustar.
         </p>
         <p>
           El servidor parsea la URL y genera una sola vez el dataset sintético
-          inicial. Esto evita diferencias de hidratación entre motores
-          JavaScript sin mover el entrenamiento a un backend.
+          inicial de cada demo. Esto evita diferencias de hidratación entre
+          motores JavaScript sin mover el entrenamiento a un backend.
         </p>
       </Section>
 
@@ -78,8 +98,12 @@ export default function EngineeringPage() {
         <p>
           Un servicio separado tendría sentido para modelos pesados, inferencia
           ligada al ecosistema Python, procesamiento de documentos,
-          almacenamiento de experimentos o colas. Las demos educativas pequeñas
-          están diseñadas para navegador; hoy solo regresión está disponible.
+          almacenamiento de experimentos, colas, un índice espacial (KD-tree,
+          ball tree, HNSW) cuando el dataset de KNN deje de ser pequeño, o
+          poda con validación cruzada y ensambles (Random Forest, boosting)
+          para el árbol de decisión. Las demos educativas pequeñas están
+          diseñadas para navegador; hoy regresión, KNN y árbol de decisión
+          están disponibles.
         </p>
       </Section>
 
@@ -113,21 +137,36 @@ export default function EngineeringPage() {
         <p>
           Regresión sincroniza <code>seed</code>, <code>pointCount</code>,{" "}
           <code>noise</code>, <code>outliers</code> y{" "}
-          <code>learningRate</code>. Los <code>searchParams</code> asíncronos se
-          leen en el servidor y el cliente usa <code>history.replaceState</code>
-          preservando claves ajenas.
+          <code>learningRate</code>. KNN sincroniza <code>seed</code>,{" "}
+          <code>preset</code>, <code>pointsPerGroup</code>, <code>spread</code>,{" "}
+          <code>xScale</code>, <code>k</code>, <code>metric</code>,{" "}
+          <code>scaled</code>, <code>queryX</code> y <code>queryY</code>. El
+          árbol de decisión sincroniza <code>seed</code>, <code>preset</code>,{" "}
+          <code>pointsPerGroup</code>, <code>spread</code>,{" "}
+          <code>maxDepth</code>, <code>minSamplesSplit</code>,{" "}
+          <code>queryX</code>, <code>queryY</code> y <code>compare</code> — sin{" "}
+          <code>xScale</code>, porque CART elige su propio umbral por feature
+          de forma independiente, así que estirar un eje no cambia qué lado de
+          ningún split queda cada punto. A diferencia de regresión, ninguna de
+          estas dos demos tiene edición manual que quede fuera de la URL, así
+          que el enlace reproduce el experimento completo. Los{" "}
+          <code>searchParams</code> asíncronos se leen en el servidor y el
+          cliente usa <code>history.replaceState</code> preservando claves
+          ajenas.
         </p>
         <p>
-          Las ediciones manuales son session-only y la interfaz lo aclara junto
-          al enlace. ADR 0001 describe el patrón y ADR 0004 el alcance de
-          serialización.
+          Las ediciones manuales de regresión son session-only y la interfaz lo
+          aclara junto al enlace. ADR 0001 describe el patrón y ADR 0004 el
+          alcance de serialización de esa demo.
         </p>
       </Section>
 
       <Section title="Límites actuales">
         <ul className="list-inside list-disc space-y-1">
-          <li>Solo regresión lineal está disponible; KNN y las demás demos siguen planificadas.</li>
+          <li>Solo regresión lineal, KNN y árbol de decisión están disponibles; las demás demos siguen planificadas.</li>
           <li>Los algoritmos son implementaciones educativas para datasets pequeños.</li>
+          <li>KNN clasifica por fuerza bruta; un dataset grande necesitaría un índice espacial.</li>
+          <li>El árbol de decisión no tiene poda ni ensambles (Random Forest, boosting): es CART de un solo árbol, acotado en profundidad.</li>
           <li>SVG deberá reevaluarse si una experiencia futura requiere miles de marcas.</li>
           <li>Los filtros del catálogo permanecen como estado local.</li>
           <li>No hay backend propio más allá de <code>/api/health</code>.</li>
