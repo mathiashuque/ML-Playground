@@ -7,9 +7,9 @@ Es un showcase de portfolio y un ejercicio de ingeniería de software aplicado a
 un producto concreto: arquitectura, accesibilidad, testing y CI. La visión
 completa está en [`PROJECT_IDEAS.md`](./PROJECT_IDEAS.md).
 
-## Estado actual (Fase 2 — base compartida, regresión lineal, KNN y árbol de decisión)
+## Estado actual (Fase 2 — base compartida, regresión lineal, KNN, árbol de decisión, K-Means y TF-IDF)
 
-El repositorio cuenta con una base reutilizable de ML y tres experiencias
+El repositorio cuenta con una base reutilizable de ML y cinco experiencias
 completas:
 
 - portada, navegación, footer y catálogo tipado con filtros;
@@ -25,14 +25,30 @@ completas:
   cuadrícula muestreada), diagrama vertical del árbol con el camino de la
   consulta resaltado, comparación lado a lado de un árbol limitado y uno
   profundo, y casos educativos de underfitting, overfitting e inestabilidad;
-- dataset sintético y estado reproducible mediante URL en las tres demos;
+- **K-Means** con Lloyd's algorithm propio (fases de asignación y
+  actualización observables por separado, inicialización aleatoria o
+  k-means++, resolución explícita de clusters vacíos, límite de iteraciones),
+  datasets de blobs, círculos concéntricos y blobs con outliers, controles de
+  reproducción (iniciar/pausar, medio paso, una iteración, hasta terminar,
+  reiniciar) que respetan `prefers-reduced-motion`, gráfico de inercia por
+  asignación y casos educativos de buen ajuste, mala correspondencia sobre
+  círculos, sensibilidad a outliers y sensibilidad a inicialización;
+- **TF-IDF y similitud del coseno** con un pipeline léxico propio
+  (normalización Unicode, tokenización, TF, IDF suavizado, vector TF-IDF,
+  similitud del coseno y ranking con desempate determinista), tres ejemplos
+  en español cargables — incluido un caso de fallo explícito que muestra dos
+  frases sinónimas sin vocabulario compartido obteniendo baja similitud —,
+  documentos editables dentro de límites estrictos, vocabulario y pesos por
+  término inspeccionables, y una advertencia de privacidad visible porque la
+  consulta viaja en la URL compartible;
+- dataset sintético y estado reproducible mediante URL en las cinco demos;
 - primitivas puras para PRNG, datasets, partición, distancias, escalado,
   formatos y visualización;
 - componentes SVG compartidos con resumen textual, forma, color y leyenda;
 - página **Engineering**, ADRs, tests y CI.
 
-K-Means, TF-IDF y fundamentos continúan **planificados**. Sus páginas de
-detalle indican honestamente que todavía no hay una experiencia disponible.
+Fundamentos continúa **planificado**. Su página de detalle indica
+honestamente que todavía no hay una experiencia disponible.
 
 ## Stack
 
@@ -83,6 +99,8 @@ src/
       regression/          # experiencia completa de regresión
       knn/                 # experiencia completa de KNN
       decision-tree/       # experiencia completa de árbol de decisión
+      k-means/             # experiencia completa de K-Means
+      tfidf/               # experiencia completa de TF-IDF
       demo-shell.tsx
     layout/
     ui/
@@ -106,13 +124,25 @@ docs/
   distancias, escalado, OLS, gradientes, clasificación KNN (empates,
   frontera de decisión, clasificador preparado), el árbol de decisión (Gini,
   ganancia, desempates deterministas, construcción, predicción y camino,
-  datasets degenerados, límites de profundidad, regiones por hoja), métricas,
-  dominios y schemas de URL, incluidos casos vacíos, constantes, no finitos y
-  límites.
+  datasets degenerados, límites de profundidad, regiones por hoja), K-Means
+  (asignaciones y centroides conocidos, inercia, resolución de clusters
+  vacíos con desempate determinista, iteración completa, convergencia,
+  límite de iteraciones, inicialización aleatoria y k-means++
+  reproducibles), TF-IDF (normalización con acentos, tokenización,
+  conteos, TF, IDF suavizado sobre un corpus conocido con valores calculados
+  a mano, vectores esperados, similitud del coseno idéntica/ortogonal/cero,
+  ranking con desempate determinista, corpus y vocabulario vacíos, y el caso
+  de fallo léxico frente a semántico), métricas, dominios y schemas de URL,
+  incluidos casos vacíos, constantes, no finitos y límites.
 - Los tests bajo `src/components/` verifican catálogo, registry, edición de
   puntos y del punto de consulta de KNN, interacción con hiperparámetros y
   comparación del árbol de decisión, estados de entrenamiento, timers,
-  movimiento reducido y copia del enlace.
+  movimiento reducido y copia del enlace, la máquina de estados de K-Means
+  (avanzar medio paso/una iteración/hasta terminar, pausar, reiniciar, error
+  recuperable por `k` excesivo, mensaje de cluster vacío resuelto), y TF-IDF
+  (recálculo del ranking al cambiar la consulta, empates con consulta vacía,
+  carga y restablecimiento de ejemplos, edición de documentos session-only,
+  límites de cantidad de documentos).
 - Vitest cubre unit e interaction testing sin descargar navegadores.
   Playwright queda para una fase posterior con flujos E2E multi-navegador.
 - CI ejecuta auditoría, lint, typecheck, tests y build.
@@ -148,6 +178,26 @@ docs/
   siga siendo legible. Sus regiones de clasificación son rectángulos exactos
   calculados recorriendo el árbol, no una cuadrícula muestreada como la
   frontera de KNN.
+- K-Means (`src/lib/ml/k-means.ts`) implementa Lloyd's algorithm clásico, sin
+  mini-batch ni elección automática de `k` (método del codo o silueta). La
+  inicialización aleatoria (Forgy) es la opción por defecto a propósito —
+  sensible a una mala inicialización, que es justo el caso educativo que la
+  demo quiere mostrar — con k-means++ disponible como alternativa más
+  robusta. Un cluster que se queda sin puntos se reubica de forma explícita
+  y determinista en el punto peor representado por su propio centroide, en
+  vez de dividir por cero. `k` está acotado por `CATEGORY_STYLE_COUNT` en
+  `src/lib/ml/palette.ts` (las combinaciones de color y forma de la paleta),
+  no por el tamaño del dataset generado; si `k` supera la cantidad de puntos,
+  la demo entra en un estado de error recuperable en vez de ejecutar un
+  clustering degenerado en silencio.
+- TF-IDF (`src/lib/ml/tfidf.ts`) es un pipeline puramente léxico: sin
+  stemming, lematización ni eliminación de stopwords, e IDF usa la variante
+  suavizada de scikit-learn (`ln((1+N)/(1+df))+1`) para que nunca llegue a 0
+  ni a infinito. Los documentos editados son session-only — el enlace
+  reproduce el ejemplo elegido y la consulta, pero no ediciones manuales
+  posteriores (ADR 0005, extendiendo el mismo razonamiento de ADR 0004). La
+  cantidad de documentos y su longitud están acotadas por `MIN_DOCUMENTS`,
+  `MAX_DOCUMENTS` y `MAX_DOCUMENT_LENGTH` en el mismo módulo.
 - `repositoryUrl` en `src/lib/site-config.ts` sigue siendo un placeholder que
   debe actualizarse antes de publicar.
 - Los filtros del catálogo no se sincronizan con la URL.

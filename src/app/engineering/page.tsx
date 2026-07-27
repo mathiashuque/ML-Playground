@@ -62,10 +62,10 @@ export default function EngineeringPage() {
 
       <Section title="Qué se ejecuta en el navegador">
         <p>
-          Los filtros, la regresión lineal, KNN y el árbol de decisión se
-          ejecutan en el cliente. Regresión calcula OLS y permite recorrer
-          descenso de gradiente hasta convergencia, divergencia o el límite de
-          500 pasos. Sus métricas usan todo el dataset visible.
+          Los filtros, la regresión lineal, KNN, el árbol de decisión,
+          K-Means y TF-IDF se ejecutan en el cliente. Regresión calcula OLS y permite
+          recorrer descenso de gradiente hasta convergencia, divergencia o el
+          límite de 500 pasos. Sus métricas usan todo el dataset visible.
         </p>
         <p>
           KNN clasifica por fuerza bruta: cada consulta calcula su distancia a
@@ -88,9 +88,37 @@ export default function EngineeringPage() {
           la frontera de KNN, así que no hay resolución que ajustar.
         </p>
         <p>
+          K-Means alterna dos fases puras y observables por separado:{" "}
+          <code>assignPoints</code> asigna cada punto al centroide más cercano
+          y <code>updateCentroids</code> recalcula cada centroide como la
+          media de sus puntos, reubicando de forma determinista cualquier
+          cluster que quede vacío. El playground avanza medio paso (una fase),
+          una iteración completa (ambas fases) o corre hasta que{" "}
+          <code>maxCentroidShift</code> caiga bajo <code>CONVERGENCE_THRESHOLD</code>{" "}
+          o se alcance <code>MAX_ITERATIONS</code>. Si <code>k</code> supera la
+          cantidad de puntos del dataset, la demo entra en un estado de error
+          recuperable en vez de ejecutar un clustering degenerado. Costo por
+          iteración: <code>O(k · n)</code> distancias.
+        </p>
+        <p>
+          TF-IDF (<code>src/lib/ml/tfidf.ts</code>) tokeniza cada documento con
+          una expresión regular Unicode sobre letras y números tras normalizar
+          a NFC y minúsculas, cuenta términos, calcula TF (conteo entre
+          longitud del documento) e IDF suavizado (
+          <code>ln((1+N)/(1+df))+1</code>, la misma fórmula que scikit-learn
+          con <code>smooth_idf=True</code>), y compara vectores con similitud
+          del coseno, definida como 0 en vez de <code>NaN</code> cuando algún
+          vector tiene norma cero. No aplica stemming, lematización ni
+          eliminación de stopwords — ver «Trade-offs» en la página de la demo
+          para el porqué. Costo: <code>O(documentos × longitud)</code> para
+          tokenizar más <code>O(vocabulario × documentos)</code> para
+          vectorizar, sin índice invertido.
+        </p>
+        <p>
           El servidor parsea la URL y genera una sola vez el dataset sintético
-          inicial de cada demo. Esto evita diferencias de hidratación entre
-          motores JavaScript sin mover el entrenamiento a un backend.
+          (o, en TF-IDF, la colección de documentos de ejemplo) inicial de
+          cada demo. Esto evita diferencias de hidratación entre motores
+          JavaScript sin mover el entrenamiento a un backend.
         </p>
       </Section>
 
@@ -99,11 +127,15 @@ export default function EngineeringPage() {
           Un servicio separado tendría sentido para modelos pesados, inferencia
           ligada al ecosistema Python, procesamiento de documentos,
           almacenamiento de experimentos, colas, un índice espacial (KD-tree,
-          ball tree, HNSW) cuando el dataset de KNN deje de ser pequeño, o
-          poda con validación cruzada y ensambles (Random Forest, boosting)
-          para el árbol de decisión. Las demos educativas pequeñas están
-          diseñadas para navegador; hoy regresión, KNN y árbol de decisión
-          están disponibles.
+          ball tree, HNSW) cuando el dataset de KNN deje de ser pequeño, poda
+          con validación cruzada y ensambles (Random Forest, boosting) para el
+          árbol de decisión, o ejecuciones de K-Means con múltiples
+          inicializaciones en paralelo (<code>n_init</code>) y elección
+          automática de <code>k</code> (codo, silueta), o un índice invertido y
+          embeddings para búsqueda de texto sobre un corpus grande en vez del
+          escaneo lineal de TF-IDF. Las demos educativas pequeñas están
+          diseñadas para navegador; hoy regresión, KNN, árbol de decisión,
+          K-Means y TF-IDF están disponibles.
         </p>
       </Section>
 
@@ -117,7 +149,10 @@ export default function EngineeringPage() {
         <p>
           La tabla permite editar todos los puntos con teclado y usa la misma
           precisión de dos decimales que recibe el modelo. La reproducción
-          automática respeta <code>prefers-reduced-motion</code>.
+          automática de regresión y de K-Means respeta{" "}
+          <code>prefers-reduced-motion</code>: ambas deshabilitan «Iniciar» y
+          explican la alternativa manual (avanzar paso a paso) en vez de
+          animar igual y silenciar la preferencia.
         </p>
       </Section>
 
@@ -152,21 +187,34 @@ export default function EngineeringPage() {
           que el enlace reproduce el experimento completo. Los{" "}
           <code>searchParams</code> asíncronos se leen en el servidor y el
           cliente usa <code>history.replaceState</code> preservando claves
-          ajenas.
+          ajenas. K-Means sincroniza <code>seed</code>, <code>preset</code>,{" "}
+          <code>pointsPerGroup</code>, <code>spread</code>, <code>k</code> e{" "}
+          <code>init</code> (método de inicialización) — nunca la fase, la
+          iteración ni el frame de animación en curso, que son la salida
+          determinista de reproducir esa configuración, no una entrada: un
+          enlace siempre abre en «Listo» y se puede reproducir desde el
+          principio. TF-IDF sincroniza <code>example</code> (qué colección de
+          documentos cargar) y <code>query</code> (la consulta de texto libre,
+          con advertencia de privacidad visible porque viaja en la URL); los
+          documentos editados manualmente son session-only y no se
+          serializan.
         </p>
         <p>
           Las ediciones manuales de regresión son session-only y la interfaz lo
-          aclara junto al enlace. ADR 0001 describe el patrón y ADR 0004 el
-          alcance de serialización de esa demo.
+          aclara junto al enlace. ADR 0001 describe el patrón, ADR 0004 el
+          alcance de serialización de esa demo y ADR 0005 el mismo alcance
+          aplicado al corpus de documentos de TF-IDF.
         </p>
       </Section>
 
       <Section title="Límites actuales">
         <ul className="list-inside list-disc space-y-1">
-          <li>Solo regresión lineal, KNN y árbol de decisión están disponibles; las demás demos siguen planificadas.</li>
+          <li>Solo regresión lineal, KNN, árbol de decisión, K-Means y TF-IDF están disponibles; fundamentos sigue planificado.</li>
           <li>Los algoritmos son implementaciones educativas para datasets pequeños.</li>
           <li>KNN clasifica por fuerza bruta; un dataset grande necesitaría un índice espacial.</li>
           <li>El árbol de decisión no tiene poda ni ensambles (Random Forest, boosting): es CART de un solo árbol, acotado en profundidad.</li>
+          <li>K-Means es Lloyd&apos;s algorithm de una sola corrida (sin <code>n_init</code>) y sin elección automática de <code>k</code>: método del codo, silueta, mini-batch, DBSCAN y clustering espectral quedan fuera de alcance.</li>
+          <li>TF-IDF es puramente léxico (sin stemming, lematización ni stopwords), sin índice invertido, y limitado a <code>MAX_DOCUMENTS</code> documentos cortos: embeddings, búsqueda semántica y RAG quedan fuera de alcance.</li>
           <li>SVG deberá reevaluarse si una experiencia futura requiere miles de marcas.</li>
           <li>Los filtros del catálogo permanecen como estado local.</li>
           <li>No hay backend propio más allá de <code>/api/health</code>.</li>

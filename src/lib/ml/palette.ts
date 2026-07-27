@@ -31,6 +31,9 @@ const PALETTE: ClassStyle[] = [
 /** Only the first 3 slots are validated for all-pairs safety; see module docs. */
 export const SAFE_CATEGORICAL_COUNT = 3;
 
+/** Total distinct color+shape combinations before the palette repeats — the natural cap for any demo that assigns one style per category (e.g. K-Means's `k`). */
+export const CATEGORY_STYLE_COUNT = PALETTE.length;
+
 export function getClassStyle(index: number): ClassStyle {
   if (!Number.isSafeInteger(index) || index < 0) {
     throw new RangeError("class style index must be a non-negative safe integer");
