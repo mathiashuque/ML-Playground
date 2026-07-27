@@ -1,0 +1,14 @@
+import type { Demo } from "@/types/demo";
+import { RegressionDemoPage } from "./regression/regression-demo-page";
+
+export type DemoPageComponent = (props: { demo: Demo; searchParams: URLSearchParams }) => React.ReactNode;
+
+/**
+ * Maps a demo's slug to the Server Component that renders its real,
+ * implemented experience. A slug with `status: "disponible"` in
+ * `src/data/demos.ts` but missing here would be a data/registry mismatch —
+ * the detail page treats that as a bug, not a placeholder.
+ */
+export const demoPageRegistry: Record<string, DemoPageComponent> = {
+  "regresion-lineal": RegressionDemoPage,
+};

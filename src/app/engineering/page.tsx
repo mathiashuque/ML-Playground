@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Engineering",
-  description:
-    "Arquitectura, decisiones técnicas y simplificaciones de la Fase 1 de ML Playground.",
+  description: "Arquitectura, decisiones técnicas y límites actuales de ML Playground.",
 };
 
 function Section({
@@ -36,87 +35,102 @@ export default function EngineeringPage() {
           Engineering
         </h1>
         <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">
-          Esta página documenta únicamente lo que existe hoy en el
-          repositorio, más lo que está explícitamente marcado como evolución
-          futura del roadmap descrito en <code>PROJECT_IDEAS.md</code>.
+          Esta página describe el código que existe hoy y separa sus límites de
+          la evolución futura en <code>PROJECT_IDEAS.md</code>.
         </p>
       </header>
 
-      <Section title="Visión arquitectónica actual">
+      <Section title="Arquitectura actual">
         <p>
-          La aplicación es un único proyecto Next.js (App Router) con
-          TypeScript y Tailwind CSS 4. Las rutas de contenido usan Server
-          Components por defecto; los límites interactivos —filtros del
-          catálogo, controles de la demo y navegación móvil— están marcados
-          explícitamente como Client Components.
+          La aplicación es un proyecto Next.js App Router con TypeScript y
+          Tailwind CSS 4. Las rutas usan Server Components por defecto; filtros,
+          controles, reproducción y edición son límites cliente explícitos.
         </p>
         <p>
-          El catálogo de demos (<code>src/data/demos.ts</code>) es la única
-          fuente de datos tipada: tanto la portada como el catálogo y las
-          páginas de detalle se generan a partir de ella, sin markup
-          duplicado.
+          <code>src/data/demos.ts</code> describe el catálogo. Las experiencias
+          disponibles se conectan por slug en{" "}
+          <code>src/components/demos/registry.tsx</code>: una demo no puede
+          marcarse disponible sin una página real registrada.
+        </p>
+        <p>
+          La matemática y los datasets puros viven en <code>src/lib/ml/</code>,
+          los schemas reproducibles en <code>src/lib/params/</code>, los
+          cálculos visuales en <code>src/lib/viz/</code> y la presentación SVG
+          compartida en <code>src/components/viz/</code>.
         </p>
       </Section>
 
       <Section title="Qué se ejecuta en el navegador">
         <p>
-          En esta fase, todo lo interactivo corre en el cliente: los filtros
-          del catálogo, los controles de hiperparámetros de la demo de
-          muestra y la sincronización de esos valores con la URL. No existe
-          todavía ningún algoritmo de Machine Learning real ejecutándose ni en
-          cliente ni en servidor.
+          Los filtros y la regresión lineal se ejecutan en el cliente. Regresión
+          calcula OLS y permite recorrer descenso de gradiente hasta
+          convergencia, divergencia o el límite de 500 pasos. Sus métricas usan
+          todo el dataset visible.
+        </p>
+        <p>
+          El servidor parsea la URL y genera una sola vez el dataset sintético
+          inicial. Esto evita diferencias de hidratación entre motores
+          JavaScript sin mover el entrenamiento a un backend.
         </p>
       </Section>
 
       <Section title="Cuándo tendría sentido un servicio Python">
         <p>
-          Según <code>PROJECT_IDEAS.md</code>, un servicio separado en Python
-          (por ejemplo con FastAPI) tendría sentido cuando existan modelos más
-          pesados, inferencia dependiente del ecosistema de Python,
-          procesamiento de documentos, almacenamiento de experimentos o colas
-          de trabajo. Las demos pequeñas del MVP (regresión lineal, KNN,
-          árbol de decisión, K-Means, TF-IDF) están pensadas para ejecutarse
-          completamente en el navegador.
+          Un servicio separado tendría sentido para modelos pesados, inferencia
+          ligada al ecosistema Python, procesamiento de documentos,
+          almacenamiento de experimentos o colas. Las demos educativas pequeñas
+          están diseñadas para navegador; hoy solo regresión está disponible.
         </p>
       </Section>
 
-      <Section title="Estrategia de testing">
+      <Section title="Visualización y accesibilidad">
         <p>
-          Se usa Vitest junto a React Testing Library para tests unitarios de
-          la lógica pura (filtros del catálogo, parsing/serialización de los
-          parámetros de URL) y para un test de interacción del flujo crítico
-          del catálogo. Se optó por Vitest en lugar de Playwright para esta
-          fase porque cubre unit e interaction testing con una única
-          herramienta ligera; Playwright (E2E multi-navegador) es un
-          candidato natural para fases posteriores cuando existan flujos de
-          usuario más largos que justifiquen ese coste.
+          SVG mantiene nítidos y comprobables los gráficos pequeños. Cada uno
+          incluye título y resumen textual visible; las series combinan color,
+          forma y leyenda. Los dominios neutralizan valores no finitos antes de
+          producir coordenadas.
         </p>
         <p>
-          El pipeline de CI ejecuta auditoría de dependencias, lint,
-          typecheck, tests y build de producción en cada pull request y push.
+          La tabla permite editar todos los puntos con teclado y usa la misma
+          precisión de dos decimales que recibe el modelo. La reproducción
+          automática respeta <code>prefers-reduced-motion</code>.
+        </p>
+      </Section>
+
+      <Section title="Testing y CI">
+        <p>
+          Vitest cubre algoritmos, datasets, escalas y schemas; React Testing
+          Library cubre catálogo, registry, edición, estados, timers y movimiento
+          reducido. Playwright queda para una fase E2E posterior.
+        </p>
+        <p>
+          CI ejecuta auditoría de dependencias, lint, typecheck, tests y build de
+          producción.
         </p>
       </Section>
 
       <Section title="Reproducibilidad mediante URL">
         <p>
-          La demo de muestra de regresión lineal sincroniza dos parámetros —
-          <code>seed</code> y <code>learningRate</code>— con la URL. Se leen en
-          el servidor a partir de <code>searchParams</code> para el render
-          inicial (evitando parpadeos de hidratación) y se reescriben en el
-          cliente con <code>history.replaceState</code> en cada cambio, sin
-          disparar una navegación completa. Los valores ausentes o inválidos
-          caen a defaults seguros en lugar de lanzar errores. El detalle de
-          esta decisión está en{" "}
-          <code>docs/decisions/0001-reproducible-url-state.md</code>.
+          Regresión sincroniza <code>seed</code>, <code>pointCount</code>,{" "}
+          <code>noise</code>, <code>outliers</code> y{" "}
+          <code>learningRate</code>. Los <code>searchParams</code> asíncronos se
+          leen en el servidor y el cliente usa <code>history.replaceState</code>
+          preservando claves ajenas.
+        </p>
+        <p>
+          Las ediciones manuales son session-only y la interfaz lo aclara junto
+          al enlace. ADR 0001 describe el patrón y ADR 0004 el alcance de
+          serialización.
         </p>
       </Section>
 
-      <Section title="Simplificaciones de esta fase">
+      <Section title="Límites actuales">
         <ul className="list-inside list-disc space-y-1">
-          <li>Solo una demo (regresión lineal) tiene una página estructural completa; el resto figura como planificada.</li>
-          <li>Ningún algoritmo de ML real está implementado todavía: las métricas y visualizaciones son placeholders explícitos.</li>
-          <li>Los filtros del catálogo son estado local del cliente y no se sincronizan con la URL; solo los parámetros de la demo de muestra lo hacen.</li>
-          <li>No existe backend propio más allá del endpoint de salud (<code>/api/health</code>), que no se ha modificado en esta fase.</li>
+          <li>Solo regresión lineal está disponible; KNN y las demás demos siguen planificadas.</li>
+          <li>Los algoritmos son implementaciones educativas para datasets pequeños.</li>
+          <li>SVG deberá reevaluarse si una experiencia futura requiere miles de marcas.</li>
+          <li>Los filtros del catálogo permanecen como estado local.</li>
+          <li>No hay backend propio más allá de <code>/api/health</code>.</li>
         </ul>
       </Section>
     </div>

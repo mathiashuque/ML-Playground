@@ -30,7 +30,7 @@ export function FilterGroup({
           return (
             <label
               key={option.value}
-              className={`cursor-pointer border px-3 py-1.5 text-sm transition-colors ${
+              className={`cursor-pointer border px-3 py-1.5 text-sm transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-(--focus-ring) ${
                 isSelected
                   ? "border-accent bg-accent font-semibold text-accent-foreground"
                   : "border-border-strong text-foreground hover:border-accent"

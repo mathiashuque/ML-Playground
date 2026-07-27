@@ -1,0 +1,125 @@
+"use client";
+
+import { useRef } from "react";
+import type { Point2D } from "@/lib/ml/point";
+import { quantizeRegressionCoordinate } from "@/lib/ml/regression-dataset";
+
+interface PointsTableProps {
+  points: Point2D[];
+  onChange: (points: Point2D[]) => void;
+  maxPoints: number;
+}
+
+/**
+ * Compact editable alternative to clicking individual points on the chart —
+ * every point is reachable and editable by keyboard without turning the SVG
+ * into hundreds of focusable nodes.
+ */
+export function PointsTable({ points, onChange, maxPoints }: PointsTableProps) {
+  const addButtonRef = useRef<HTMLButtonElement>(null);
+  const lastAddedRef = useRef<HTMLInputElement>(null);
+
+  function updatePoint(index: number, patch: Partial<Point2D>) {
+    onChange(points.map((p, i) => (i === index ? { ...p, ...patch } : p)));
+  }
+
+  function removePoint(index: number) {
+    onChange(points.filter((_, i) => i !== index));
+    addButtonRef.current?.focus();
+  }
+
+  function addPoint() {
+    if (points.length >= maxPoints) return;
+    onChange([...points, { x: 5, y: 5 }]);
+    requestAnimationFrame(() => lastAddedRef.current?.focus());
+  }
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="max-h-64 overflow-y-auto border border-border">
+        <table className="w-full text-left text-sm">
+          <caption className="sr-only">
+            Tabla editable de puntos del dataset: coordenadas x e y, con opción de eliminar cada punto.
+          </caption>
+          <thead className="sticky top-0 bg-surface-raised">
+            <tr>
+              <th scope="col" className="px-3 py-2 font-mono text-xs uppercase text-muted-foreground">
+                x
+              </th>
+              <th scope="col" className="px-3 py-2 font-mono text-xs uppercase text-muted-foreground">
+                y
+              </th>
+              <th scope="col" className="px-3 py-2 font-mono text-xs uppercase text-muted-foreground">
+                <span className="sr-only">Acciones</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {points.map((point, index) => (
+              <tr key={index} className="border-t border-border">
+                <td className="px-3 py-1.5">
+                  <label className="sr-only" htmlFor={`point-x-${index}`}>
+                    Coordenada x del punto {index + 1}
+                  </label>
+                  <input
+                    id={`point-x-${index}`}
+                    ref={index === points.length - 1 ? lastAddedRef : undefined}
+                    type="number"
+                    inputMode="decimal"
+                    step={0.1}
+                    value={Number(point.x.toFixed(2))}
+                    onChange={(event) => {
+                      const value = event.target.valueAsNumber;
+                      if (Number.isFinite(value)) {
+                        updatePoint(index, { x: quantizeRegressionCoordinate(value) });
+                      }
+                    }}
+                    className="w-24 border border-border-strong bg-surface px-2 py-1 font-mono text-xs text-foreground"
+                  />
+                </td>
+                <td className="px-3 py-1.5">
+                  <label className="sr-only" htmlFor={`point-y-${index}`}>
+                    Coordenada y del punto {index + 1}
+                  </label>
+                  <input
+                    id={`point-y-${index}`}
+                    type="number"
+                    inputMode="decimal"
+                    step={0.1}
+                    value={Number(point.y.toFixed(2))}
+                    onChange={(event) => {
+                      const value = event.target.valueAsNumber;
+                      if (Number.isFinite(value)) {
+                        updatePoint(index, { y: quantizeRegressionCoordinate(value) });
+                      }
+                    }}
+                    className="w-24 border border-border-strong bg-surface px-2 py-1 font-mono text-xs text-foreground"
+                  />
+                </td>
+                <td className="px-3 py-1.5">
+                  <button
+                    type="button"
+                    onClick={() => removePoint(index)}
+                    aria-label={`Eliminar punto ${index + 1}`}
+                    className="border border-border-strong px-2 py-1 text-xs text-foreground hover:border-danger hover:text-danger"
+                  >
+                    Eliminar
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <button
+        ref={addButtonRef}
+        type="button"
+        onClick={addPoint}
+        disabled={points.length >= maxPoints}
+        className="self-start border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent disabled:cursor-not-allowed disabled:opacity-40"
+      >
+        Añadir punto
+      </button>
+    </div>
+  );
+}

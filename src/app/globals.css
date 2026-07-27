@@ -17,6 +17,16 @@
 
   --grid-line: rgba(20, 24, 26, 0.06);
   --grid-dot: rgba(20, 24, 26, 0.16);
+
+  /* Categorical series palette for chart classes/clusters. First 3 slots are
+     validated (dataviz skill, scripts/validate_palette.js) to clear CVD and
+     normal-vision separation on every pairing, not just adjacent ones, which
+     scatter-style charts need. Series 3 (aqua) falls under 3:1 contrast on
+     the light surface by design, so it is never used for text — only for
+     fills paired with a shape and a legend/direct label. */
+  --series-1: #2a78d6;
+  --series-2: #eb6834;
+  --series-3: #1baf7a;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -37,6 +47,10 @@
 
     --grid-line: rgba(238, 241, 238, 0.06);
     --grid-dot: rgba(238, 241, 238, 0.14);
+
+    --series-1: #3987e5;
+    --series-2: #d95926;
+    --series-3: #199e70;
   }
 }
 
@@ -53,6 +67,9 @@
   --color-signal: var(--signal);
   --color-danger: var(--danger);
   --color-success: var(--success);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --color-series-3: var(--series-3);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }

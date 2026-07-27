@@ -3,52 +3,52 @@
 Un laboratorio visual e interactivo para explorar, visualizar y entender
 Machine Learning, desde los fundamentos hasta producción.
 
-Este repositorio implementa un showcase de portfolio: no es solo una
-colección de demos de ML, sino también un ejercicio de ingeniería de
-software (arquitectura, accesibilidad, testing y CI) aplicado a un producto
-concreto. La visión completa del proyecto está en [`PROJECT_IDEAS.md`](./PROJECT_IDEAS.md).
+Es un showcase de portfolio y un ejercicio de ingeniería de software aplicado a
+un producto concreto: arquitectura, accesibilidad, testing y CI. La visión
+completa está en [`PROJECT_IDEAS.md`](./PROJECT_IDEAS.md).
 
-## Estado actual (Fase 1 — base del producto)
+## Estado actual (Fase 2 — base compartida y regresión lineal)
 
-Esta fase construye la base reutilizable del producto, **sin** algoritmos
-de Machine Learning reales todavía:
+El repositorio cuenta con una base reutilizable de ML y su primera experiencia
+completa:
 
-- identidad visual, portada, navegación y footer;
-- catálogo de demos generado desde una única fuente de datos tipada, con
-  filtros por categoría y nivel;
-- una estructura reusable de página de demo, con una única demo
-  (**regresión lineal**) implementada como página estructural de muestra;
-- estado reproducible mediante URL (`seed` y `learningRate`) en esa demo;
-- componentes base de controles y métricas;
-- página **Engineering** con la arquitectura y decisiones reales;
-- una base de testing (Vitest + Testing Library) y CI en GitHub Actions.
+- portada, navegación, footer y catálogo tipado con filtros;
+- registry de páginas reales por demo, separado del catálogo;
+- **regresión lineal** con OLS, descenso de gradiente paso a paso, MSE, R²,
+  scatter plot, curva de pérdida y tabla editable;
+- dataset sintético y estado reproducible mediante URL (`seed`, cantidad,
+  ruido, outliers y learning rate);
+- primitivas puras para PRNG, datasets, partición, distancias, escalado,
+  formatos y visualización;
+- componentes SVG compartidos con resumen textual, forma, color y leyenda;
+- página **Engineering**, ADRs, tests y CI.
 
-El resto de demos del MVP (KNN, árbol de decisión, K-Means, TF-IDF,
-fundamentos) aparecen en el catálogo como **planificadas**, con una página
-de detalle honesta que indica que el algoritmo todavía no existe.
+KNN, árbol de decisión, K-Means, TF-IDF y fundamentos continúan
+**planificados**. Sus páginas de detalle indican honestamente que todavía no hay
+una experiencia disponible.
 
 ## Stack
 
-- [Next.js 16](https://nextjs.org/docs) (App Router) — **nota:** esta
-  versión tiene cambios respecto a versiones anteriores; ver `AGENTS.md`
-  antes de modificar código relacionado con routing, metadata o fuentes.
-- React 19 + TypeScript (modo estricto).
+- [Next.js 16](https://nextjs.org/docs) (App Router). Esta versión tiene
+  cambios respecto a versiones anteriores; consulta `AGENTS.md` y la
+  documentación instalada antes de modificar routing o APIs de página.
+- React 19 + TypeScript en modo estricto.
 - Tailwind CSS 4.
-- Vitest + React Testing Library para tests unitarios y de interacción.
+- Algoritmos educativos propios en TypeScript para datasets pequeños.
+- SVG declarativo y responsive para las visualizaciones.
+- Vitest + React Testing Library.
 - ESLint (`eslint-config-next`).
 
-## Requisitos
+## Requisitos e instalación
 
-- Node.js 24 (la misma versión que usa el workflow de CI).
+- Node.js 24 (la versión del workflow de CI).
 - npm.
-
-## Instalación
 
 ```bash
 npm install
 ```
 
-## Comandos disponibles
+## Comandos
 
 | Comando | Descripción |
 | --- | --- |
@@ -57,7 +57,7 @@ npm install
 | `npm start` | Sirve el build de producción. |
 | `npm run lint` | Ejecuta ESLint. |
 | `npm run typecheck` | Ejecuta `tsc --noEmit`. |
-| `npm test` | Ejecuta la suite de Vitest una vez (modo CI). |
+| `npm test` | Ejecuta Vitest una vez. |
 | `npm run test:watch` | Ejecuta Vitest en modo watch. |
 | `npm run audit:high` | Audita dependencias con severidad alta o superior. |
 
@@ -67,76 +67,62 @@ npm install
 src/
   app/
     demos/
-      page.tsx           # catálogo
-      [slug]/page.tsx     # página reusable de detalle de demo
+      page.tsx             # catálogo
+      [slug]/page.tsx      # routing y despacho por registry
     engineering/page.tsx
-    layout.tsx
-    not-found.tsx
-    page.tsx              # portada
   components/
-    demos/                # piezas específicas de las demos (shell, controles, catálogo)
-    layout/                # header, footer, skip link
-    ui/                    # componentes base reutilizables (badge, card, slider, etc.)
+    demos/
+      registry.tsx         # páginas reales disponibles por slug
+      regression/          # experiencia completa de regresión
+      demo-shell.tsx
+    layout/
+    ui/
+    viz/                   # marco SVG, leyendas y marcadores
   data/
-    demos.ts               # única fuente de datos tipada del catálogo
-    taxonomy.ts             # etiquetas y orden de categorías/niveles
+    demos.ts               # fuente tipada del catálogo y sus estados
+    taxonomy.ts
   lib/
-    demo-filters.ts         # lógica pura de filtrado (con tests)
-    playground-params.ts    # parsing/serialización de parámetros de URL (con tests)
-    site-config.ts
+    ml/                    # matemática, datasets y utilidades puras
+    params/                # schemas de URL específicos por demo
+    viz/                   # dominios, escalas y ticks puros
+    strict-number.ts       # parsing numérico estricto
   types/
-    demo.ts
 docs/
-  decisions/                # ADRs
+  decisions/               # ADRs
 ```
 
 ## Estrategia de tests
 
-- **Unitarios**: `src/lib/*.test.ts` cubren la lógica pura de filtrado del
-  catálogo y de parsing/serialización de los parámetros de URL
-  (`seed`, `learningRate`), incluyendo valores ausentes, inválidos y fuera
-  de rango.
-- **Interacción**: `src/components/demos/*.test.tsx` usan React Testing
-  Library y `@testing-library/user-event` para verificar el flujo crítico
-  del catálogo (filtrar, ver estado vacío, restablecer) y la sincronización
-  de los controles de la demo de muestra con la URL.
-- Se eligió **Vitest** en lugar de Playwright para esta fase: cubre unit e
-  interaction testing con una sola herramienta ligera, sin necesidad de
-  descargar navegadores en CI. Playwright (E2E multi-navegador) queda como
-  candidato natural para fases posteriores, cuando existan flujos de
-  usuario más largos que lo justifiquen. El detalle está en
-  [`docs/decisions/0001-reproducible-url-state.md`](./docs/decisions/0001-reproducible-url-state.md)
-  y en la página `/engineering`.
-- CI (`.github/workflows/ci.yml`) ejecuta auditoría de dependencias, lint,
-  typecheck, tests y build de producción en cada pull request y push.
+- Los tests unitarios bajo `src/lib/` cubren PRNG, datasets, partición,
+  distancias, escalado, OLS, gradientes, métricas, dominios y schemas de URL,
+  incluidos casos vacíos, constantes, no finitos y límites.
+- Los tests bajo `src/components/` verifican catálogo, registry, edición de
+  puntos, estados de entrenamiento, timers, movimiento reducido y copia del
+  enlace.
+- Vitest cubre unit e interaction testing sin descargar navegadores.
+  Playwright queda para una fase posterior con flujos E2E multi-navegador.
+- CI ejecuta auditoría, lint, typecheck, tests y build.
 
-## Cómo añadir una nueva demo
+## Cómo añadir una demo
 
-1. Añade una entrada al array `demos` en `src/data/demos.ts` con `slug`,
-   `name`, `shortDescription`, `category`, `difficulty`, `learningType`,
-   `status`, `relatedConcepts` y `featured`. Esto la hace aparecer
-   automáticamente en el catálogo y genera su ruta de detalle.
-2. Si el algoritmo todavía no está implementado, deja `status` en
-   `"planificada"` o `"proximamente"`: la página de detalle mostrará
-   automáticamente los placeholders honestos definidos en
-   `src/app/demos/[slug]/page.tsx`.
-3. Cuando implementes el algoritmo, cambia `status` a `"disponible"` y
-   construye el contenido real de cada sección usando `DemoShell`
-   (`src/components/demos/demo-shell.tsx`) y los componentes base de
-   `src/components/ui/` (sliders, campos numéricos, panel de métricas,
-   bloques explicativos, tooltips).
-4. Si la demo necesita estado reproducible propio, sigue el patrón de
-   `src/lib/playground-params.ts` y `RegressionPlaygroundControls`: parsing
-   puro con tests, valores iniciales leídos en el servidor desde
-   `searchParams`, y escritura con `history.replaceState` en el cliente.
+1. Añade la entrada a `src/data/demos.ts` con todos los campos tipados y déjala
+   como `"planificada"` o `"proximamente"` mientras no exista la experiencia.
+2. Implementa la matemática pura en `src/lib/ml/`, el schema reproducible en
+   `src/lib/params/` y la experiencia en `src/components/demos/<slug>/`.
+3. Construye sus secciones con `DemoShell` y reutiliza los componentes de
+   `src/components/ui/` y `src/components/viz/`.
+4. Registra el Server Component en `src/components/demos/registry.tsx`.
+5. Solo después cambia el catálogo a `status: "disponible"`. Los tests exigen
+   que status y registry coincidan.
 
-## Decisiones pendientes conocidas
+## Decisiones y límites conocidos
 
-- La URL real del repositorio en `src/lib/site-config.ts`
-  (`repositoryUrl`) es un placeholder documentado; debe actualizarse antes
-  de publicar el proyecto.
-- Los filtros del catálogo no se sincronizan con la URL en esta fase (ver
-  ADR 0001).
-- No se ha decidido todavía si la Fase 2 mantendrá TF-IDF y K-Means
-  completamente en cliente o si alguna demo requerirá un endpoint propio de
-  Next.js para composición de datos.
+- Las implementaciones de ML son educativas, no sustituyen bibliotecas
+  científicas de producción (ADR 0002).
+- SVG es la elección para el volumen pequeño actual; miles de marcas exigirían
+  reevaluar Canvas, agregación o muestreo (ADR 0003).
+- Las ediciones manuales de regresión son session-only; el enlace reproduce el
+  dataset generado (ADR 0004).
+- `repositoryUrl` en `src/lib/site-config.ts` sigue siendo un placeholder que
+  debe actualizarse antes de publicar.
+- Los filtros del catálogo no se sincronizan con la URL.
