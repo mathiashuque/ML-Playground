@@ -1,15 +1,23 @@
 import { describe, expect, it } from "vitest";
 import {
   accuracy,
+  buildPresetScoredSamples,
+  confusionAtThreshold,
   CONFUSION_PRESETS,
+  distinctThresholds,
   f1Score,
   getConfusionPreset,
   invertPositiveClass,
+  prAuc,
+  prCurve,
   precision,
   recall,
+  rocAuc,
+  rocCurve,
   specificity,
   totalCount,
   type ConfusionCounts,
+  type ScoredSample,
 } from "./classification-metrics";
 
 const KNOWN: ConfusionCounts = {
@@ -90,6 +98,161 @@ describe("invertPositiveClass", () => {
 
   it("is its own inverse", () => {
     expect(invertPositiveClass(invertPositiveClass(KNOWN))).toEqual(KNOWN);
+  });
+});
+
+describe("confusionAtThreshold", () => {
+  const samples: ScoredSample[] = [
+    { label: 1, score: 0.9 },
+    { label: 1, score: 0.4 },
+    { label: 0, score: 0.6 },
+    { label: 0, score: 0.1 },
+  ];
+
+  it("predicts positive when score >= threshold", () => {
+    expect(confusionAtThreshold(samples, 0.5)).toEqual({
+      truePositive: 1,
+      falsePositive: 1,
+      falseNegative: 1,
+      trueNegative: 1,
+    });
+  });
+
+  it("predicts everything negative above the max score", () => {
+    expect(confusionAtThreshold(samples, 1.9)).toEqual({
+      truePositive: 0,
+      falsePositive: 0,
+      falseNegative: 2,
+      trueNegative: 2,
+    });
+  });
+
+  it("predicts everything positive at or below the min score", () => {
+    expect(confusionAtThreshold(samples, 0.1)).toEqual({
+      truePositive: 2,
+      falsePositive: 2,
+      falseNegative: 0,
+      trueNegative: 0,
+    });
+  });
+
+  it("rejects an out-of-range label", () => {
+    expect(() => confusionAtThreshold([{ label: 2 as 0 | 1, score: 0.5 }], 0.5)).toThrow(RangeError);
+  });
+});
+
+describe("distinctThresholds", () => {
+  it("returns distinct scores descending plus one threshold above the max", () => {
+    const samples: ScoredSample[] = [
+      { label: 1, score: 0.9 },
+      { label: 1, score: 0.4 },
+      { label: 0, score: 0.6 },
+      { label: 0, score: 0.1 },
+    ];
+    expect(distinctThresholds(samples)).toEqual([1.9, 0.9, 0.6, 0.4, 0.1]);
+  });
+
+  it("returns a single above-range threshold for an empty sample set", () => {
+    expect(distinctThresholds([])).toEqual([1]);
+  });
+});
+
+describe("rocCurve and prCurve on a known small dataset", () => {
+  const samples: ScoredSample[] = [
+    { label: 1, score: 0.9 },
+    { label: 1, score: 0.4 },
+    { label: 0, score: 0.6 },
+    { label: 0, score: 0.1 },
+  ];
+
+  it("computes ROC points at each threshold", () => {
+    const roc = rocCurve(samples);
+    expect(roc).toEqual([
+      { threshold: 1.9, falsePositiveRate: { defined: true, value: 0 }, truePositiveRate: { defined: true, value: 0 } },
+      { threshold: 0.9, falsePositiveRate: { defined: true, value: 0 }, truePositiveRate: { defined: true, value: 0.5 } },
+      { threshold: 0.6, falsePositiveRate: { defined: true, value: 0.5 }, truePositiveRate: { defined: true, value: 0.5 } },
+      { threshold: 0.4, falsePositiveRate: { defined: true, value: 0.5 }, truePositiveRate: { defined: true, value: 1 } },
+      { threshold: 0.1, falsePositiveRate: { defined: true, value: 1 }, truePositiveRate: { defined: true, value: 1 } },
+    ]);
+  });
+
+  it("computes PR points at each threshold, with precision undefined when nothing is predicted positive", () => {
+    const pr = prCurve(samples);
+    expect(pr[0]).toEqual({ threshold: 1.9, precision: { defined: false }, recall: { defined: true, value: 0 } });
+    expect(pr[1]).toEqual({ threshold: 0.9, precision: { defined: true, value: 1 }, recall: { defined: true, value: 0.5 } });
+    expect(pr[2]).toEqual({ threshold: 0.6, precision: { defined: true, value: 0.5 }, recall: { defined: true, value: 0.5 } });
+    const at04 = pr[3];
+    expect(at04.recall).toEqual({ defined: true, value: 1 });
+    expect(at04.precision.defined && at04.precision.value).toBeCloseTo(2 / 3, 10);
+    expect(pr[4]).toEqual({ threshold: 0.1, precision: { defined: true, value: 0.5 }, recall: { defined: true, value: 1 } });
+  });
+
+  it("computes AUC-ROC via the trapezoidal rule (hand-computed: 0.75)", () => {
+    const auc = rocAuc(rocCurve(samples));
+    expect(auc.defined).toBe(true);
+    expect(auc.defined && auc.value).toBeCloseTo(0.75, 10);
+  });
+
+  it("computes AUC-PR via the trapezoidal rule (hand-computed: 7/24)", () => {
+    const auc = prAuc(prCurve(samples));
+    expect(auc.defined).toBe(true);
+    expect(auc.defined && auc.value).toBeCloseTo(7 / 24, 10);
+  });
+});
+
+describe("rocAuc reference values", () => {
+  it("is 1.0 for perfectly separated classes", () => {
+    const samples: ScoredSample[] = [
+      { label: 1, score: 4 },
+      { label: 1, score: 3 },
+      { label: 0, score: 2 },
+      { label: 0, score: 1 },
+    ];
+    const auc = rocAuc(rocCurve(samples));
+    expect(auc.defined).toBe(true);
+    expect(auc.defined && auc.value).toBeCloseTo(1, 10);
+  });
+
+  it("is 0.5 for a symmetric, no-better-than-random ordering", () => {
+    const samples: ScoredSample[] = [
+      { label: 1, score: 1 },
+      { label: 1, score: 4 },
+      { label: 0, score: 2 },
+      { label: 0, score: 3 },
+    ];
+    const auc = rocAuc(rocCurve(samples));
+    expect(auc.defined).toBe(true);
+    expect(auc.defined && auc.value).toBeCloseTo(0.5, 10);
+  });
+
+  it("is undefined when the sample set has no real positives or no real negatives", () => {
+    const allPositive: ScoredSample[] = [
+      { label: 1, score: 1 },
+      { label: 1, score: 2 },
+    ];
+    expect(rocAuc(rocCurve(allPositive))).toEqual({ defined: false });
+  });
+});
+
+describe("buildPresetScoredSamples", () => {
+  it("reproduces the source confusion matrix when thresholded at 0.5", () => {
+    for (const preset of CONFUSION_PRESETS) {
+      const samples = buildPresetScoredSamples(preset.counts, 42);
+      expect(confusionAtThreshold(samples, 0.5)).toEqual(preset.counts);
+    }
+  });
+
+  it("is deterministic for a given seed", () => {
+    const counts = getConfusionPreset("balanced").counts;
+    const a = buildPresetScoredSamples(counts, 7);
+    const b = buildPresetScoredSamples(counts, 7);
+    expect(a).toEqual(b);
+  });
+
+  it("produces every score within [0, 1]", () => {
+    const counts = getConfusionPreset("imbalanced").counts;
+    const samples = buildPresetScoredSamples(counts, 1);
+    expect(samples.every((s) => s.score >= 0 && s.score <= 1)).toBe(true);
   });
 });
 

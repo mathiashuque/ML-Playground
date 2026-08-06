@@ -242,6 +242,10 @@ export interface KMeansRunResult {
   converged: boolean;
 }
 
+function finalInertia(result: KMeansRunResult): number {
+  return result.inertiaHistory[result.inertiaHistory.length - 1];
+}
+
 /**
  * Runs assignment + update repeatedly from `initialCentroids` until no
  * centroid moves more than `CONVERGENCE_THRESHOLD` or `maxIterations` is
@@ -281,4 +285,128 @@ export function runKMeans(
   }
 
   return { centroids, assignments, inertiaHistory, iterations, converged };
+}
+
+/**
+ * Upper bound on `n_init` (how many independent initializations
+ * `runKMeansMultiStart` tries before keeping the best one). Measured, not
+ * assumed: 10 full runs at this demo's max reachable config (360 points,
+ * k=6, up to `MAX_ITERATIONS` each) took ≈12ms in Node on a mid-range dev
+ * machine — see `performance.test.ts` for the regression gate and
+ * `performance-fixtures.ts` for the fixture. Well under anything a browser
+ * would perceive as janky, so 10 is a UX/complexity cap (more restarts past
+ * this point have sharply diminishing returns for these tiny synthetic
+ * datasets), not a performance one.
+ */
+export const MAX_N_INIT = 10;
+
+function assertValidNInit(nInit: number): void {
+  if (!Number.isSafeInteger(nInit) || nInit < 1 || nInit > MAX_N_INIT) {
+    throw new RangeError(`nInit must be an integer between 1 and ${MAX_N_INIT}`);
+  }
+}
+
+/**
+ * Deterministically derives `count` distinct-but-reproducible seeds from a
+ * single base `seed`, one per initialization attempt. Deliberately not
+ * `Math.random` (ADR 0002: every demo must reproduce identical output for
+ * the same seed) and deliberately not routed through `createSeededRandom`
+ * either — a simple integer offset per attempt is enough to give
+ * `initializeCentroids` a different starting draw each time, is trivial to
+ * reason about and test, and keeps `n_init=1` byte-for-byte identical to
+ * calling `initializeCentroids`/`runKMeans` directly with the original
+ * `seed` (offset 0), so turning `n_init` on never changes the single-run
+ * behavior existing callers already depend on.
+ */
+export function deriveInitSeeds(seed: number, count: number): number[] {
+  return Array.from({ length: count }, (_, i) => seed + i);
+}
+
+export interface KMeansMultiStartResult extends KMeansRunResult {
+  /** The seed (from `deriveInitSeeds`) whose run produced this result. */
+  seed: number;
+  /** Final inertia of every candidate run, in attempt order — lets the UI show how much n_init actually helped. */
+  candidateFinalInertias: number[];
+}
+
+/**
+ * Runs K-Means `nInit` times from `nInit` distinct deterministic seeds
+ * (see `deriveInitSeeds`) and keeps the run with the strictly lowest final
+ * inertia — the standard "n_init" mitigation for Lloyd's algorithm's
+ * sensitivity to a bad initial draw. Ties keep the earliest (lowest-offset)
+ * candidate, so the result never depends on iteration/object order beyond
+ * the fixed seed-offset sequence.
+ */
+export function runKMeansMultiStart(
+  points: readonly Point2D[],
+  k: number,
+  seed: number,
+  init: InitMethod,
+  nInit: number,
+  maxIterations = MAX_ITERATIONS,
+): KMeansMultiStartResult {
+  assertValidNInit(nInit);
+
+  const seeds = deriveInitSeeds(seed, nInit);
+  let best: KMeansRunResult | null = null;
+  let bestSeed = seeds[0];
+  const candidateFinalInertias: number[] = [];
+
+  for (const candidateSeed of seeds) {
+    const initialCentroids = initializeCentroids(points, k, candidateSeed, init);
+    const result = runKMeans(points, initialCentroids, k, maxIterations);
+    candidateFinalInertias.push(finalInertia(result));
+    if (best === null || finalInertia(result) < finalInertia(best)) {
+      best = result;
+      bestSeed = candidateSeed;
+    }
+  }
+
+  return { ...(best as KMeansRunResult), seed: bestSeed, candidateFinalInertias };
+}
+
+/** Upper bound on `k` values swept by `computeElbowCurve` in a single call. */
+export const MAX_ELBOW_K_COUNT = 10;
+
+export interface ElbowPoint {
+  k: number;
+  inertia: number;
+}
+
+/**
+ * Runs K-Means once per `k` in `kValues` (each with its own `n_init`
+ * restarts, via `runKMeansMultiStart`) over the same `points`/`seed`/`init`
+ * and records the final inertia reached for each — the raw data behind the
+ * "elbow method" plot used to eyeball a reasonable `k`: inertia drops
+ * sharply while `k` is below the data's real cluster count and flattens out
+ * once `k` matches or exceeds it, because additional clusters mostly just
+ * subdivide already-tight groups instead of separating genuinely distinct
+ * ones.
+ *
+ * `kValues` is deduplicated and sorted ascending before running, so the
+ * returned curve is always monotonic in `k` regardless of input order —
+ * duplicate `k`s only run once.
+ */
+export function computeElbowCurve(
+  points: readonly Point2D[],
+  kValues: readonly number[],
+  seed: number,
+  init: InitMethod,
+  nInit: number,
+  maxIterations = MAX_ITERATIONS,
+): ElbowPoint[] {
+  if (kValues.length === 0) {
+    throw new RangeError("kValues must include at least one k");
+  }
+  if (kValues.length > MAX_ELBOW_K_COUNT) {
+    throw new RangeError(`kValues must include at most ${MAX_ELBOW_K_COUNT} values`);
+  }
+  for (const k of kValues) assertPositiveIntegerK(k);
+
+  const uniqueSortedK = Array.from(new Set(kValues)).sort((a, b) => a - b);
+
+  return uniqueSortedK.map((k) => ({
+    k,
+    inertia: finalInertia(runKMeansMultiStart(points, k, seed, init, nInit, maxIterations)),
+  }));
 }

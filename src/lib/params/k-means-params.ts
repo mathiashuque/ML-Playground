@@ -4,8 +4,10 @@
  * `docs/decisions/0001-reproducible-url-state.md`).
  *
  * Only the dataset and algorithm *configuration* is shareable: `seed`,
- * `preset`, `pointsPerGroup`, `spread`, `k`, and `init` (initialization
- * method). The run itself — current phase, iteration, and animation frame —
+ * `preset`, `pointsPerGroup`, `spread`, `k`, `init` (initialization method),
+ * and `nInit` (how many distinct initializations to try, keeping the run
+ * with lowest final inertia — see `runKMeansMultiStart` in
+ * `src/lib/ml/k-means.ts`). The run itself — current phase, iteration, and animation frame —
  * is deliberately excluded: it isn't an input, it's the deterministic output
  * of replaying the same configuration, so a shared link always opens at
  * "listo" and lets the visitor watch it converge rather than encoding one
@@ -24,7 +26,7 @@
  */
 import { clamp, strictParseFloat, strictParseInt } from "@/lib/strict-number";
 import { CATEGORY_STYLE_COUNT } from "@/lib/ml/palette";
-import type { InitMethod } from "@/lib/ml/k-means";
+import { MAX_N_INIT, type InitMethod } from "@/lib/ml/k-means";
 
 export const SCHEMA_VERSION = 1;
 
@@ -50,6 +52,11 @@ export const DEFAULT_K = 3;
 
 export const DEFAULT_INIT: InitMethod = "random";
 
+/** `n_init=1` (the default) is byte-for-byte the pre-existing single-run behavior — see `deriveInitSeeds` in `k-means.ts`. */
+export const N_INIT_MIN = 1;
+export const N_INIT_MAX = MAX_N_INIT;
+export const DEFAULT_N_INIT = 1;
+
 export interface KMeansParams {
   seed: number;
   preset: DatasetPreset;
@@ -57,6 +64,7 @@ export interface KMeansParams {
   spread: number;
   k: number;
   init: InitMethod;
+  nInit: number;
 }
 
 export function parseSeed(raw: string | null | undefined): number {
@@ -84,6 +92,10 @@ export function parseInit(raw: string | null | undefined): InitMethod {
   return raw === "kmeans++" ? "kmeans++" : DEFAULT_INIT;
 }
 
+export function parseNInit(raw: string | null | undefined): number {
+  return clamp(strictParseInt(raw, DEFAULT_N_INIT), N_INIT_MIN, N_INIT_MAX);
+}
+
 export function parseKMeansParams(searchParams: URLSearchParams): KMeansParams {
   return {
     seed: parseSeed(searchParams.get("seed")),
@@ -92,6 +104,7 @@ export function parseKMeansParams(searchParams: URLSearchParams): KMeansParams {
     spread: parseSpread(searchParams.get("spread")),
     k: parseK(searchParams.get("k")),
     init: parseInit(searchParams.get("init")),
+    nInit: parseNInit(searchParams.get("nInit")),
   };
 }
 
@@ -107,6 +120,7 @@ export function serializeKMeansParams(
   if (next.spread !== undefined) params.set("spread", String(next.spread));
   if (next.k !== undefined) params.set("k", String(next.k));
   if (next.init !== undefined) params.set("init", next.init);
+  if (next.nInit !== undefined) params.set("nInit", String(next.nInit));
 
   return `?${params.toString()}`;
 }

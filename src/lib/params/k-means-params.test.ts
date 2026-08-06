@@ -2,18 +2,22 @@ import { describe, expect, it } from "vitest";
 import {
   DEFAULT_INIT,
   DEFAULT_K,
+  DEFAULT_N_INIT,
   DEFAULT_POINTS_PER_GROUP,
   DEFAULT_PRESET,
   DEFAULT_SEED,
   DEFAULT_SPREAD,
   K_MAX,
   K_MIN,
+  N_INIT_MAX,
+  N_INIT_MIN,
   POINTS_PER_GROUP_MAX,
   POINTS_PER_GROUP_MIN,
   SPREAD_MAX,
   parseInit,
   parseK,
   parseKMeansParams,
+  parseNInit,
   parsePointsPerGroup,
   parsePreset,
   parseSeed,
@@ -80,10 +84,24 @@ describe("parseInit", () => {
   });
 });
 
+describe("parseNInit", () => {
+  it("falls back to the default and clamps to [min, max]", () => {
+    expect(parseNInit(null)).toBe(DEFAULT_N_INIT);
+    expect(parseNInit("0")).toBe(N_INIT_MIN);
+    expect(parseNInit("-3")).toBe(N_INIT_MIN);
+    expect(parseNInit("999")).toBe(N_INIT_MAX);
+    expect(parseNInit("5")).toBe(5);
+  });
+
+  it("defaults to 1, keeping n_init off by default (byte-for-byte the pre-existing single-run behavior)", () => {
+    expect(DEFAULT_N_INIT).toBe(1);
+  });
+});
+
 describe("parseKMeansParams / serializeKMeansParams", () => {
   it("round-trips a full set of params through the URL", () => {
     const current = new URLSearchParams(
-      "seed=7&preset=outliers&pointsPerGroup=60&spread=2&k=4&init=kmeans%2B%2B",
+      "seed=7&preset=outliers&pointsPerGroup=60&spread=2&k=4&init=kmeans%2B%2B&nInit=5",
     );
     const parsed = parseKMeansParams(current);
     expect(parsed).toEqual({
@@ -93,6 +111,7 @@ describe("parseKMeansParams / serializeKMeansParams", () => {
       spread: 2,
       k: 4,
       init: "kmeans++",
+      nInit: 5,
     });
   });
 
@@ -104,6 +123,7 @@ describe("parseKMeansParams / serializeKMeansParams", () => {
       spread: DEFAULT_SPREAD,
       k: DEFAULT_K,
       init: DEFAULT_INIT,
+      nInit: DEFAULT_N_INIT,
     });
   });
 
@@ -123,6 +143,7 @@ describe("parseKMeansParams / serializeKMeansParams", () => {
       spread: 1.8,
       k: 5,
       init: "kmeans++",
+      nInit: 3,
     });
     const params = new URLSearchParams(serialized.slice(1));
 
@@ -133,6 +154,7 @@ describe("parseKMeansParams / serializeKMeansParams", () => {
       spread: 1.8,
       k: 5,
       init: "kmeans++",
+      nInit: 3,
     });
     expect(params.get("view")).toBe("compact");
   });

@@ -15,6 +15,7 @@
  */
 import { clamp, strictParseFloat, strictParseInt } from "@/lib/strict-number";
 import { MAX_TREE_DEPTH } from "@/lib/ml/decision-tree";
+import { N_TREES_MAX, N_TREES_MIN } from "@/lib/ml/decision-tree-ensemble";
 
 export const SCHEMA_VERSION = 1;
 
@@ -49,6 +50,23 @@ export const DEFAULT_QUERY_Y = 0;
 
 export const DEFAULT_COMPARE = false;
 
+/**
+ * Ensemble ("bagging") section — extends this demo rather than living as a
+ * separate one; see `decision-tree-playground.tsx` for why. `ensembleSeed`
+ * is deliberately independent from the dataset `seed`: it drives only
+ * bootstrap resampling, so changing it restructures the ensemble/single
+ * bootstrap trees without regenerating the training data itself.
+ */
+export const DEFAULT_ENSEMBLE = false;
+
+export const ENSEMBLE_SEED_MIN = 0;
+export const ENSEMBLE_SEED_MAX = 9999;
+export const DEFAULT_ENSEMBLE_SEED = 1;
+
+export const N_TREES_SLIDER_MIN = N_TREES_MIN;
+export const N_TREES_SLIDER_MAX = N_TREES_MAX;
+export const DEFAULT_N_TREES = 9;
+
 export interface DecisionTreeParams {
   seed: number;
   preset: DatasetPreset;
@@ -59,6 +77,9 @@ export interface DecisionTreeParams {
   queryX: number;
   queryY: number;
   compare: boolean;
+  ensemble: boolean;
+  ensembleSeed: number;
+  nTrees: number;
 }
 
 export function parseSeed(raw: string | null | undefined): number {
@@ -101,6 +122,18 @@ export function parseCompare(raw: string | null | undefined): boolean {
   return raw === "1";
 }
 
+export function parseEnsemble(raw: string | null | undefined): boolean {
+  return raw === "1";
+}
+
+export function parseEnsembleSeed(raw: string | null | undefined): number {
+  return clamp(strictParseInt(raw, DEFAULT_ENSEMBLE_SEED), ENSEMBLE_SEED_MIN, ENSEMBLE_SEED_MAX);
+}
+
+export function parseNTrees(raw: string | null | undefined): number {
+  return clamp(strictParseInt(raw, DEFAULT_N_TREES), N_TREES_SLIDER_MIN, N_TREES_SLIDER_MAX);
+}
+
 export function parseDecisionTreeParams(searchParams: URLSearchParams): DecisionTreeParams {
   return {
     seed: parseSeed(searchParams.get("seed")),
@@ -112,6 +145,9 @@ export function parseDecisionTreeParams(searchParams: URLSearchParams): Decision
     queryX: parseQueryX(searchParams.get("queryX")),
     queryY: parseQueryY(searchParams.get("queryY")),
     compare: parseCompare(searchParams.get("compare")),
+    ensemble: parseEnsemble(searchParams.get("ensemble")),
+    ensembleSeed: parseEnsembleSeed(searchParams.get("ensembleSeed")),
+    nTrees: parseNTrees(searchParams.get("nTrees")),
   };
 }
 
@@ -130,6 +166,9 @@ export function serializeDecisionTreeParams(
   if (next.queryX !== undefined) params.set("queryX", String(next.queryX));
   if (next.queryY !== undefined) params.set("queryY", String(next.queryY));
   if (next.compare !== undefined) params.set("compare", next.compare ? "1" : "0");
+  if (next.ensemble !== undefined) params.set("ensemble", next.ensemble ? "1" : "0");
+  if (next.ensembleSeed !== undefined) params.set("ensembleSeed", String(next.ensembleSeed));
+  if (next.nTrees !== undefined) params.set("nTrees", String(next.nTrees));
 
   return `?${params.toString()}`;
 }

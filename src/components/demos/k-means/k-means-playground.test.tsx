@@ -29,6 +29,7 @@ function setupWithPoints(points: Point2D[], overrides: Partial<KMeansParams> = {
     spread: 1,
     k: 2,
     init: "random",
+    nInit: 1,
     ...overrides,
   };
   return render(<KMeansPlayground initialParams={params} initialTraining={points} />);

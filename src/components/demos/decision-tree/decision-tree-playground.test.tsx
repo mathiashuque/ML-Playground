@@ -91,6 +91,54 @@ describe("DecisionTreePlayground", () => {
     expect(window.location.search).toContain("compare=1");
   });
 
+  it("toggling the ensemble renders two bootstrap trees and the ensemble chart", async () => {
+    const user = userEvent.setup();
+    setup();
+
+    expect(screen.queryByRole("img", { name: /Árbol individual \(bootstrap/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("img", { name: /Ensamble \(\d+ árboles\)/ })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("checkbox", { name: "Mostrar ensamble" }));
+
+    expect(screen.getAllByRole("img", { name: /Árbol individual \(bootstrap/ }).length).toBe(2);
+    expect(screen.getByRole("img", { name: /Ensamble \(\d+ árboles\)/ })).toBeInTheDocument();
+    expect(window.location.search).toContain("ensemble=1");
+  });
+
+  it("changing the number of trees updates the ensemble chart title", async () => {
+    const user = userEvent.setup();
+    setup();
+
+    await user.click(screen.getByRole("checkbox", { name: "Mostrar ensamble" }));
+    const slider = screen.getByRole("slider", { name: "Número de árboles" });
+    fireEvent.change(slider, { target: { value: "5" } });
+
+    expect(screen.getByRole("img", { name: "Ensamble (5 árboles)" })).toBeInTheDocument();
+    expect(window.location.search).toContain("nTrees=5");
+  });
+
+  it("changing the bootstrap seed does not regenerate the dataset", async () => {
+    const user = userEvent.setup();
+    setup();
+
+    await user.click(screen.getByRole("checkbox", { name: "Mostrar ensamble" }));
+    const seedField = screen.getByLabelText("Seed de bootstrap");
+    fireEvent.change(seedField, { target: { value: "9" } });
+
+    expect(window.location.search).toContain("ensembleSeed=9");
+    expect(screen.queryByText("Dataset regenerado.")).not.toBeInTheDocument();
+  });
+
+  it("applying the bagging educational case enables the ensemble section", async () => {
+    const user = userEvent.setup();
+    setup();
+
+    await user.click(screen.getByRole("button", { name: /Bagging reduce la varianza/ }));
+
+    expect(await screen.findByRole("checkbox", { name: "Mostrar ensamble" })).toBeChecked();
+    expect(screen.getByRole("img", { name: /Ensamble \(11 árboles\)/ })).toBeInTheDocument();
+  });
+
   it("copies the current URL to the clipboard", async () => {
     const user = userEvent.setup();
     const writeText = vi.fn().mockResolvedValue(undefined);

@@ -1,18 +1,22 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { NumberField } from "@/components/ui/number-field";
 import { SliderControl } from "@/components/ui/slider-control";
 import { MetricsPanel } from "@/components/ui/metrics-panel";
 import { buildKMeansDataset } from "@/lib/ml/k-means-dataset";
 import {
   CONVERGENCE_THRESHOLD,
+  MAX_ELBOW_K_COUNT,
   MAX_ITERATIONS,
   assignPoints,
+  computeElbowCurve,
   computeInertia,
   initializeCentroids,
   maxCentroidShift,
+  runKMeansMultiStart,
   updateCentroids,
+  type ElbowPoint,
   type InitMethod,
 } from "@/lib/ml/k-means";
 import type { Point2D } from "@/lib/ml/point";
@@ -20,6 +24,8 @@ import { formatNumber } from "@/lib/ml/format";
 import {
   K_MAX,
   K_MIN,
+  N_INIT_MAX,
+  N_INIT_MIN,
   POINTS_PER_GROUP_MAX,
   POINTS_PER_GROUP_MIN,
   SEED_MAX,
@@ -33,11 +39,18 @@ import {
 import { clamp } from "@/lib/strict-number";
 import { KMeansChart } from "./k-means-chart";
 import { KMeansInertiaChart } from "./k-means-inertia-chart";
+import { KMeansElbowChart } from "./k-means-elbow-chart";
 
 const STEP_INTERVAL_MS = 600;
 
 type HalfStep = "assign" | "update" | null;
 type FinishReason = "converged" | "limit" | null;
+
+interface NInitSummary {
+  nInit: number;
+  winningSeed: number;
+  candidateFinalInertias: number[];
+}
 
 interface RunState {
   centroids: Point2D[];
@@ -48,10 +61,33 @@ interface RunState {
   lastHalfStep: HalfStep;
   lastResolvedEmptyClusters: number[];
   finished: FinishReason;
+  /** Present only when `nInit > 1`: which of the `nInit` candidate seeds won and how the others compared. */
+  nInitSummary: NInitSummary | null;
 }
 
-function createInitialRunState(points: Point2D[], k: number, seed: number, init: InitMethod): RunState {
-  const centroids = initializeCentroids(points, k, seed, init);
+/**
+ * When `nInit > 1`, runs every candidate to convergence up front (via
+ * `runKMeansMultiStart`) purely to find which starting seed wins on final
+ * inertia, then discards that pre-computed run: the interactive step-by-step
+ * UI (`performHalfStep` and friends below) always replays the winning seed's
+ * run from its initial centroids, exactly like the `nInit === 1` case, so
+ * animation/step controls behave identically either way — only which seed
+ * they start from changes. The redundant extra convergence pass is cheap at
+ * this demo's scale (see `MAX_N_INIT`'s doc comment in `k-means.ts` for
+ * measured numbers) and keeps this component from needing two different code
+ * paths for stepping through a run.
+ */
+function createInitialRunState(points: Point2D[], k: number, seed: number, init: InitMethod, nInit: number): RunState {
+  let effectiveSeed = seed;
+  let nInitSummary: NInitSummary | null = null;
+
+  if (nInit > 1) {
+    const multiStart = runKMeansMultiStart(points, k, seed, init, nInit, MAX_ITERATIONS);
+    effectiveSeed = multiStart.seed;
+    nInitSummary = { nInit, winningSeed: multiStart.seed, candidateFinalInertias: multiStart.candidateFinalInertias };
+  }
+
+  const centroids = initializeCentroids(points, k, effectiveSeed, init);
   return {
     centroids,
     previousCentroids: centroids,
@@ -61,6 +97,7 @@ function createInitialRunState(points: Point2D[], k: number, seed: number, init:
     lastHalfStep: null,
     lastResolvedEmptyClusters: [],
     finished: null,
+    nInitSummary,
   };
 }
 
@@ -159,25 +196,31 @@ const EDUCATIONAL_CASES: EducationalCase[] = [
   {
     label: "Buen ajuste (blobs esféricos)",
     description: "Tres grupos gaussianos bien separados: k=3 con k-means++ converge a los tres centros reales.",
-    params: { seed: 42, preset: "blobs", pointsPerGroup: 40, spread: 1.2, k: 3, init: "kmeans++" },
+    params: { seed: 42, preset: "blobs", pointsPerGroup: 40, spread: 1.2, k: 3, init: "kmeans++", nInit: 1 },
   },
   {
     label: "Mala correspondencia (círculos concéntricos)",
     description:
       "Dos anillos concéntricos: K-Means solo sabe formar regiones convexas, así que k=2 corta ambos anillos por la mitad en vez de separar el interior del exterior.",
-    params: { seed: 42, preset: "circles", pointsPerGroup: 60, spread: 0.5, k: 2, init: "kmeans++" },
+    params: { seed: 42, preset: "circles", pointsPerGroup: 60, spread: 0.5, k: 2, init: "kmeans++", nInit: 1 },
   },
   {
     label: "Sensibilidad a outliers",
     description:
       "Unos pocos puntos lejanos bastan para desplazar un centroide entero hacia ellos, deformando los otros dos clusters aunque la mayoría de los puntos no cambió.",
-    params: { seed: 42, preset: "outliers", pointsPerGroup: 40, spread: 1.2, k: 3, init: "kmeans++" },
+    params: { seed: 42, preset: "outliers", pointsPerGroup: 40, spread: 1.2, k: 3, init: "kmeans++", nInit: 1 },
   },
   {
     label: "Sensibilidad a inicialización (aleatoria)",
     description:
       "Con inicialización puramente aleatoria, prueba el botón «Nueva seed»: el mismo dataset puede converger a una partición claramente peor según qué puntos salieron sorteados como centroides iniciales.",
-    params: { seed: 7, preset: "blobs", pointsPerGroup: 40, spread: 1.6, k: 3, init: "random" },
+    params: { seed: 7, preset: "blobs", pointsPerGroup: 40, spread: 1.6, k: 3, init: "random", nInit: 1 },
+  },
+  {
+    label: "n_init corrige una mala inicialización",
+    description:
+      "Mismo dataset y seed que el caso anterior, pero con n_init=8: en vez de una sola corrida al azar, se comparan 8 inicializaciones distintas y se conserva la de menor inercia final — mira el panel «n_init» para ver cuánto varió la inercia entre candidatos.",
+    params: { seed: 7, preset: "blobs", pointsPerGroup: 40, spread: 1.6, k: 3, init: "random", nInit: 8 },
   },
 ];
 
@@ -200,7 +243,13 @@ export function KMeansPlayground({ initialParams, initialTraining }: KMeansPlayg
   const [run, setRun] = useState<RunState | null>(() =>
     initialHasError
       ? null
-      : createInitialRunState(initialTraining, initialParams.k, initialParams.seed, initialParams.init),
+      : createInitialRunState(
+          initialTraining,
+          initialParams.k,
+          initialParams.seed,
+          initialParams.init,
+          initialParams.nInit,
+        ),
   );
 
   function stopPlayback() {
@@ -220,7 +269,9 @@ export function KMeansPlayground({ initialParams, initialTraining }: KMeansPlayg
     stopPlayback();
     const nextHasError = nextTraining.length === 0 || nextParams.k > nextTraining.length;
     setRun(
-      nextHasError ? null : createInitialRunState(nextTraining, nextParams.k, nextParams.seed, nextParams.init),
+      nextHasError
+        ? null
+        : createInitialRunState(nextTraining, nextParams.k, nextParams.seed, nextParams.init, nextParams.nInit),
     );
     setAnnouncement(message);
   }
@@ -373,6 +424,18 @@ export function KMeansPlayground({ initialParams, initialTraining }: KMeansPlayg
   const lastInertia = run && run.inertiaHistory.length > 0 ? run.inertiaHistory[run.inertiaHistory.length - 1] : null;
   const firstInertia = run && run.inertiaHistory.length > 0 ? run.inertiaHistory[0] : null;
 
+  // Elbow method: final inertia across every reachable k (K_MIN..K_MAX,
+  // never more than MAX_ELBOW_K_COUNT — see k-means.ts), on the same
+  // dataset/seed/init/n_init the main run uses, recomputed whenever any of
+  // those change. Independent of `hasError` (which only reflects the
+  // currently selected k) — the elbow sweep only needs at least one point.
+  const elbowCurve: ElbowPoint[] | null = useMemo(() => {
+    if (training.length === 0) return null;
+    const kMax = Math.min(K_MAX, K_MIN + MAX_ELBOW_K_COUNT - 1);
+    const kValues = Array.from({ length: kMax - K_MIN + 1 }, (_, i) => K_MIN + i);
+    return computeElbowCurve(training, kValues, params.seed, params.init, params.nInit, MAX_ITERATIONS);
+  }, [training, params.seed, params.init, params.nInit]);
+
   // Spacebar starts/pauses playback, mirroring the "Iniciar"/"Pausar" button
   // — but only when focus isn't on a control that already gives Space a
   // meaning of its own (typing, activating a button/link). A slider is a
@@ -440,12 +503,24 @@ export function KMeansPlayground({ initialParams, initialTraining }: KMeansPlayg
                         ? `Partiendo de ${formatNumber(firstInertia, 3)}.`
                         : undefined,
                   },
+                  ...(run.nInitSummary
+                    ? [
+                        {
+                          label: "n_init",
+                          value: `${run.nInitSummary.nInit} inicializaciones`,
+                          description: `Inercia final por candidato: ${run.nInitSummary.candidateFinalInertias
+                            .map((value) => formatNumber(value, 2))
+                            .join(", ")}. Se usó la de menor inercia (seed=${run.nInitSummary.winningSeed}).`,
+                        },
+                      ]
+                    : []),
                 ]}
               />
               <KMeansInertiaChart inertiaHistory={run.inertiaHistory} />
             </>
           )
         )}
+        {elbowCurve && <KMeansElbowChart curve={elbowCurve} currentK={params.k} />}
       </div>
 
       <div className="flex flex-col gap-6 border border-border bg-surface p-5">
@@ -542,6 +617,18 @@ export function KMeansPlayground({ initialParams, initialTraining }: KMeansPlayg
               </label>
             ))}
           </fieldset>
+
+          <div className="mt-3">
+            <SliderControl
+              label="n_init"
+              description="Cuántas inicializaciones distintas probar, quedándose con la de menor inercia final. n_init=1 es el comportamiento original: una sola corrida, sin comparar."
+              value={params.nInit}
+              min={N_INIT_MIN}
+              max={N_INIT_MAX}
+              step={1}
+              onChange={(value) => handleParamChange({ nInit: Math.round(value) })}
+            />
+          </div>
         </div>
 
         <div className="border-t border-border pt-4">
@@ -641,7 +728,7 @@ export function KMeansPlayground({ initialParams, initialTraining }: KMeansPlayg
           Copiar enlace compartible
         </button>
         <p className="text-xs leading-relaxed text-muted-foreground">
-          El enlace reproduce el dataset generado, k y la inicialización. La fase de ejecución, la iteración y
+          El enlace reproduce el dataset generado, k, la inicialización y n_init. La fase de ejecución, la iteración y
           el frame actual no se incluyen: cada enlace siempre abre en «Listo», listo para reproducirse desde el
           principio.
         </p>

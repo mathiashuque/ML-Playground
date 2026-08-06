@@ -18,6 +18,7 @@ import {
 import { clamp } from "@/lib/strict-number";
 import { SplitTable } from "./split-table";
 import { ConfusionMatrixModule } from "./confusion-matrix-module";
+import { RocPrModule } from "./roc-pr-module";
 import { ComplexityModule } from "./complexity-module";
 
 interface FundamentalsPlaygroundProps {
@@ -229,6 +230,11 @@ export function FundamentalsPlayground({ initialParams, initialDataset }: Fundam
           onPresetChange={(id) => applyParamChange({ confusionPreset: id })}
           onPositiveInvertedChange={(inverted) => applyParamChange({ positiveInverted: inverted })}
         />
+
+        <div className="mt-8 border-t border-border pt-6">
+          <h4 className="mb-1 text-base font-semibold text-foreground">Curvas ROC y precisión-recall</h4>
+          <RocPrModule presetId={params.confusionPreset} positiveInverted={params.positiveInverted} seed={params.seed} />
+        </div>
       </section>
 
       <section aria-labelledby="fundamentals-module-3" className="border-t border-border pt-8">

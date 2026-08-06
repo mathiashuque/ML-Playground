@@ -14,16 +14,31 @@ import {
   predict,
   treeDepth,
 } from "@/lib/ml/decision-tree";
+import {
+  MAX_ENSEMBLE_BOUNDARY_RESOLUTION,
+  buildDecisionTreeEnsemble,
+  bootstrapSample,
+  computeEnsembleDecisionBoundaryGrid,
+  evaluateEnsembleAccuracy,
+  predictEnsemble,
+} from "@/lib/ml/decision-tree-ensemble";
+import { createSeededRandom } from "@/lib/ml/random";
 import type { LabeledPoint2D } from "@/lib/ml/point";
 import { formatPercent } from "@/lib/ml/format";
 import { computeDomain } from "@/lib/viz/scale";
 import {
+  DEFAULT_ENSEMBLE_SEED,
+  DEFAULT_N_TREES,
   DEFAULT_QUERY_X,
   DEFAULT_QUERY_Y,
+  ENSEMBLE_SEED_MAX,
+  ENSEMBLE_SEED_MIN,
   MAX_DEPTH_MAX,
   MAX_DEPTH_MIN,
   MIN_SAMPLES_SPLIT_MAX,
   MIN_SAMPLES_SPLIT_MIN,
+  N_TREES_SLIDER_MAX,
+  N_TREES_SLIDER_MIN,
   POINTS_PER_GROUP_MAX,
   POINTS_PER_GROUP_MIN,
   QUERY_MAX,
@@ -39,6 +54,21 @@ import {
 import { clamp } from "@/lib/strict-number";
 import { DecisionTreeChart } from "./decision-tree-chart";
 import { DecisionTreeDiagram } from "./decision-tree-diagram";
+import { DecisionTreeEnsembleChart } from "./decision-tree-ensemble-chart";
+
+/**
+ * Ensemble boundary grid resolution. Fixed rather than user-controlled (the
+ * KNN demo exposes a resolution slider, but this playground is already
+ * dense with controls) — `MAX_ENSEMBLE_BOUNDARY_RESOLUTION` was chosen to
+ * stay comfortably interactive even at the largest `nTrees`, so a mid-range
+ * fixed value keeps every ensemble render fast without another control.
+ */
+const ENSEMBLE_BOUNDARY_RESOLUTION = 36;
+
+/** Second bootstrap seed for the "two unstable single trees" comparison — always `ensembleSeed + 1`, so it stays reproducible from the URL without a fourth seed param. */
+function secondBootstrapSeed(ensembleSeed: number): number {
+  return ensembleSeed + 1;
+}
 
 const COMPARE_SHALLOW_DEPTH = 1;
 const COMPARE_DEEP_DEPTH = MAX_TREE_DEPTH;
@@ -65,6 +95,9 @@ const EDUCATIONAL_CASES: EducationalCase[] = [
       queryX: 0,
       queryY: 0,
       compare: false,
+      ensemble: false,
+      ensembleSeed: DEFAULT_ENSEMBLE_SEED,
+      nTrees: DEFAULT_N_TREES,
     },
   },
   {
@@ -80,6 +113,9 @@ const EDUCATIONAL_CASES: EducationalCase[] = [
       queryX: 0,
       queryY: 0,
       compare: false,
+      ensemble: false,
+      ensembleSeed: DEFAULT_ENSEMBLE_SEED,
+      nTrees: DEFAULT_N_TREES,
     },
   },
   {
@@ -96,6 +132,9 @@ const EDUCATIONAL_CASES: EducationalCase[] = [
       queryX: 0,
       queryY: 0,
       compare: false,
+      ensemble: false,
+      ensembleSeed: DEFAULT_ENSEMBLE_SEED,
+      nTrees: DEFAULT_N_TREES,
     },
   },
   {
@@ -112,6 +151,9 @@ const EDUCATIONAL_CASES: EducationalCase[] = [
       queryX: 0,
       queryY: 0,
       compare: false,
+      ensemble: false,
+      ensembleSeed: DEFAULT_ENSEMBLE_SEED,
+      nTrees: DEFAULT_N_TREES,
     },
   },
   {
@@ -128,6 +170,28 @@ const EDUCATIONAL_CASES: EducationalCase[] = [
       queryX: 0,
       queryY: 0,
       compare: false,
+      ensemble: false,
+      ensembleSeed: DEFAULT_ENSEMBLE_SEED,
+      nTrees: DEFAULT_N_TREES,
+    },
+  },
+  {
+    label: "Bagging reduce la varianza",
+    description:
+      "Mismo dataset inestable que el caso anterior, pero con el ensamble activado: compara los dos árboles bootstrap individuales (muy distintos entre sí) contra la frontera del ensamble, mucho más estable.",
+    params: {
+      seed: 7,
+      preset: "blobs",
+      pointsPerGroup: 40,
+      spread: 1.4,
+      maxDepth: 8,
+      minSamplesSplit: 2,
+      queryX: 0,
+      queryY: 0,
+      compare: false,
+      ensemble: true,
+      ensembleSeed: 1,
+      nTrees: 11,
     },
   },
 ];
@@ -233,6 +297,75 @@ export function DecisionTreePlayground({ initialParams, initialTraining }: Decis
     [deepTree, domain],
   );
 
+  // Ensemble ("bagging") section: two single trees, each trained on its own
+  // bootstrap resample, show how unstable one tree is under resampling;
+  // the ensemble's aggregate boundary (majority vote across `nTrees` such
+  // trees) shows the same instability smoothed out. `treeOptions` is shared
+  // so the only thing that varies across all three is which data each tree saw.
+  const treeOptions = useMemo(
+    () => ({ maxDepth: params.maxDepth, minSamplesSplit: params.minSamplesSplit }),
+    [params.maxDepth, params.minSamplesSplit],
+  );
+
+  const bootstrapSampleA = useMemo(
+    () => (params.ensemble ? bootstrapSample(training, createSeededRandom(params.ensembleSeed)) : []),
+    [params.ensemble, params.ensembleSeed, training],
+  );
+  const bootstrapSampleB = useMemo(
+    () =>
+      params.ensemble
+        ? bootstrapSample(training, createSeededRandom(secondBootstrapSeed(params.ensembleSeed)))
+        : [],
+    [params.ensemble, params.ensembleSeed, training],
+  );
+  const bootstrapTreeA = useMemo(
+    () => (params.ensemble ? buildDecisionTree(bootstrapSampleA, treeOptions) : null),
+    [params.ensemble, bootstrapSampleA, treeOptions],
+  );
+  const bootstrapTreeB = useMemo(
+    () => (params.ensemble ? buildDecisionTree(bootstrapSampleB, treeOptions) : null),
+    [params.ensemble, bootstrapSampleB, treeOptions],
+  );
+  const bootstrapRegionsA = useMemo(
+    () =>
+      bootstrapTreeA
+        ? computeLeafRegions(bootstrapTreeA, [domain.x.min, domain.x.max], [domain.y.min, domain.y.max])
+        : [],
+    [bootstrapTreeA, domain],
+  );
+  const bootstrapRegionsB = useMemo(
+    () =>
+      bootstrapTreeB
+        ? computeLeafRegions(bootstrapTreeB, [domain.x.min, domain.x.max], [domain.y.min, domain.y.max])
+        : [],
+    [bootstrapTreeB, domain],
+  );
+
+  const ensemble = useMemo(
+    () =>
+      params.ensemble
+        ? buildDecisionTreeEnsemble(training, { ...treeOptions, nTrees: params.nTrees, seed: params.ensembleSeed })
+        : null,
+    [params.ensemble, params.nTrees, params.ensembleSeed, training, treeOptions],
+  );
+  const ensembleBoundary = useMemo(
+    () =>
+      ensemble
+        ? computeEnsembleDecisionBoundaryGrid(
+            ensemble,
+            [domain.x.min, domain.x.max],
+            [domain.y.min, domain.y.max],
+            Math.min(ENSEMBLE_BOUNDARY_RESOLUTION, MAX_ENSEMBLE_BOUNDARY_RESOLUTION),
+          )
+        : [],
+    [ensemble, domain],
+  );
+  const ensemblePrediction = useMemo(() => (ensemble ? predictEnsemble(ensemble, query) : null), [ensemble, query]);
+  const ensembleAccuracy = useMemo(
+    () => (ensemble ? evaluateEnsembleAccuracy(ensemble, training) : 0),
+    [ensemble, training],
+  );
+
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]">
       <div className="flex flex-col gap-6">
@@ -306,6 +439,66 @@ export function DecisionTreePlayground({ initialParams, initialTraining }: Decis
                 />
                 <p className="mt-2 text-xs text-muted-foreground">
                   Precisión de entrenamiento: {formatPercent(evaluateAccuracy(deepTree, training), 0)}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {params.ensemble && bootstrapTreeA && bootstrapTreeB && ensemble && ensemblePrediction && (
+          <div>
+            <h3 className="mb-2 font-mono text-xs uppercase tracking-wide text-muted-foreground">
+              Ensamble (bagging): varianza de un árbol vs. voto mayoritario
+            </h3>
+            <p className="mb-3 text-xs text-muted-foreground">
+              Los dos primeros paneles son árboles individuales, cada uno entrenado sobre su propia{" "}
+              <strong>muestra bootstrap</strong> (misma cantidad de puntos que el dataset, elegidos al azar con
+              reemplazo) del mismo dataset y con la misma <code>maxDepth</code>/<code>minSamplesSplit</code>{" "}
+              actuales — no cambia nada más que qué puntos vio cada árbol. El tercer panel promedia el voto de{" "}
+              {params.nTrees} árboles así. Compara cuánto cambia la frontera entre los dos árboles individuales
+              contra cuánto cambia el ensamble si mueves la <em>seed de bootstrap</em>.
+            </p>
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+              <div>
+                <DecisionTreeChart
+                  title={`Árbol individual (bootstrap, seed ${params.ensembleSeed})`}
+                  training={bootstrapSampleA}
+                  query={query}
+                  regions={bootstrapRegionsA}
+                  queryLeaf={predict(bootstrapTreeA, query).leaf}
+                  predictedLabel={predict(bootstrapTreeA, query).predictedLabel}
+                />
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Precisión sobre el dataset completo (no solo su muestra bootstrap):{" "}
+                  {formatPercent(evaluateAccuracy(bootstrapTreeA, training), 0)}
+                </p>
+              </div>
+              <div>
+                <DecisionTreeChart
+                  title={`Árbol individual (bootstrap, seed ${secondBootstrapSeed(params.ensembleSeed)})`}
+                  training={bootstrapSampleB}
+                  query={query}
+                  regions={bootstrapRegionsB}
+                  queryLeaf={predict(bootstrapTreeB, query).leaf}
+                  predictedLabel={predict(bootstrapTreeB, query).predictedLabel}
+                />
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Precisión sobre el dataset completo (no solo su muestra bootstrap):{" "}
+                  {formatPercent(evaluateAccuracy(bootstrapTreeB, training), 0)}
+                </p>
+              </div>
+              <div>
+                <DecisionTreeEnsembleChart
+                  title={`Ensamble (${params.nTrees} árboles)`}
+                  training={training}
+                  query={query}
+                  boundaryCells={ensembleBoundary}
+                  boundaryResolution={Math.min(ENSEMBLE_BOUNDARY_RESOLUTION, MAX_ENSEMBLE_BOUNDARY_RESOLUTION)}
+                  predictedLabel={ensemblePrediction.predictedLabel}
+                  nTrees={params.nTrees}
+                />
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Precisión de entrenamiento del ensamble: {formatPercent(ensembleAccuracy, 0)}
                 </p>
               </div>
             </div>
@@ -411,6 +604,52 @@ export function DecisionTreePlayground({ initialParams, initialTraining }: Decis
             />
             Comparar árbol limitado vs. árbol profundo
           </label>
+        </div>
+
+        <div className="border-t border-border pt-4">
+          <h3 className="mb-2 font-mono text-xs uppercase tracking-wide text-muted-foreground">
+            Ensamble (bagging)
+          </h3>
+          <p className="mb-3 text-xs text-muted-foreground">
+            Construye varios árboles sobre muestras bootstrap del mismo dataset y combina sus predicciones por
+            voto mayoritario.
+          </p>
+
+          <label className="mb-3 flex items-center gap-2 text-sm text-foreground">
+            <input
+              type="checkbox"
+              checked={params.ensemble}
+              onChange={(event) => handleParamChange({ ensemble: event.target.checked })}
+              className="h-4 w-4 border-border-strong"
+            />
+            Mostrar ensamble
+          </label>
+
+          {params.ensemble && (
+            <>
+              <SliderControl
+                label="Número de árboles"
+                description="Cuántos árboles bootstrap se combinan por voto mayoritario."
+                value={params.nTrees}
+                min={N_TREES_SLIDER_MIN}
+                max={N_TREES_SLIDER_MAX}
+                step={1}
+                onChange={(value) => handleParamChange({ nTrees: Math.round(value) })}
+              />
+
+              <NumberField
+                label="Seed de bootstrap"
+                description="Semilla que controla el remuestreo con reemplazo de cada árbol del ensamble."
+                value={params.ensembleSeed}
+                min={ENSEMBLE_SEED_MIN}
+                max={ENSEMBLE_SEED_MAX}
+                step={1}
+                onChange={(value) =>
+                  handleParamChange({ ensembleSeed: clamp(Math.round(value), ENSEMBLE_SEED_MIN, ENSEMBLE_SEED_MAX) })
+                }
+              />
+            </>
+          )}
         </div>
 
         <div className="border-t border-border pt-4">

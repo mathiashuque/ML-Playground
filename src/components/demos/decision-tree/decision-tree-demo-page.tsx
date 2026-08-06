@@ -67,6 +67,16 @@ export function DecisionTreeDemoPage({
             controlar el overfitting sin depender solo de <code>maxDepth</code> fijado de antemano. Esta
             implementación no la incluye: es un concepto que queda para una fase futura.
           </p>
+          <p>
+            <strong>Ensamble (bagging):</strong> la sección opcional de abajo construye varios árboles, cada uno
+            sobre una <strong>muestra bootstrap</strong> — el mismo número de puntos que el dataset original,
+            elegidos al azar <em>con reemplazo</em>, así que algunos puntos aparecen varias veces y otros no
+            aparecen — y combina sus predicciones por <strong>voto mayoritario</strong> (empate resuelto a favor
+            de la clase con el número más bajo, igual que en una hoja individual). Cada árbol ve datos
+            ligeramente distintos, así que sus errores tienden a no coincidir; promediarlos cancela buena parte
+            del ruido que hace inestable a un solo árbol, sin cambiar en nada cómo se construye cada árbol
+            individual.
+          </p>
         </ExplainerBlock>
       }
       metrics={
@@ -119,10 +129,13 @@ export function DecisionTreeDemoPage({
             Un único árbol rara vez se usa solo en producción: <strong>Random Forest</strong> y{" "}
             <strong>gradient boosting</strong> combinan muchos árboles para reducir la varianza que hace
             inestable a un árbol individual, a costa de perder la interpretabilidad directa de un solo camino
-            de decisión. También se usa poda con validación cruzada en vez de un <code>maxDepth</code> fijo
-            elegido a mano. Ninguna de las dos cosas está implementada aquí — ver «Fuera de alcance» — porque el
-            objetivo de esta demo es mostrar CART en su forma más simple, no reemplazar una biblioteca de
-            producción.
+            de decisión. La sección <strong>Ensamble (bagging)</strong> de arriba implementa la parte de bagging
+            de esa idea — varios árboles sobre muestras bootstrap, combinados por voto mayoritario — sin
+            submuestreo de features (aquí solo hay dos, <code>x</code> e <code>y</code>) ni gradient boosting,
+            que sigue fuera de esta demo. También se usa poda con validación cruzada en vez de un{" "}
+            <code>maxDepth</code> fijo elegido a mano; esta implementación tampoco la incluye — ver «Fuera de
+            alcance» — porque el objetivo de esta demo es mostrar CART y bagging en su forma más simple, no
+            reemplazar una biblioteca de producción.
           </p>
           <p>
             Esta implementación reconstruye el árbol completo en cada cambio de parámetro, en el hilo principal

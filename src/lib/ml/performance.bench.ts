@@ -1,10 +1,17 @@
 import { bench, describe } from "vitest";
 import { MAX_BOUNDARY_RESOLUTION, computeDecisionBoundaryGrid } from "./knn";
 import { MAX_TREE_DEPTH, buildDecisionTree } from "./decision-tree";
-import { MAX_ITERATIONS, runKMeans } from "./k-means";
+import { MAX_ITERATIONS, computeElbowCurve, runKMeans, runKMeansMultiStart } from "./k-means";
 import { GRADIENT_DESCENT_MAX_ITERATIONS, runGradientDescent } from "./linear-regression";
 import { buildCorpus, rankDocuments } from "./tfidf";
-import { decisionTreeFixture, kMeansFixture, knnFixture, regressionFixture, tfidfFixture } from "./performance-fixtures";
+import {
+  decisionTreeFixture,
+  kMeansFixture,
+  kMeansMultiStartFixture,
+  knnFixture,
+  regressionFixture,
+  tfidfFixture,
+} from "./performance-fixtures";
 
 /**
  * Converts the ad hoc `performance.now()` benchmark from minifase 2.8 (see
@@ -47,6 +54,32 @@ describe("decision tree build (360 points, max depth)", () => {
 describe("k-means full run (360 points, k=6, up to 100 iterations)", () => {
   bench("runKMeans", () => {
     runKMeans(kMeansFixture.points, kMeansFixture.initialCentroids, kMeansFixture.params.k, MAX_ITERATIONS);
+  });
+});
+
+describe("k-means n_init=10 (360 points, k=6, up to 100 iterations each)", () => {
+  bench("runKMeansMultiStart", () => {
+    runKMeansMultiStart(
+      kMeansMultiStartFixture.points,
+      kMeansMultiStartFixture.params.k,
+      kMeansMultiStartFixture.params.seed,
+      kMeansMultiStartFixture.params.init,
+      kMeansMultiStartFixture.params.nInit,
+      MAX_ITERATIONS,
+    );
+  });
+});
+
+describe("k-means elbow curve (360 points, k=1..6, n_init=10)", () => {
+  bench("computeElbowCurve", () => {
+    computeElbowCurve(
+      kMeansMultiStartFixture.points,
+      kMeansMultiStartFixture.kValues,
+      kMeansMultiStartFixture.params.seed,
+      kMeansMultiStartFixture.params.init,
+      kMeansMultiStartFixture.params.nInit,
+      MAX_ITERATIONS,
+    );
   });
 });
 

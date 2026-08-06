@@ -53,9 +53,10 @@ export function KMeansDemoPage({
           </p>
           <p>
             <strong>Elegir k</strong> es una decisión externa al algoritmo: K-Means no puede determinarlo por
-            sí mismo. En la práctica se prueban varios valores y se compara la inercia resultante (el método
-            del codo) o métricas como el índice de silueta — ninguna de las dos está implementada aquí; ver
-            «Fuera de alcance».
+            sí mismo. En la práctica se prueban varios valores y se compara la inercia resultante — el
+            gráfico «Método del codo» de esta demo hace justo eso, barriendo <code>k</code> sobre el mismo
+            dataset — o se usan métricas como el índice de silueta, que esta demo no implementa (ver
+            «Fuera de alcance»).
           </p>
         </ExplainerBlock>
       }
@@ -106,11 +107,13 @@ export function KMeansDemoPage({
         <ExplainerBlock title="De experimento a producción">
           <p>
             Un pipeline de producción normalmente ejecuta K-Means con varias inicializaciones distintas y se
-            queda con la de menor inercia (lo que scikit-learn llama <code>n_init</code>), en vez de una sola
-            corrida como esta demo. También suele elegir <code>k</code> con el método del codo o el índice de
-            silueta, ninguno de los dos implementado aquí — ver «Fuera de alcance». Para datasets grandes,
-            variantes como Mini-Batch K-Means actualizan los centroides sobre muestras en vez del dataset
-            completo, y para clusters no convexos suele preferirse DBSCAN o clustering espectral en su lugar.
+            queda con la de menor inercia — lo que scikit-learn llama <code>n_init</code> — en vez de una sola
+            corrida; esta demo lo ofrece como opción (acotado a 10 inicializaciones, con seeds derivadas
+            determinísticamente de la seed base, nunca aleatoriedad real). También suele elegir <code>k</code>{" "}
+            con el método del codo — también disponible aquí — o el índice de silueta, que esta demo no
+            implementa — ver «Fuera de alcance». Para datasets grandes, variantes como Mini-Batch K-Means
+            actualizan los centroides sobre muestras en vez del dataset completo, y para clusters no convexos
+            suele preferirse DBSCAN o clustering espectral en su lugar.
           </p>
           <p>
             Esta implementación reconstruye la ejecución completa en el navegador, en el hilo principal. Con

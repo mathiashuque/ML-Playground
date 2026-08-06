@@ -43,6 +43,23 @@ export const demos: Demo[] = [
     featured: false,
   },
   {
+    slug: "regresion-logistica",
+    name: "Regresión logística",
+    shortDescription:
+      "Ajusta una frontera lineal que separa dos clases y observa cómo evoluciona la log-loss.",
+    category: "clasificacion",
+    difficulty: "intermedio",
+    learningType: "supervisado",
+    status: "disponible",
+    relatedConcepts: [
+      "función sigmoide",
+      "log-loss",
+      "descenso de gradiente",
+      "escalado de features",
+    ],
+    featured: false,
+  },
+  {
     slug: "k-means",
     name: "K-Means",
     shortDescription:

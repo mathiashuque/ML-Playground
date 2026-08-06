@@ -1,18 +1,24 @@
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_COMPARE,
+  DEFAULT_ENSEMBLE,
+  DEFAULT_ENSEMBLE_SEED,
   DEFAULT_MAX_DEPTH,
   DEFAULT_MIN_SAMPLES_SPLIT,
+  DEFAULT_N_TREES,
   DEFAULT_POINTS_PER_GROUP,
   DEFAULT_PRESET,
   DEFAULT_QUERY_X,
   DEFAULT_QUERY_Y,
   DEFAULT_SEED,
   DEFAULT_SPREAD,
+  ENSEMBLE_SEED_MAX,
   MAX_DEPTH_MAX,
   MAX_DEPTH_MIN,
   MIN_SAMPLES_SPLIT_MAX,
   MIN_SAMPLES_SPLIT_MIN,
+  N_TREES_SLIDER_MAX,
+  N_TREES_SLIDER_MIN,
   POINTS_PER_GROUP_MAX,
   POINTS_PER_GROUP_MIN,
   QUERY_MAX,
@@ -20,8 +26,11 @@ import {
   SPREAD_MAX,
   parseCompare,
   parseDecisionTreeParams,
+  parseEnsemble,
+  parseEnsembleSeed,
   parseMaxDepth,
   parseMinSamplesSplit,
+  parseNTrees,
   parsePointsPerGroup,
   parsePreset,
   parseQueryX,
@@ -103,10 +112,36 @@ describe("parseCompare", () => {
   });
 });
 
+describe("parseEnsemble", () => {
+  it("is only true for the exact literal '1'", () => {
+    expect(parseEnsemble("1")).toBe(true);
+    expect(parseEnsemble("true")).toBe(false);
+    expect(parseEnsemble(null)).toBe(DEFAULT_ENSEMBLE);
+    expect(parseEnsemble(undefined)).toBe(DEFAULT_ENSEMBLE);
+  });
+});
+
+describe("parseEnsembleSeed", () => {
+  it("falls back to the default and clamps to [ENSEMBLE_SEED_MIN, ENSEMBLE_SEED_MAX]", () => {
+    expect(parseEnsembleSeed(null)).toBe(DEFAULT_ENSEMBLE_SEED);
+    expect(parseEnsembleSeed("abc")).toBe(DEFAULT_ENSEMBLE_SEED);
+    expect(parseEnsembleSeed("999999")).toBe(ENSEMBLE_SEED_MAX);
+  });
+});
+
+describe("parseNTrees", () => {
+  it("falls back to the default and clamps to [N_TREES_SLIDER_MIN, N_TREES_SLIDER_MAX]", () => {
+    expect(parseNTrees(null)).toBe(DEFAULT_N_TREES);
+    expect(parseNTrees("0")).toBe(N_TREES_SLIDER_MIN);
+    expect(parseNTrees("999")).toBe(N_TREES_SLIDER_MAX);
+    expect(parseNTrees("7")).toBe(7);
+  });
+});
+
 describe("parseDecisionTreeParams / serializeDecisionTreeParams", () => {
   it("round-trips a full set of params through the URL", () => {
     const current = new URLSearchParams(
-      "seed=7&preset=circles&pointsPerGroup=60&spread=2&maxDepth=5&minSamplesSplit=6&queryX=1.5&queryY=-2.5&compare=1",
+      "seed=7&preset=circles&pointsPerGroup=60&spread=2&maxDepth=5&minSamplesSplit=6&queryX=1.5&queryY=-2.5&compare=1&ensemble=1&ensembleSeed=3&nTrees=11",
     );
     const parsed = parseDecisionTreeParams(current);
     expect(parsed).toEqual({
@@ -119,6 +154,9 @@ describe("parseDecisionTreeParams / serializeDecisionTreeParams", () => {
       queryX: 1.5,
       queryY: -2.5,
       compare: true,
+      ensemble: true,
+      ensembleSeed: 3,
+      nTrees: 11,
     });
   });
 
@@ -133,6 +171,9 @@ describe("parseDecisionTreeParams / serializeDecisionTreeParams", () => {
       queryX: DEFAULT_QUERY_X,
       queryY: DEFAULT_QUERY_Y,
       compare: DEFAULT_COMPARE,
+      ensemble: DEFAULT_ENSEMBLE,
+      ensembleSeed: DEFAULT_ENSEMBLE_SEED,
+      nTrees: DEFAULT_N_TREES,
     });
   });
 
@@ -155,6 +196,9 @@ describe("parseDecisionTreeParams / serializeDecisionTreeParams", () => {
       queryX: -1,
       queryY: 2,
       compare: true,
+      ensemble: true,
+      ensembleSeed: 5,
+      nTrees: 13,
     });
     const params = new URLSearchParams(serialized.slice(1));
 
@@ -168,6 +212,9 @@ describe("parseDecisionTreeParams / serializeDecisionTreeParams", () => {
       queryX: -1,
       queryY: 2,
       compare: true,
+      ensemble: true,
+      ensembleSeed: 5,
+      nTrees: 13,
     });
     expect(params.get("view")).toBe("compact");
   });

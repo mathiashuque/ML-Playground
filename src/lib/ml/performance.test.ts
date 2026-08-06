@@ -1,10 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { MAX_BOUNDARY_RESOLUTION, computeDecisionBoundaryGrid } from "./knn";
 import { MAX_TREE_DEPTH, buildDecisionTree } from "./decision-tree";
-import { MAX_ITERATIONS, runKMeans } from "./k-means";
+import { MAX_ITERATIONS, computeElbowCurve, runKMeans, runKMeansMultiStart } from "./k-means";
 import { GRADIENT_DESCENT_MAX_ITERATIONS, runGradientDescent } from "./linear-regression";
 import { buildCorpus, rankDocuments } from "./tfidf";
-import { decisionTreeFixture, kMeansFixture, knnFixture, regressionFixture, tfidfFixture } from "./performance-fixtures";
+import {
+  decisionTreeFixture,
+  kMeansFixture,
+  kMeansMultiStartFixture,
+  knnFixture,
+  regressionFixture,
+  tfidfFixture,
+} from "./performance-fixtures";
 
 /**
  * Performance regression gate. `/engineering` records the numbers this is
@@ -15,6 +22,8 @@ import { decisionTreeFixture, kMeansFixture, knnFixture, regressionFixture, tfid
  *   - KNN decision boundary (360 pts, 80x80 grid): ≈275 ms
  *   - Decision tree build (360 pts, max depth 10): ≈8 ms
  *   - K-means full run (360 pts, k=6, ≤100 iters):  ≈2 ms
+ *   - K-means n_init=10 (360 pts, k=6, ≤100 iters each): ≈9 ms
+ *   - K-means elbow curve (360 pts, k=1..6, n_init=10):   ≈28 ms
  *   - Gradient descent (60 pts, 500 iters):         <1 ms
  *   - TF-IDF corpus + ranking (6 docs, 240 chars):  ≈5 ms
  *
@@ -52,6 +61,32 @@ describe("performance thresholds (max-config inputs, see /engineering)", () => {
     const start = performance.now();
     runKMeans(kMeansFixture.points, kMeansFixture.initialCentroids, kMeansFixture.params.k, MAX_ITERATIONS);
     expect(performance.now() - start).toBeLessThan(100);
+  });
+
+  it("k-means n_init=10 stays within an order of magnitude of ~9ms", () => {
+    const start = performance.now();
+    runKMeansMultiStart(
+      kMeansMultiStartFixture.points,
+      kMeansMultiStartFixture.params.k,
+      kMeansMultiStartFixture.params.seed,
+      kMeansMultiStartFixture.params.init,
+      kMeansMultiStartFixture.params.nInit,
+      MAX_ITERATIONS,
+    );
+    expect(performance.now() - start).toBeLessThan(500);
+  });
+
+  it("k-means elbow curve (k=1..6, n_init=10) stays within an order of magnitude of ~28ms", () => {
+    const start = performance.now();
+    computeElbowCurve(
+      kMeansMultiStartFixture.points,
+      kMeansMultiStartFixture.kValues,
+      kMeansMultiStartFixture.params.seed,
+      kMeansMultiStartFixture.params.init,
+      kMeansMultiStartFixture.params.nInit,
+      MAX_ITERATIONS,
+    );
+    expect(performance.now() - start).toBeLessThan(1000);
   });
 
   it("regression gradient descent stays within an order of magnitude of <1ms", () => {

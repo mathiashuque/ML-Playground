@@ -1,12 +1,17 @@
 import { describe, expect, it } from "vitest";
 import {
   CONVERGENCE_THRESHOLD,
+  MAX_ELBOW_K_COUNT,
   MAX_ITERATIONS,
+  MAX_N_INIT,
   assignPoints,
+  computeElbowCurve,
   computeInertia,
+  deriveInitSeeds,
   initializeCentroids,
   maxCentroidShift,
   runKMeans,
+  runKMeansMultiStart,
   updateCentroids,
 } from "./k-means";
 import type { Point2D } from "./point";
@@ -289,5 +294,136 @@ describe("CONVERGENCE_THRESHOLD", () => {
   it("is a small positive number", () => {
     expect(CONVERGENCE_THRESHOLD).toBeGreaterThan(0);
     expect(CONVERGENCE_THRESHOLD).toBeLessThan(0.01);
+  });
+});
+
+describe("deriveInitSeeds", () => {
+  it("returns `count` seeds, offset 0 equal to the original seed", () => {
+    expect(deriveInitSeeds(42, 4)).toEqual([42, 43, 44, 45]);
+  });
+
+  it("returns distinct seeds for distinct offsets", () => {
+    const seeds = deriveInitSeeds(7, 5);
+    expect(new Set(seeds).size).toBe(5);
+  });
+
+  it("returns exactly [seed] for count=1, matching the pre-existing single-run behavior", () => {
+    expect(deriveInitSeeds(99, 1)).toEqual([99]);
+  });
+});
+
+describe("runKMeansMultiStart", () => {
+  // Four tight, far-apart 2-point clusters. With k=2 and Forgy ("random")
+  // initialization, which pair of clusters gets picked as the two starting
+  // centroids determines the final partition and its inertia: some seeds
+  // draw two centroids from the *same* cluster pair (a much worse local
+  // optimum after convergence) while others draw one from each side, so
+  // this dataset is deliberately sensitive to the initial draw — the exact
+  // failure mode `n_init` exists to mitigate.
+  const points: Point2D[] = [
+    { x: 0, y: 0 },
+    { x: 0.1, y: 0 },
+    { x: 0, y: 20 },
+    { x: 0.1, y: 20 },
+    { x: 20, y: 0 },
+    { x: 20.1, y: 0 },
+    { x: 20, y: 20 },
+    { x: 20.1, y: 20 },
+  ];
+  const k = 2;
+  const seed = 1;
+  const nInit = 6;
+
+  it("picks the run with strictly lowest final inertia among the n_init candidates", () => {
+    const multiStart = runKMeansMultiStart(points, k, seed, "random", nInit, MAX_ITERATIONS);
+
+    // Recompute every candidate independently via the already-tested
+    // primitives (deriveInitSeeds + initializeCentroids + runKMeans) and
+    // confirm multi-start's pick really is the minimum among them.
+    const seeds = deriveInitSeeds(seed, nInit);
+    const candidateFinalInertias = seeds.map((candidateSeed) => {
+      const centroids = initializeCentroids(points, k, candidateSeed, "random");
+      const result = runKMeans(points, centroids, k, MAX_ITERATIONS);
+      return result.inertiaHistory[result.inertiaHistory.length - 1];
+    });
+
+    const expectedBestInertia = Math.min(...candidateFinalInertias);
+    const actualFinalInertia = multiStart.inertiaHistory[multiStart.inertiaHistory.length - 1];
+
+    expect(actualFinalInertia).toBeCloseTo(expectedBestInertia, 10);
+    expect(multiStart.candidateFinalInertias).toEqual(candidateFinalInertias);
+    // This dataset is constructed so not every seed converges to the same
+    // optimum — otherwise the "picks the lowest" logic would be untested.
+    expect(Math.max(...candidateFinalInertias)).toBeGreaterThan(expectedBestInertia + 1);
+  });
+
+  it("n_init=1 reproduces the pre-existing single-run result exactly", () => {
+    const multiStart = runKMeansMultiStart(points, k, seed, "random", 1, MAX_ITERATIONS);
+    const centroids = initializeCentroids(points, k, seed, "random");
+    const single = runKMeans(points, centroids, k, MAX_ITERATIONS);
+
+    expect(multiStart.centroids).toEqual(single.centroids);
+    expect(multiStart.assignments).toEqual(single.assignments);
+    expect(multiStart.seed).toBe(seed);
+  });
+
+  it("is deterministic: the same seed always picks the same winner", () => {
+    const first = runKMeansMultiStart(points, k, seed, "random", nInit, MAX_ITERATIONS);
+    const second = runKMeansMultiStart(points, k, seed, "random", nInit, MAX_ITERATIONS);
+    expect(second).toEqual(first);
+  });
+
+  it("rejects nInit outside [1, MAX_N_INIT]", () => {
+    expect(() => runKMeansMultiStart(points, k, seed, "random", 0, MAX_ITERATIONS)).toThrow(RangeError);
+    expect(() => runKMeansMultiStart(points, k, seed, "random", MAX_N_INIT + 1, MAX_ITERATIONS)).toThrow(
+      RangeError,
+    );
+  });
+});
+
+describe("computeElbowCurve", () => {
+  // Three tight, far-apart clusters — a textbook case for the elbow method:
+  // inertia should fall sharply from k=1 through k=3 (each new centroid
+  // splits off a genuinely distinct group) and then flatten from k=3
+  // onward (extra centroids can only subdivide already-tight clusters, a
+  // much smaller inertia reduction).
+  function makeCluster(cx: number, cy: number): Point2D[] {
+    return [
+      { x: cx, y: cy },
+      { x: cx + 0.05, y: cy },
+      { x: cx, y: cy + 0.05 },
+      { x: cx - 0.05, y: cy },
+    ];
+  }
+  const points: Point2D[] = [...makeCluster(0, 0), ...makeCluster(50, 0), ...makeCluster(25, 50)];
+
+  it("is monotonically non-increasing and shows a sharp drop through k=3 then flattens", () => {
+    const curve = computeElbowCurve(points, [1, 2, 3, 4, 5], 42, "kmeans++", 5, MAX_ITERATIONS);
+    expect(curve.map((p) => p.k)).toEqual([1, 2, 3, 4, 5]);
+
+    for (let i = 1; i < curve.length; i++) {
+      expect(curve[i].inertia).toBeLessThanOrEqual(curve[i - 1].inertia + 1e-9);
+    }
+
+    const dropBeforeTrueK = curve[0].inertia - curve[2].inertia; // k=1 -> k=3
+    const dropAfterTrueK = curve[2].inertia - curve[4].inertia; // k=3 -> k=5
+    expect(dropAfterTrueK).toBeLessThan(dropBeforeTrueK * 0.05);
+  });
+
+  it("deduplicates and sorts k values regardless of input order", () => {
+    const curve = computeElbowCurve(points, [3, 1, 3, 2], 42, "kmeans++", 3, MAX_ITERATIONS);
+    expect(curve.map((p) => p.k)).toEqual([1, 2, 3]);
+  });
+
+  it("is deterministic for the same inputs", () => {
+    const first = computeElbowCurve(points, [1, 2, 3], 42, "kmeans++", 4, MAX_ITERATIONS);
+    const second = computeElbowCurve(points, [1, 2, 3], 42, "kmeans++", 4, MAX_ITERATIONS);
+    expect(second).toEqual(first);
+  });
+
+  it("rejects an empty k list and more k values than MAX_ELBOW_K_COUNT", () => {
+    expect(() => computeElbowCurve(points, [], 42, "kmeans++", 1, MAX_ITERATIONS)).toThrow(RangeError);
+    const tooMany = Array.from({ length: MAX_ELBOW_K_COUNT + 1 }, (_, i) => i + 1);
+    expect(() => computeElbowCurve(points, tooMany, 42, "kmeans++", 1, MAX_ITERATIONS)).toThrow(RangeError);
   });
 });

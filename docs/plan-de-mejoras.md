@@ -144,31 +144,69 @@ noción de "coinciden" con los otros dos), no por decisión en contra. ADR
 0014 documenta ambos patrones. Detalle completo en el reporte de esa
 minifase.
 
-## 5. Profundidad algorítmica (candidatas para una futura fase, no para ahora)
+## 5. Profundidad algorítmica
 
-- **Curvas ROC/PR** en fundamentos, además de la matriz de confusión ya
-  implementada — el módulo de métricas ya calcula precision/recall/F1 por
-  umbral implícito; graficar esa curva es una extensión, no un algoritmo
-  nuevo.
-- **Regresión logística** como demo de clasificación lineal, complementando
-  KNN (no paramétrico) y el árbol (basado en reglas) con un tercer enfoque.
-- **Un ensamble simple** (bagging o un Random Forest pequeño) sobre la misma
-  infraestructura del árbol de decisión existente, mostrando por qué reduce
-  varianza frente a un único árbol.
-- **`n_init` y elección de `k`** en K-Means (método del codo o silueta),
-  hoy explícitamente fuera de alcance (ver `/engineering`, "Límites
-  actuales").
+**Ejecutados** (minifase 3.6, `prompts/03.6-profundidad-algoritmica.md`,
+2026-08-06) los cuatro ítems, completos.
+
+- **Curvas ROC/PR** en fundamentos: `src/lib/ml/classification-metrics.ts`
+  gana `confusionAtThreshold`, `distinctThresholds`, `rocCurve`/`prCurve` y
+  `rocAuc`/`prAuc` (regla del trapecio), reutilizando `precision`/`recall`/
+  `specificity` existentes en vez de duplicar la aritmética. Como el módulo
+  de fundamentos solo tenía una matriz de confusión agregada (sin scores por
+  muestra), `buildPresetScoredSamples` sintetiza puntuaciones seedeadas que
+  se reducen exactamente al preset elegido al umbral 0.5, para que la curva
+  sea consistente con la matriz ya mostrada. Nuevo módulo
+  `roc-pr-module.tsx`/`roc-pr-chart.tsx` en la demo de fundamentos, sobre
+  `ChartFrame`.
+- **Regresión logística**: nueva demo en `/demos/regresion-logistica`
+  (`status: "disponible"`), descenso de gradiente sobre log-loss en
+  `src/lib/ml/logistic-regression.ts`. Deliberadamente no comparte código de
+  bajo nivel con `linear-regression.ts` — mismo patrón (`step`/`evaluate`/
+  `run`, mismas constantes de convergencia) pero gradientes distintos, ya
+  que el squashing sigmoide es justo el concepto pedagógico que la demo
+  enseña; solo reutiliza `ConfusionCounts` y las métricas de clasificación.
+  Dataset con casos degenerados (separación lineal perfecta, una sola
+  clase), reproducible por URL, con contenido educativo de trade-offs frente
+  a KNN y árbol de decisión.
+- **Ensamble (bagging)** sobre el árbol de decisión: nueva sección dentro de
+  la demo existente (`/demos/arbol-decision`), no una demo separada —
+  reutiliza el mismo dataset/punto de consulta y solo añade dos parámetros
+  de URL (`nTrees`, `ensembleSeed`) sobre el contrato existente, sin romper
+  compatibilidad. `src/lib/ml/decision-tree-ensemble.ts` hace bootstrap
+  determinista y muestreo de frontera por grid (a diferencia de los
+  rectángulos exactos del árbol único) sin modificar el contrato de
+  `buildDecisionTree`. Visualiza dos árboles individuales sobre bootstraps
+  distintos junto al ensamble agregado para mostrar la reducción de
+  varianza. Medido: construir 25 árboles (el máximo) sobre 360 puntos tarda
+  ~43 ms.
+- **`n_init` y método del codo** en K-Means: `runKMeansMultiStart` corre
+  hasta `MAX_N_INIT = 10` inicializaciones con semillas derivadas
+  determinísticamente de la semilla única de la demo y se queda con la de
+  menor inercia; `computeElbowCurve` barre varios `k` sobre el mismo
+  dataset. Medido en el peor caso (360 puntos): `n_init=10` ≈ 9 ms; barrido
+  del codo `k=1..6` × `n_init=10` ≈ 28 ms — ambos muy por debajo de
+  cualquier umbral de jank, así que `MAX_ITERATIONS` no necesitó cambiar.
+
+Detalle completo (decisiones de diseño, cobertura de tests, mediciones) en
+el reporte de esa minifase.
 
 ## 6. Infraestructura y experiencia de contribución
 
-- **`CONTRIBUTING.md`.** El README ya documenta "Cómo añadir una demo", pero
-  un archivo dedicado con convenciones de commits, cómo correr la suite E2E
-  localmente (incluida la limitación de Chromium-only) y cómo se decide un
-  ADR bajaría la fricción para quien llegue al repo por primera vez.
-- **Changelog visible.** No hay ningún registro legible de qué cambió entre
-  fases más allá del historial de git; un `CHANGELOG.md` corto, actualizado
-  por fase, sería útil para un visitante de portfolio que quiera ver
-  progreso sin leer commits.
+**Ejecutada** (minifase 3.7, `prompts/03.7-infraestructura-devex.md`,
+2026-08-06). `CONTRIBUTING.md` documenta la convención de commits real (mayormente
+`feat:`/`fix:`/`test:`/`docs:`/`chore:` estilo Conventional Commits, con nota
+de que un puñado de commits tempranos de la Fase 2 no llevan prefijo), cómo
+correr la suite E2E localmente incluida la limitación de Chromium-only
+(ADR 0007, todavía vigente — sigue sin `sudo` en este entorno; ADR 0008
+solo cambió qué corre en CI) y cómo se decide y redacta un ADR, enlazando a
+"Cómo añadir una demo" del README en vez de duplicarla. `CHANGELOG.md`
+agrupa por fase (no por versión semántica, decisión explícita documentada
+en el propio archivo) con entradas retroactivas para la Fase 1 y la Fase 2
+reconstruidas de `git log` y del README, ya que los prompts `01`/`02`/`02.1`
+a `02.8` que menciona el prompt de esta minifase no existen en este repo —
+solo los de la Fase 3 sí. Minifase puramente documental, sin cambios de
+código de producto.
 
 ## Fuera de alcance por decisión explícita, no por olvido
 

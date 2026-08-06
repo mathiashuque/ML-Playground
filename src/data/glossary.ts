@@ -64,6 +64,10 @@ const DEFINITIONS: Record<string, string> = {
     "Técnica para estimar qué tan bien generaliza un modelo dividiendo los datos en varios subconjuntos y rotando cuál se usa como test, en vez de depender de una sola partición train/test.",
   métricas:
     "Números que resumen el desempeño de un modelo de clasificación a partir de la matriz de confusión — accuracy, precision, recall, F1, entre otras — cada una sensible a un tipo distinto de error.",
+  "función sigmoide":
+    "Función que comprime cualquier número real al intervalo (0, 1), con forma de S: σ(z) = 1 / (1 + e⁻ᶻ). La regresión logística la usa para convertir una combinación lineal de features en una probabilidad.",
+  "log-loss":
+    "Entropía cruzada binaria: función de pérdida para clasificación que penaliza con más fuerza una predicción confiada y equivocada que una insegura y equivocada. La regresión logística la minimiza por descenso de gradiente.",
 };
 
 const uniqueTerms = Array.from(new Set(demos.flatMap((demo) => demo.relatedConcepts))).sort((a, b) =>

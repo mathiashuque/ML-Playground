@@ -28,11 +28,15 @@ completas:
 - **K-Means** con Lloyd's algorithm propio (fases de asignación y
   actualización observables por separado, inicialización aleatoria o
   k-means++, resolución explícita de clusters vacíos, límite de iteraciones),
-  datasets de blobs, círculos concéntricos y blobs con outliers, controles de
-  reproducción (iniciar/pausar, medio paso, una iteración, hasta terminar,
-  reiniciar) que respetan `prefers-reduced-motion`, gráfico de inercia por
-  asignación y casos educativos de buen ajuste, mala correspondencia sobre
-  círculos, sensibilidad a outliers y sensibilidad a inicialización;
+  `n_init` (varias inicializaciones deterministas, se conserva la de menor
+  inercia final) y una visualización del método del codo (inercia final vs.
+  `k`) para ayudar a elegir `k`, datasets de blobs, círculos concéntricos y
+  blobs con outliers, controles de reproducción (iniciar/pausar, medio paso,
+  una iteración, hasta terminar, reiniciar) que respetan
+  `prefers-reduced-motion`, gráfico de inercia por asignación y casos
+  educativos de buen ajuste, mala correspondencia sobre círculos,
+  sensibilidad a outliers, sensibilidad a inicialización y cómo `n_init`
+  la mitiga;
 - **TF-IDF y similitud del coseno** con un pipeline léxico propio
   (normalización Unicode, tokenización, TF, IDF suavizado, vector TF-IDF,
   similitud del coseno y ranking con desempate determinista), tres ejemplos
@@ -240,17 +244,24 @@ docs/
   calculados recorriendo el árbol, no una cuadrícula muestreada como la
   frontera de KNN.
 - K-Means (`src/lib/ml/k-means.ts`) implementa Lloyd's algorithm clásico, sin
-  mini-batch ni elección automática de `k` (método del codo o silueta). La
-  inicialización aleatoria (Forgy) es la opción por defecto a propósito —
-  sensible a una mala inicialización, que es justo el caso educativo que la
-  demo quiere mostrar — con k-means++ disponible como alternativa más
-  robusta. Un cluster que se queda sin puntos se reubica de forma explícita
-  y determinista en el punto peor representado por su propio centroide, en
-  vez de dividir por cero. `k` está acotado por `CATEGORY_STYLE_COUNT` en
-  `src/lib/ml/palette.ts` (las combinaciones de color y forma de la paleta),
-  no por el tamaño del dataset generado; si `k` supera la cantidad de puntos,
-  la demo entra en un estado de error recuperable en vez de ejecutar un
-  clustering degenerado en silencio.
+  mini-batch ni índice de silueta. La inicialización aleatoria (Forgy) es la
+  opción por defecto a propósito — sensible a una mala inicialización, que es
+  justo el caso educativo que la demo quiere mostrar — con k-means++
+  disponible como alternativa más robusta. Un cluster que se queda sin puntos
+  se reubica de forma explícita y determinista en el punto peor representado
+  por su propio centroide, en vez de dividir por cero. `k` está acotado por
+  `CATEGORY_STYLE_COUNT` en `src/lib/ml/palette.ts` (las combinaciones de
+  color y forma de la paleta), no por el tamaño del dataset generado; si `k`
+  supera la cantidad de puntos, la demo entra en un estado de error
+  recuperable en vez de ejecutar un clustering degenerado en silencio.
+  `n_init` (`runKMeansMultiStart`) corre varias inicializaciones — seeds
+  derivadas determinísticamente de la seed base vía `deriveInitSeeds`, nunca
+  `Math.random` — y conserva la de menor inercia final, acotado a
+  `MAX_N_INIT = 10` (medido: ≈9ms en el peor caso alcanzable desde la UI, ver
+  `performance.test.ts`). El método del codo (`computeElbowCurve`) barre
+  `k` de `K_MIN` a `K_MAX` sobre el mismo dataset/seed/`n_init` y grafica la
+  inercia final de cada uno (≈28ms en el peor caso medido); no implementa el
+  índice de silueta como alternativa.
 - TF-IDF (`src/lib/ml/tfidf.ts`) es un pipeline puramente léxico: sin
   stemming, lematización ni eliminación de stopwords, e IDF usa la variante
   suavizada de scikit-learn (`ln((1+N)/(1+df))+1`) para que nunca llegue a 0
