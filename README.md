@@ -167,8 +167,12 @@ docs/
   toggle de tema (claro/oscuro/sistema, `aria-pressed`, persistencia en
   `localStorage`, ADR 0009), deshacer con Ctrl/Cmd+Z en las tres superficies
   editables (un paso por edición confirmada, no por pulsación de tecla,
-  ADR 0011), exportar CSV en KNN/TF-IDF/fundamentos (ADR 0012) y el preset
-  real de Iris en KNN (ADR 0013).
+  ADR 0011), exportar CSV en KNN/TF-IDF/fundamentos (ADR 0012), el preset
+  real de Iris en KNN (ADR 0013), la consistencia entre `relatedConcepts` y
+  el glosario, y el modo comparación KNN/árbol de decisión — dataset
+  compartido bit-idéntico al de cada demo individual, hiperparámetros de
+  cada algoritmo bajo su propia clave de URL sin colisionar entre sí
+  (ADR 0014).
 - Vitest cubre unit e interaction testing sin descargar navegadores.
   `npm run test:coverage` genera un reporte de cobertura (`@vitest/coverage-v8`,
   texto en consola + HTML en `coverage/`); no hay un umbral mínimo forzado,

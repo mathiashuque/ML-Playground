@@ -126,18 +126,23 @@ vecinos de KNN, el ranking de TF-IDF y las métricas de fundamentos, generado
 en cliente (ADR 0012). KNN gana un tercer preset, `iris`: el dataset real de
 Fisher (1936), 150 flores reales, reproducible con solo `preset=iris` en la
 URL (ADR 0013) — árbol de decisión y K-Means quedan sin él por presupuesto
-de esta minifase, no por decisión en contra. Modo comparación y glosario
-cruzado (los dos ítems restantes de esta sección) son la minifase 3.5.
-Detalle completo en el reporte de esa minifase.
+de esta minifase, no por decisión en contra.
 
-- **Modo comparación entre demos.** `PROJECT_IDEAS.md` ya prevé esto para una
-  "Fase 3". Con KNN, árbol de decisión y K-Means compartiendo el mismo tipo
-  de dataset sintético (blobs 2D), correr dos algoritmos lado a lado sobre el
-  mismo dataset sería una extensión natural y con alto valor didáctico.
-- **Glosario cruzado.** `relatedConcepts` en `src/data/demos.ts` ya lista
-  términos por demo pero no enlazan a ninguna parte; una página de glosario
-  con anclas por término, enlazada desde esos tags, conectaría las seis
-  demos entre sí.
+**Ejecutados** (minifase 3.5, `prompts/03.5-producto-glosario-comparacion.md`,
+2026-08-06) los dos ítems restantes — glosario cruzado y modo comparación.
+`src/data/glossary.ts` deriva sus 21 términos directamente de
+`relatedConcepts` en vez de una lista mantenida a mano; `/glosario` define
+cada uno y enlaza a las demos que lo usan, y los tags de "Conceptos
+relacionados" en las seis demos enlazan de vuelta, con un test de
+consistencia en ambas direcciones. El modo comparación (`/comparar`) cubre
+un par — KNN vs. árbol de decisión, los dos clasificadores supervisados
+sobre el mismo tipo de dataset sintético — con un dataset compartido
+(mismo `seed`) verificado bit-idéntico al que generaría cada demo por
+separado, e hiperparámetros de cada algoritmo bajo su propia clave de URL.
+K-Means queda fuera por ser no supervisado (no comparte hiperparámetros ni
+noción de "coinciden" con los otros dos), no por decisión en contra. ADR
+0014 documenta ambos patrones. Detalle completo en el reporte de esa
+minifase.
 
 ## 5. Profundidad algorítmica (candidatas para una futura fase, no para ahora)
 

@@ -385,9 +385,33 @@ export default function EngineeringPage() {
         </p>
       </Section>
 
+      <Section title="Glosario y modo comparación">
+        <p>
+          <code>/glosario</code> deriva su lista de términos directamente de{" "}
+          <code>relatedConcepts</code> en <code>src/data/demos.ts</code> (21 términos
+          hoy), no de una lista mantenida a mano por separado; cada tag de
+          &ldquo;Conceptos relacionados&rdquo; en las seis demos enlaza a su ancla.{" "}
+          <code>src/data/glossary.test.ts</code> falla si un término se usa sin
+          definición o se define sin usarse. ADR 0014 documenta el patrón.
+        </p>
+        <p>
+          <code>/comparar</code> muestra KNN y el árbol de decisión lado a lado
+          sobre un único dataset sintético compartido — mismo <code>seed</code>,
+          para que la diferencia entre ambas fronteras de decisión sea el
+          algoritmo, no los datos. Es el único par disponible por ahora:
+          K-Means es no supervisado y no comparte hiperparámetros con
+          ninguno de los dos, así que extenderlo ahí no es solo repetir el
+          patrón (ADR 0014). Los hiperparámetros de cada algoritmo viven bajo
+          sus propias claves de URL (<code>knnK</code>, <code>treeMaxDepth</code>,
+          etc.) para no colisionar con las de <code>/demos/knn</code> o{" "}
+          <code>/demos/arbol-decision</code>.
+        </p>
+      </Section>
+
       <Section title="Límites actuales">
         <ul className="list-inside list-disc space-y-1">
           <li>Regresión lineal, KNN, árbol de decisión, K-Means, TF-IDF y fundamentos están disponibles.</li>
+          <li>El modo comparación solo cubre el par KNN / árbol de decisión; K-Means y las demás demos no lo tienen todavía.</li>
           <li>Los algoritmos son implementaciones educativas para datasets pequeños.</li>
           <li>KNN clasifica por fuerza bruta; un dataset grande necesitaría un índice espacial.</li>
           <li>El árbol de decisión no tiene poda ni ensambles (Random Forest, boosting): es CART de un solo árbol, acotado en profundidad.</li>

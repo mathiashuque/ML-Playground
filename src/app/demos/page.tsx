@@ -20,7 +20,10 @@ export default function DemosCatalogPage() {
           demo disponible ejecuta un algoritmo de ML real en el navegador,
           con su propio playground interactivo. Las demos marcadas como
           planificadas o próximamente todavía no implementan un algoritmo
-          real y se añadirán en fases posteriores.
+          real y se añadirán en fases posteriores.{" "}
+          <a className="text-accent" href="/comparar">
+            ¿Quieres ver dos algoritmos lado a lado sobre el mismo dataset? Prueba el modo comparación.
+          </a>
         </p>
       </header>
 

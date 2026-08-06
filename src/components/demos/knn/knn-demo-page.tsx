@@ -5,6 +5,7 @@ import { HelpTooltip } from "@/components/ui/help-tooltip";
 import { parseKnnParams } from "@/lib/params/knn-params";
 import { buildKnnDataset } from "@/lib/ml/knn-dataset";
 import { KnnPlayground } from "./knn-playground";
+import { RelatedConceptsList } from "@/components/demos/related-concepts-list";
 
 export function KnnDemoPage({
   demo,
@@ -24,7 +25,10 @@ export function KnnDemoPage({
           K-Nearest Neighbors clasifica un punto nuevo mirando a sus <code>k</code> vecinos más
           cercanos en el conjunto de entrenamiento y votando por la clase mayoritaria entre ellos.
           El dataset de esta demo es <strong>sintético</strong>: se genera con una semilla
-          determinista, no proviene de datos reales.
+          determinista, no proviene de datos reales.{" "}
+          <a className="text-accent" href="/comparar">
+            Comparar KNN contra el árbol de decisión sobre el mismo dataset →
+          </a>
         </p>
       }
       playground={<KnnPlayground initialParams={initialParams} initialTraining={initialTraining} />}
@@ -121,13 +125,7 @@ export function KnnDemoPage({
         </ExplainerBlock>
       }
       relatedConcepts={
-        <ul className="flex flex-wrap gap-2">
-          {demo.relatedConcepts.map((concept) => (
-            <li key={concept} className="border border-border px-3 py-1 text-sm text-muted-foreground">
-              {concept}
-            </li>
-          ))}
-        </ul>
+        <RelatedConceptsList concepts={demo.relatedConcepts} />
       }
       references={
         <ul className="list-inside list-disc space-y-1 text-sm text-muted-foreground">

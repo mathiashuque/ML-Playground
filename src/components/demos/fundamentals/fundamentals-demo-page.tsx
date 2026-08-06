@@ -6,6 +6,7 @@ import { HelpTooltip } from "@/components/ui/help-tooltip";
 import { parseFundamentalsParams } from "@/lib/params/fundamentals-params";
 import { buildFundamentalsDataset } from "@/lib/ml/fundamentals-dataset";
 import { FundamentalsPlayground } from "./fundamentals-playground";
+import { RelatedConceptsList } from "@/components/demos/related-concepts-list";
 
 export function FundamentalsDemoPage({
   demo,
@@ -124,13 +125,7 @@ export function FundamentalsDemoPage({
         </ExplainerBlock>
       }
       relatedConcepts={
-        <ul className="flex flex-wrap gap-2">
-          {demo.relatedConcepts.map((concept) => (
-            <li key={concept} className="border border-border px-3 py-1 text-sm text-muted-foreground">
-              {concept}
-            </li>
-          ))}
-        </ul>
+        <RelatedConceptsList concepts={demo.relatedConcepts} />
       }
       references={
         <ul className="list-inside list-disc space-y-1 text-sm text-muted-foreground">

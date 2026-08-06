@@ -5,6 +5,7 @@ import { HelpTooltip } from "@/components/ui/help-tooltip";
 import { parseDecisionTreeParams } from "@/lib/params/decision-tree-params";
 import { buildDecisionTreeDataset } from "@/lib/ml/decision-tree-dataset";
 import { DecisionTreePlayground } from "./decision-tree-playground";
+import { RelatedConceptsList } from "@/components/demos/related-concepts-list";
 
 export function DecisionTreeDemoPage({
   demo,
@@ -24,7 +25,10 @@ export function DecisionTreeDemoPage({
           Un árbol de decisión clasifica dividiendo el espacio de features en rectángulos, uno por cada
           pregunta del tipo <code>¿x ≤ umbral?</code> o <code>¿y ≤ umbral?</code>. Esta demo muestra el espacio
           dividido y la estructura del árbol lado a lado: cada rectángulo del gráfico es exactamente una hoja
-          del árbol. El dataset es <strong>sintético</strong>, generado con una semilla determinista.
+          del árbol. El dataset es <strong>sintético</strong>, generado con una semilla determinista.{" "}
+          <a className="text-accent" href="/comparar">
+            Comparar el árbol contra KNN sobre el mismo dataset →
+          </a>
         </p>
       }
       playground={<DecisionTreePlayground initialParams={initialParams} initialTraining={initialTraining} />}
@@ -133,13 +137,7 @@ export function DecisionTreeDemoPage({
         </ExplainerBlock>
       }
       relatedConcepts={
-        <ul className="flex flex-wrap gap-2">
-          {demo.relatedConcepts.map((concept) => (
-            <li key={concept} className="border border-border px-3 py-1 text-sm text-muted-foreground">
-              {concept}
-            </li>
-          ))}
-        </ul>
+        <RelatedConceptsList concepts={demo.relatedConcepts} />
       }
       references={
         <ul className="list-inside list-disc space-y-1 text-sm text-muted-foreground">
