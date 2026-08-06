@@ -50,6 +50,25 @@ export function generateOutliers(seed: number, count: number): Point2D[] {
   }));
 }
 
+/**
+ * Synthetic nonlinear dataset for the fundamentos under/overfitting module:
+ * `y = 2·sin(1.1x) + 0.4x + noise`, `x` uniform in `[-4, 4]`. Documented, not
+ * a decorative curve — a low-degree polynomial cannot follow the sine term
+ * (underfitting), a very high degree starts chasing the gaussian noise
+ * instead of the underlying wave (overfitting), and a mid degree balances
+ * both, which is exactly the contrast the module needs to show.
+ */
+export function generateWaveDataset(seed: number, count: number, noise: number): Point2D[] {
+  assertCount("count", count);
+  assertNoise("noise", noise);
+  const rng = createSeededRandom(seed);
+  return Array.from({ length: count }, () => {
+    const x = randomInRange(rng, -4, 4);
+    const y = 2 * Math.sin(1.1 * x) + 0.4 * x + randomGaussian(rng, 0, noise);
+    return { x, y };
+  });
+}
+
 export interface BlobsOptions {
   classCount: number;
   pointsPerClass: number;

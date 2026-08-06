@@ -7,9 +7,9 @@ Es un showcase de portfolio y un ejercicio de ingeniería de software aplicado a
 un producto concreto: arquitectura, accesibilidad, testing y CI. La visión
 completa está en [`PROJECT_IDEAS.md`](./PROJECT_IDEAS.md).
 
-## Estado actual (Fase 2 — base compartida, regresión lineal, KNN, árbol de decisión, K-Means y TF-IDF)
+## Estado actual (Fase 2 — base compartida, regresión lineal, KNN, árbol de decisión, K-Means, TF-IDF y fundamentos)
 
-El repositorio cuenta con una base reutilizable de ML y cinco experiencias
+El repositorio cuenta con una base reutilizable de ML y seis experiencias
 completas:
 
 - portada, navegación, footer y catálogo tipado con filtros;
@@ -41,14 +41,20 @@ completas:
   documentos editables dentro de límites estrictos, vocabulario y pesos por
   término inspeccionables, y una advertencia de privacidad visible porque la
   consulta viaja en la URL compartible;
-- dataset sintético y estado reproducible mediante URL en las cinco demos;
+- **Fundamentos**: partición train/validation/test reproducible sobre un
+  dataset sintético compartido con el módulo de overfitting (política de
+  redondeo documentada, tabla de muestras por partición), métricas de
+  clasificación (accuracy, precision, recall, F1, specificity) sobre una
+  matriz de confusión editable con elección de clase positiva y un preset
+  desbalanceado que muestra accuracy alta con recall pésimo en la clase
+  minoritaria, y un ajuste polinómico (ecuaciones normales propias, grado
+  acotado) que contrasta underfitting, buen balance y overfitting comparando
+  el error de entrenamiento y de validación de la misma partición;
+- dataset sintético y estado reproducible mediante URL en las seis demos;
 - primitivas puras para PRNG, datasets, partición, distancias, escalado,
   formatos y visualización;
 - componentes SVG compartidos con resumen textual, forma, color y leyenda;
 - página **Engineering**, ADRs, tests y CI.
-
-Fundamentos continúa **planificado**. Su página de detalle indica
-honestamente que todavía no hay una experiencia disponible.
 
 ## Stack
 
@@ -82,6 +88,7 @@ npm install
 | `npm run typecheck` | Ejecuta `tsc --noEmit`. |
 | `npm test` | Ejecuta Vitest una vez. |
 | `npm run test:watch` | Ejecuta Vitest en modo watch. |
+| `npm run test:e2e` | Ejecuta la suite E2E de Playwright contra una build de producción. |
 | `npm run audit:high` | Audita dependencias con severidad alta o superior. |
 
 ## Estructura principal
@@ -101,6 +108,7 @@ src/
       decision-tree/       # experiencia completa de árbol de decisión
       k-means/             # experiencia completa de K-Means
       tfidf/               # experiencia completa de TF-IDF
+      fundamentals/        # experiencia completa de fundamentos
       demo-shell.tsx
     layout/
     ui/
@@ -132,20 +140,36 @@ docs/
   conteos, TF, IDF suavizado sobre un corpus conocido con valores calculados
   a mano, vectores esperados, similitud del coseno idéntica/ortogonal/cero,
   ranking con desempate determinista, corpus y vocabulario vacíos, y el caso
-  de fallo léxico frente a semántico), métricas, dominios y schemas de URL,
-  incluidos casos vacíos, constantes, no finitos y límites.
+  de fallo léxico frente a semántico), métricas de clasificación (accuracy,
+  precision, recall, F1, specificity, matriz de confusión conocida, clase
+  positiva invertida, denominadores cero devueltos como estado explícito en
+  vez de `NaN`, el preset desbalanceado), el ajuste polinómico (recuperación
+  exacta de una recta y una cuadrática sin ruido, error explícito con menos
+  puntos que grado + 1 o con `x` degenerado, diagnóstico de under/overfitting
+  con umbrales documentados) y el dataset y la partición compartidos de
+  fundamentos, métricas, dominios y schemas de URL, incluidos casos vacíos,
+  constantes, no finitos y límites.
 - Los tests bajo `src/components/` verifican catálogo, registry, edición de
   puntos y del punto de consulta de KNN, interacción con hiperparámetros y
   comparación del árbol de decisión, estados de entrenamiento, timers,
   movimiento reducido y copia del enlace, la máquina de estados de K-Means
   (avanzar medio paso/una iteración/hasta terminar, pausar, reiniciar, error
-  recuperable por `k` excesivo, mensaje de cluster vacío resuelto), y TF-IDF
+  recuperable por `k` excesivo, mensaje de cluster vacío resuelto), TF-IDF
   (recálculo del ranking al cambiar la consulta, empates con consulta vacía,
   carga y restablecimiento de ejemplos, edición de documentos session-only,
-  límites de cantidad de documentos).
+  límites de cantidad de documentos), y fundamentos (validación de que los
+  porcentajes de partición sumen 100%, recálculo de la partición y de la URL,
+  cambio de preset de matriz y de clase positiva, edición de celdas con
+  estado indefinido explícito, cambio de grado del ajuste, y que cambiar la
+  seed regenera el dataset compartido por los módulos 1 y 3).
 - Vitest cubre unit e interaction testing sin descargar navegadores.
-  Playwright queda para una fase posterior con flujos E2E multi-navegador.
-- CI ejecuta auditoría, lint, typecheck, tests y build.
+- Playwright (`tests/e2e/`) cubre cuatro flujos E2E deterministas contra una
+  build de producción: catálogo → demo disponible → acción principal; cambiar
+  un control → abrir la URL resultante → recuperar el estado; iniciar y
+  pausar una simulación (K-Means); navegación por el menú móvil. Corre solo
+  en Chromium por una limitación del entorno de desarrollo, documentada en
+  ADR 0007.
+- CI ejecuta auditoría, lint, typecheck, tests, build y la suite E2E.
 
 ## Cómo añadir una demo
 
@@ -198,6 +222,20 @@ docs/
   posteriores (ADR 0005, extendiendo el mismo razonamiento de ADR 0004). La
   cantidad de documentos y su longitud están acotadas por `MIN_DOCUMENTS`,
   `MAX_DOCUMENTS` y `MAX_DOCUMENT_LENGTH` en el mismo módulo.
-- `repositoryUrl` en `src/lib/site-config.ts` sigue siendo un placeholder que
-  debe actualizarse antes de publicar.
+- Fundamentos (`src/lib/ml/classification-metrics.ts`,
+  `src/lib/ml/polynomial-fit.ts`, `src/lib/ml/fundamentals-dataset.ts`)
+  comparte un único dataset sintético entre el módulo de partición y el de
+  under/overfitting, así que cambiar la semilla o los porcentajes de split
+  afecta a ambos a la vez. El ajuste polinómico usa las ecuaciones normales
+  (educativo, no numéricamente robusto — ADR 0002) resueltas por eliminación
+  gaussiana con pivoteo parcial, acotado a `MAX_POLYNOMIAL_DEGREE`; un
+  sistema casi singular (por ejemplo, `x` repetido) se reporta como "no se
+  pudo calcular" en vez de devolver coeficientes inestables. El diagnóstico
+  de underfitting/balance/overfitting usa umbrales de R² documentados como
+  heurística pedagógica, no como test estadístico. Las métricas de
+  clasificación devuelven un estado `defined: false` explícito ante
+  denominadores cero, nunca `NaN`; la matriz de confusión editada a mano es
+  session-only (ADR 0006).
 - Los filtros del catálogo no se sincronizan con la URL.
+- Playwright corre solo con el proyecto `chromium` (ADR 0007); Firefox/WebKit
+  no están cubiertos.

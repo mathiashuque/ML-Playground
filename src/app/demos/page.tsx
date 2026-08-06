@@ -16,10 +16,11 @@ export default function DemosCatalogPage() {
           Catálogo de demos
         </h1>
         <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">
-          Filtra por categoría y nivel para encontrar la demo adecuada. Las
-          demos marcadas como planificadas o próximamente todavía no
-          implementan un algoritmo real: esta fase construye la base
-          reutilizable sobre la que se añadirán en las siguientes fases.
+          Filtra por categoría y nivel para encontrar la demo adecuada. Cada
+          demo disponible ejecuta un algoritmo de ML real en el navegador,
+          con su propio playground interactivo. Las demos marcadas como
+          planificadas o próximamente todavía no implementan un algoritmo
+          real y se añadirán en fases posteriores.
         </p>
       </header>
 

@@ -21,7 +21,7 @@ export function SiteFooter() {
             rel="noopener noreferrer"
             className="hover:text-accent"
           >
-            Repositorio (placeholder)
+            Repositorio
           </a>
         </nav>
       </div>

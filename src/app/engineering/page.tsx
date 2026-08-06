@@ -135,7 +135,7 @@ export default function EngineeringPage() {
           embeddings para búsqueda de texto sobre un corpus grande en vez del
           escaneo lineal de TF-IDF. Las demos educativas pequeñas están
           diseñadas para navegador; hoy regresión, KNN, árbol de decisión,
-          K-Means y TF-IDF están disponibles.
+          K-Means, TF-IDF y fundamentos están disponibles.
         </p>
       </Section>
 
@@ -160,11 +160,61 @@ export default function EngineeringPage() {
         <p>
           Vitest cubre algoritmos, datasets, escalas y schemas; React Testing
           Library cubre catálogo, registry, edición, estados, timers y movimiento
-          reducido. Playwright queda para una fase E2E posterior.
+          reducido. Playwright (<code>tests/e2e/</code>) añade cuatro flujos de
+          extremo a extremo contra una build de producción: catálogo → demo
+          disponible → acción principal; cambiar un control → abrir la URL
+          resultante → recuperar el estado; iniciar y pausar una simulación
+          (K-Means); navegación por el menú móvil. Corre solo con el proyecto{" "}
+          <code>chromium</code> — ADR 0007 documenta por qué.
         </p>
         <p>
-          CI ejecuta auditoría de dependencias, lint, typecheck, tests y build de
-          producción.
+          CI ejecuta auditoría de dependencias, lint, typecheck, tests, build de
+          producción y la suite E2E.
+        </p>
+      </Section>
+
+      <Section title="Rendimiento">
+        <p>
+          Medido con <code>performance.now()</code> alrededor de cada función
+          pura, en Node 26 sobre un Intel Core i5-13600KF (entorno de
+          desarrollo, no el hardware de un visitante), con cada configuración
+          en su límite máximo alcanzable desde la UI:
+        </p>
+        <ul className="list-inside list-disc space-y-1">
+          <li>
+            Frontera de decisión de KNN — 360 puntos de entrenamiento,
+            resolución <code>MAX_BOUNDARY_RESOLUTION</code> (80×80 celdas):
+            ≈275 ms.
+          </li>
+          <li>
+            Construcción del árbol de decisión — 360 puntos,{" "}
+            <code>MAX_TREE_DEPTH</code> (10): ≈8 ms.
+          </li>
+          <li>
+            K-Means completo — 360 puntos, <code>k</code> máximo (6),{" "}
+            <code>MAX_ITERATIONS</code> (100) como tope: ≈2 ms hasta
+            converger.
+          </li>
+          <li>
+            Descenso de gradiente de regresión — 60 puntos,{" "}
+            <code>GRADIENT_DESCENT_MAX_ITERATIONS</code> (500): menos de 1 ms.
+          </li>
+          <li>
+            Matriz TF-IDF y ranking — <code>MAX_DOCUMENTS</code> (6)
+            documentos de <code>MAX_DOCUMENT_LENGTH</code> (240) caracteres:
+            ≈5 ms.
+          </li>
+        </ul>
+        <p>
+          Todo se mantiene muy por debajo de un frame (16&nbsp;ms) salvo la
+          frontera de KNN, que es intencionalmente la operación más cara del
+          proyecto: clasifica hasta 6&nbsp;400 celdas por fuerza bruta contra
+          todo el dataset de entrenamiento. Sigue percibiéndose instantánea
+          porque solo se recalcula al cambiar un hiperparámetro, no en cada
+          frame de una animación, y el propio código documenta esta medición
+          junto a <code>MAX_BOUNDARY_RESOLUTION</code> en{" "}
+          <code>src/lib/ml/knn.ts</code>. Ninguna de las cinco operaciones
+          justificó memoización adicional ni moverse a un Web Worker.
         </p>
       </Section>
 
@@ -202,22 +252,29 @@ export default function EngineeringPage() {
         <p>
           Las ediciones manuales de regresión son session-only y la interfaz lo
           aclara junto al enlace. ADR 0001 describe el patrón, ADR 0004 el
-          alcance de serialización de esa demo y ADR 0005 el mismo alcance
-          aplicado al corpus de documentos de TF-IDF.
+          alcance de serialización de esa demo, ADR 0005 el mismo alcance
+          aplicado al corpus de documentos de TF-IDF, y ADR 0006 el de
+          fundamentos: la matriz de confusión editada a mano es session-only,
+          pero el preset elegido, la orientación de la clase positiva y el
+          grado del ajuste polinómico sí se serializan, y los tres
+          porcentajes de partición se hacen cumplir estrictamente en 100% en
+          vez de normalizarse en silencio.
         </p>
       </Section>
 
       <Section title="Límites actuales">
         <ul className="list-inside list-disc space-y-1">
-          <li>Solo regresión lineal, KNN, árbol de decisión, K-Means y TF-IDF están disponibles; fundamentos sigue planificado.</li>
+          <li>Regresión lineal, KNN, árbol de decisión, K-Means, TF-IDF y fundamentos están disponibles.</li>
           <li>Los algoritmos son implementaciones educativas para datasets pequeños.</li>
           <li>KNN clasifica por fuerza bruta; un dataset grande necesitaría un índice espacial.</li>
           <li>El árbol de decisión no tiene poda ni ensambles (Random Forest, boosting): es CART de un solo árbol, acotado en profundidad.</li>
           <li>K-Means es Lloyd&apos;s algorithm de una sola corrida (sin <code>n_init</code>) y sin elección automática de <code>k</code>: método del codo, silueta, mini-batch, DBSCAN y clustering espectral quedan fuera de alcance.</li>
           <li>TF-IDF es puramente léxico (sin stemming, lematización ni stopwords), sin índice invertido, y limitado a <code>MAX_DOCUMENTS</code> documentos cortos: embeddings, búsqueda semántica y RAG quedan fuera de alcance.</li>
+          <li>El ajuste polinómico de fundamentos usa las ecuaciones normales (educativo, no numéricamente robusto), acotado a grado <code>MAX_POLYNOMIAL_DEGREE</code>; no hay validación cruzada, búsqueda de hiperparámetros ni clasificación multiclase.</li>
           <li>SVG deberá reevaluarse si una experiencia futura requiere miles de marcas.</li>
           <li>Los filtros del catálogo permanecen como estado local.</li>
           <li>No hay backend propio más allá de <code>/api/health</code>.</li>
+          <li>La suite E2E de Playwright corre solo en Chromium (ADR 0007); Firefox y WebKit no están cubiertos.</li>
         </ul>
       </Section>
     </div>

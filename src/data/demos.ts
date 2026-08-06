@@ -74,7 +74,7 @@ export const demos: Demo[] = [
     category: "fundamentos",
     difficulty: "principiante",
     learningType: "transversal",
-    status: "planificada",
+    status: "disponible",
     relatedConcepts: [
       "overfitting",
       "underfitting",

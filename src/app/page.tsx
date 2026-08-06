@@ -167,7 +167,7 @@ export default function HomePage() {
               rel="noopener noreferrer"
               className="border border-border-strong px-5 py-2.5 text-sm font-medium text-foreground hover:border-accent"
             >
-              Ver repositorio (placeholder)
+              Ver repositorio
             </a>
           </div>
         </div>

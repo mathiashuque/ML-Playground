@@ -22,4 +22,13 @@ describe("demoPageRegistry", () => {
       }
     }
   });
+
+  it("has no registry entry for a slug missing from the catalog", () => {
+    const availableSlugs = new Set(
+      demos.filter((demo) => demo.status === "disponible").map((demo) => demo.slug),
+    );
+    for (const slug of Object.keys(demoPageRegistry)) {
+      expect(availableSlugs.has(slug)).toBe(true);
+    }
+  });
 });

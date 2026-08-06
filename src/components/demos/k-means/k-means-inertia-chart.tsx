@@ -21,7 +21,7 @@ export function KMeansInertiaChart({ inertiaHistory }: { inertiaHistory: number[
   const summary =
     inertiaHistory.length === 0
       ? "Todavía no hay asignaciones registradas."
-      : `Inercia tras ${inertiaHistory.length} asignaciones: ${formatNumber(last, 3)}` +
+      : `Inercia tras ${inertiaHistory.length} ${inertiaHistory.length === 1 ? "asignación" : "asignaciones"}: ${formatNumber(last, 3)}` +
         (inertiaHistory.length > 1 ? `, partiendo de ${formatNumber(inertiaHistory[0], 3)}.` : ".");
 
   const points = inertiaHistory.map((value, i) => `${i},${value}`);
@@ -36,17 +36,28 @@ export function KMeansInertiaChart({ inertiaHistory }: { inertiaHistory: number[
       yLabel="Inercia"
     >
       {({ x, y }) => (
-        <polyline
-          points={points
-            .map((p) => {
-              const [i, value] = p.split(",").map(Number);
-              return `${x(i)},${y(value)}`;
-            })
-            .join(" ")}
-          fill="none"
-          stroke="var(--accent)"
-          strokeWidth={2}
-        />
+        <>
+          <polyline
+            points={points
+              .map((p) => {
+                const [i, value] = p.split(",").map(Number);
+                return `${x(i)},${y(value)}`;
+              })
+              .join(" ")}
+            fill="none"
+            stroke="var(--accent)"
+            strokeWidth={2}
+          />
+          {inertiaHistory.map((value, i) => (
+            <circle
+              key={i}
+              cx={x(i)}
+              cy={y(value)}
+              r={3}
+              fill="var(--accent)"
+            />
+          ))}
+        </>
       )}
     </ChartFrame>
   );

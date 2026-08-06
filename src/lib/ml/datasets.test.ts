@@ -5,6 +5,7 @@ import {
   generateConcentricCircles,
   generateLinearDataset,
   generateOutliers,
+  generateWaveDataset,
   MAX_DATASET_POINTS,
   pickRandomIndex,
 } from "./datasets";
@@ -102,6 +103,37 @@ describe("generateClusterOutliers", () => {
     const points = generateClusterOutliers(1, 4, 2);
     expect(points).toHaveLength(4);
     expect(points.every((p) => p.label === 2)).toBe(true);
+  });
+});
+
+describe("generateWaveDataset", () => {
+  it("is deterministic for the same seed", () => {
+    const a = generateWaveDataset(7, 30, 0.5);
+    const b = generateWaveDataset(7, 30, 0.5);
+    expect(a).toEqual(b);
+  });
+
+  it("differs for a different seed", () => {
+    const a = generateWaveDataset(1, 30, 0.5);
+    const b = generateWaveDataset(2, 30, 0.5);
+    expect(a).not.toEqual(b);
+  });
+
+  it("keeps x within the documented domain", () => {
+    const points = generateWaveDataset(3, 200, 0);
+    expect(points.every((p) => p.x >= -4 && p.x <= 4)).toBe(true);
+  });
+
+  it("follows the documented formula when noise is zero", () => {
+    const points = generateWaveDataset(9, 10, 0);
+    for (const p of points) {
+      expect(p.y).toBeCloseTo(2 * Math.sin(1.1 * p.x) + 0.4 * p.x, 10);
+    }
+  });
+
+  it("rejects an invalid count or noise", () => {
+    expect(() => generateWaveDataset(1, -1, 0.5)).toThrow(RangeError);
+    expect(() => generateWaveDataset(1, 10, NaN)).toThrow(RangeError);
   });
 });
 
