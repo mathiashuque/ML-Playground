@@ -1,4 +1,5 @@
 import { generateBlobs, generateConcentricCircles } from "./datasets";
+import { IRIS_PETAL_DATASET } from "./iris-dataset";
 import type { LabeledPoint2D } from "./point";
 import type { KnnParams } from "@/lib/params/knn-params";
 
@@ -46,6 +47,10 @@ function applyXScale(points: LabeledPoint2D[], xScale: number): LabeledPoint2D[]
  * constraint and the hydration mismatch it caused during manual testing.
  */
 export function buildKnnDataset(params: KnnParams): LabeledPoint2D[] {
+  // The real dataset ignores seed/pointsPerGroup/spread/xScale entirely —
+  // it's fixed data, not something to regenerate or distort.
+  if (params.preset === "iris") return IRIS_PETAL_DATASET;
+
   const raw =
     params.preset === "circles"
       ? generateConcentricCircles(params.seed, params.pointsPerGroup, params.spread)

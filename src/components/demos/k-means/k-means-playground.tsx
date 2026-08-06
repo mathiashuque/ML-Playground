@@ -373,6 +373,34 @@ export function KMeansPlayground({ initialParams, initialTraining }: KMeansPlayg
   const lastInertia = run && run.inertiaHistory.length > 0 ? run.inertiaHistory[run.inertiaHistory.length - 1] : null;
   const firstInertia = run && run.inertiaHistory.length > 0 ? run.inertiaHistory[0] : null;
 
+  // Spacebar starts/pauses playback, mirroring the "Iniciar"/"Pausar" button
+  // — but only when focus isn't on a control that already gives Space a
+  // meaning of its own (typing, activating a button/link). A slider is a
+  // `type="range"` input, which Space does nothing to natively (only the
+  // arrow keys move it), so it's deliberately not excluded here.
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.code !== "Space" || hasError || finished) return;
+      const target = event.target as HTMLElement | null;
+      const tag = target?.tagName;
+      const isRangeInput = tag === "INPUT" && (target as HTMLInputElement).type === "range";
+      const consumesSpace =
+        tag === "TEXTAREA" ||
+        tag === "SELECT" ||
+        tag === "BUTTON" ||
+        tag === "A" ||
+        (tag === "INPUT" && !isRangeInput) ||
+        target?.isContentEditable;
+      if (consumesSpace) return;
+
+      event.preventDefault();
+      handleTogglePlay();
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  });
+
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]">
       <div className="flex flex-col gap-6">
@@ -518,11 +546,20 @@ export function KMeansPlayground({ initialParams, initialTraining }: KMeansPlayg
 
         <div className="border-t border-border pt-4">
           <h3 className="mb-2 font-mono text-xs uppercase tracking-wide text-muted-foreground">Ejecución</h3>
-          <p role="status" className="border border-border bg-surface-raised p-3 text-sm text-foreground">
+          {/*
+            Not a live region on purpose: during auto-play this updates every
+            STEP_INTERVAL_MS (assign/update half-steps), and role="status"
+            would have a screen reader narrate every single transition
+            non-stop for the whole run. The meaningful, infrequent
+            transitions (start, pause, converge, iteration limit) are
+            already announced once each via the aria-live region below.
+          */}
+          <p className="border border-border bg-surface-raised p-3 text-sm text-foreground">
             Estado: <strong>{status.label}</strong>. <span className="text-muted-foreground">{status.detail}</span>
           </p>
           <p id="run-actions-help" className="mt-2 text-xs text-muted-foreground">
-            {disabledReason}
+            {disabledReason} Atajo: barra espaciadora inicia o pausa (si el foco no está en un campo o control de
+            texto).
           </p>
           <div className="mt-3 flex flex-wrap gap-3">
             <button
@@ -530,6 +567,7 @@ export function KMeansPlayground({ initialParams, initialTraining }: KMeansPlayg
               onClick={handleTogglePlay}
               disabled={hasError || !!finished || (!playing && prefersReducedMotion)}
               aria-describedby="run-actions-help"
+              aria-keyshortcuts="Space"
               title={hasError || finished || prefersReducedMotion ? disabledReason : undefined}
               className="border border-accent bg-accent px-3 py-1.5 text-sm text-accent-foreground disabled:cursor-not-allowed disabled:opacity-40"
             >

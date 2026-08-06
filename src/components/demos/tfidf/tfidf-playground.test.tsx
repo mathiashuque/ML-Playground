@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { parseTfidfParams } from "@/lib/params/tfidf-params";
 import { TFIDF_EXAMPLES } from "@/lib/ml/tfidf-examples";
@@ -110,5 +110,70 @@ describe("TfidfPlayground", () => {
     const table = screen.getByRole("table", { name: /Documentos ordenados por similitud/i });
     const firstRow = within(table).getAllByRole("row")[1];
     expect(within(firstRow).getByText("patatas")).toBeInTheDocument();
+  });
+
+  it("Ctrl+Z undoes the last confirmed document edit, not every keystroke", async () => {
+    const user = userEvent.setup();
+    setup("example=cocina&query=");
+
+    const firstDoc = screen.getByLabelText("Documento 1") as HTMLTextAreaElement;
+    const before = firstDoc.value;
+    fireEvent.change(firstDoc, { target: { value: "texto completamente distinto" } });
+    fireEvent.blur(firstDoc);
+    expect(firstDoc.value).toBe("texto completamente distinto");
+
+    // Move focus off the textarea onto a non-text control before pressing
+    // Ctrl+Z — mirrors the real "click elsewhere" gesture a person would make.
+    await user.click(screen.getByRole("button", { name: "Copiar enlace compartible" }));
+    await user.keyboard("{Control>}z{/Control}");
+
+    expect((screen.getByLabelText("Documento 1") as HTMLTextAreaElement).value).toBe(before);
+  });
+
+  it("undoing an added document restores the previous document count", async () => {
+    const user = userEvent.setup();
+    setup("example=cocina&query=");
+
+    expect(screen.getByText("3 / 6 documentos.")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Añadir documento" }));
+    expect(screen.getByText("4 / 6 documentos.")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Copiar enlace compartible" }));
+    await user.keyboard("{Control>}z{/Control}");
+
+    expect(screen.getByText("3 / 6 documentos.")).toBeInTheDocument();
+  });
+
+  it("loading a different example clears the documents' undo history", async () => {
+    const user = userEvent.setup();
+    setup("example=cocina&query=");
+
+    await user.click(screen.getByRole("button", { name: "Añadir documento" }));
+    expect(screen.getByRole("button", { name: "Deshacer" })).toBeEnabled();
+
+    await user.click(screen.getByRole("button", { name: /Lenguajes de programación/i }));
+
+    expect(screen.getByRole("button", { name: "Deshacer" })).toBeDisabled();
+  });
+
+  it("exports the ranking as a parseable CSV", async () => {
+    const user = userEvent.setup();
+    let capturedBlob: Blob | undefined;
+    vi.spyOn(URL, "createObjectURL").mockImplementation((blob) => {
+      capturedBlob = blob as Blob;
+      return "blob:mock-url";
+    });
+    vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+
+    setup("example=cocina&query=patatas");
+    await user.click(screen.getByRole("button", { name: "Exportar CSV" }));
+
+    const text = await capturedBlob?.text();
+    const lines = text!.split("\r\n");
+    expect(lines[0]).toBe("posicion,documento,similitud,terminos_compartidos");
+    expect(lines.length).toBe(4); // header + 3 documents
+
+    vi.restoreAllMocks();
   });
 });

@@ -32,9 +32,17 @@ import {
   type RegressionParams,
 } from "@/lib/params/regression-params";
 import { clamp } from "@/lib/strict-number";
+import { useUndoableState } from "@/lib/hooks/use-undoable-state";
+import { useUndoShortcut } from "@/lib/hooks/use-undo-shortcut";
+import { UndoButton } from "@/components/ui/undo-button";
 import { RegressionChart } from "./regression-chart";
 import { LossChart } from "./loss-chart";
 import { PointsTable } from "./points-table";
+
+interface PointsState {
+  points: Point2D[];
+  outlierFlags: boolean[];
+}
 
 const OUTLIER_COUNT = REGRESSION_OUTLIER_COUNT;
 const STEP_INTERVAL_MS = 400;
@@ -127,8 +135,11 @@ interface RegressionPlaygroundProps {
 
 export function RegressionPlayground({ initialParams, initialDataset }: RegressionPlaygroundProps) {
   const [params, setParams] = useState(initialParams);
-  const [points, setPoints] = useState<Point2D[]>(initialDataset.points);
-  const [outlierFlags, setOutlierFlags] = useState<boolean[]>(initialDataset.outlierFlags);
+  const pointsUndo = useUndoableState<PointsState>({
+    points: initialDataset.points,
+    outlierFlags: initialDataset.outlierFlags,
+  });
+  const { points, outlierFlags } = pointsUndo.state;
   const [gd, setGd] = useState<GradientDescentState>(() => initialGdState(initialDataset.points));
   const [playing, setPlaying] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
@@ -149,8 +160,7 @@ export function RegressionPlayground({ initialParams, initialDataset }: Regressi
   function regenerate(next: RegressionParams) {
     stopPlayback();
     const { points: nextPoints, outlierFlags: nextFlags } = buildRegressionDataset(next);
-    setPoints(nextPoints);
-    setOutlierFlags(nextFlags);
+    pointsUndo.reset({ points: nextPoints, outlierFlags: nextFlags });
     setGd(initialGdState(nextPoints));
     setAnnouncement("Dataset regenerado. Descenso de gradiente reiniciado.");
   }
@@ -181,10 +191,29 @@ export function RegressionPlayground({ initialParams, initialDataset }: Regressi
 
   function handlePointsChange(next: Point2D[]) {
     stopPlayback();
-    setPoints(next);
-    setOutlierFlags(next.map(() => false));
+    pointsUndo.setLive({ points: next, outlierFlags: next.map(() => false) });
     setGd(initialGdState(next));
   }
+
+  function handlePointsCommit() {
+    pointsUndo.commit();
+  }
+
+  function handlePointsCommittedChange(next: Point2D[]) {
+    stopPlayback();
+    pointsUndo.setCommitted({ points: next, outlierFlags: next.map(() => false) });
+    setGd(initialGdState(next));
+  }
+
+  function handleUndoPoints() {
+    if (!pointsUndo.canUndo) return;
+    stopPlayback();
+    const restored = pointsUndo.undo();
+    if (restored) setGd(initialGdState(restored.points));
+    setAnnouncement("Última edición de puntos deshecha.");
+  }
+
+  useUndoShortcut(handleUndoPoints);
 
   function stepOnce() {
     setGd((current) => {
@@ -305,6 +334,34 @@ export function RegressionPlayground({ initialParams, initialDataset }: Regressi
           ? "La reproducción automática está desactivada por la preferencia de movimiento reducido."
           : "Los controles de entrenamiento están disponibles.";
 
+  // Spacebar starts/pauses training, mirroring the "Iniciar"/"Pausar" button
+  // — but only when focus isn't on a control that already gives Space a
+  // meaning of its own (typing, activating a button/link). A slider is a
+  // `type="range"` input, which Space does nothing to natively (only the
+  // arrow keys move it), so it's deliberately not excluded here.
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.code !== "Space" || !hasPoints || finished) return;
+      const target = event.target as HTMLElement | null;
+      const tag = target?.tagName;
+      const isRangeInput = tag === "INPUT" && (target as HTMLInputElement).type === "range";
+      const consumesSpace =
+        tag === "TEXTAREA" ||
+        tag === "SELECT" ||
+        tag === "BUTTON" ||
+        tag === "A" ||
+        (tag === "INPUT" && !isRangeInput) ||
+        target?.isContentEditable;
+      if (consumesSpace) return;
+
+      event.preventDefault();
+      handleTogglePlay();
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  });
+
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
       <div className="flex flex-col gap-6">
@@ -416,10 +473,22 @@ export function RegressionPlayground({ initialParams, initialDataset }: Regressi
         </div>
 
         <div className="border-t border-border pt-4">
-          <h3 className="mb-2 font-mono text-xs uppercase tracking-wide text-muted-foreground">
-            Editar puntos
-          </h3>
-          <PointsTable points={points} onChange={handlePointsChange} maxPoints={POINT_COUNT_MAX + OUTLIER_COUNT} />
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <h3 className="font-mono text-xs uppercase tracking-wide text-muted-foreground">
+              Editar puntos
+            </h3>
+            <UndoButton onUndo={handleUndoPoints} canUndo={pointsUndo.canUndo} />
+          </div>
+          <PointsTable
+            points={points}
+            onChange={handlePointsChange}
+            onCommit={handlePointsCommit}
+            onCommittedChange={handlePointsCommittedChange}
+            maxPoints={POINT_COUNT_MAX + OUTLIER_COUNT}
+          />
+          <p className="mt-2 text-xs text-muted-foreground">
+            Atajo: Ctrl/Cmd+Z deshace la última edición confirmada (si el foco no está en un campo de texto).
+          </p>
         </div>
 
         <div className="border-t border-border pt-4">
@@ -436,15 +505,21 @@ export function RegressionPlayground({ initialParams, initialDataset }: Regressi
             onChange={(value) => handleParamChange({ learningRate: value })}
             helpText="Muy alto puede divergir (la pérdida crece); muy bajo converge lentamente."
           />
-          <p
-            role="status"
-            className="mt-3 border border-border bg-surface-raised p-3 text-sm text-foreground"
-          >
+          {/*
+            Not a live region on purpose: during auto-play this updates every
+            STEP_INTERVAL_MS (one per iteration), and role="status" would
+            have a screen reader narrate every single iteration count
+            non-stop for up to 500 iterations. The meaningful, infrequent
+            transitions (start, pause, converge, diverge, iteration limit)
+            are already announced once each via the aria-live region below.
+          */}
+          <p className="mt-3 border border-border bg-surface-raised p-3 text-sm text-foreground">
             Estado: <strong>{status.label}</strong>.{" "}
             <span className="text-muted-foreground">{status.detail}</span>
           </p>
           <p id="training-actions-help" className="mt-2 text-xs text-muted-foreground">
-            {disabledReason}
+            {disabledReason} Atajo: barra espaciadora inicia o pausa (si el foco no está en un campo o control de
+            texto).
           </p>
           <div className="mt-3 flex flex-wrap gap-3">
             <button
@@ -452,6 +527,7 @@ export function RegressionPlayground({ initialParams, initialDataset }: Regressi
               onClick={handleTogglePlay}
               disabled={!hasPoints || finished || prefersReducedMotion}
               aria-describedby="training-actions-help"
+              aria-keyshortcuts="Space"
               title={
                 !hasPoints || finished || prefersReducedMotion ? disabledReason : undefined
               }

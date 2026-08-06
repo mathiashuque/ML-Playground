@@ -1,0 +1,11 @@
+{
+  "generatedAt": "2026-08-06",
+  "marginNote": "Umbral de fallo: 15% por encima de estos valores. Actualizar con \"npm run budget:bundle:update\" tras un next build fresco cuando el crecimiento sea intencional (nueva demo, dependencia justificada) y documentar por qué en el commit.",
+  "routes": {
+    "/demos/[slug]": 651067,
+    "/demos": 533828,
+    "/": 528359,
+    "/_not-found": 528359,
+    "/engineering": 528359
+  }
+}

@@ -21,11 +21,23 @@ describe("euclideanDistance", () => {
       RangeError,
     );
   });
+
+  it("rejects finite-but-too-large coordinates whose distance overflows to Infinity", () => {
+    expect(() =>
+      euclideanDistance({ x: Number.MAX_VALUE, y: 0 }, { x: -Number.MAX_VALUE, y: 0 }),
+    ).toThrow(RangeError);
+  });
 });
 
 describe("manhattanDistance", () => {
   it("sums absolute differences", () => {
     expect(manhattanDistance({ x: 0, y: 0 }, { x: 3, y: 4 })).toBe(7);
+  });
+
+  it("rejects finite-but-too-large coordinates whose distance overflows to Infinity", () => {
+    expect(() =>
+      manhattanDistance({ x: Number.MAX_VALUE, y: 0 }, { x: -Number.MAX_VALUE, y: 0 }),
+    ).toThrow(RangeError);
   });
 });
 
@@ -97,6 +109,24 @@ describe("fitStandardScaler / applyStandardScaler", () => {
         { x: 0, y: 0 },
         { meanX: 0, meanY: 0, stdX: 0, stdY: 1 },
       ),
+    ).toThrow(RangeError);
+  });
+
+  it("rejects finite points whose mean overflows to Infinity", () => {
+    expect(() =>
+      fitStandardScaler([
+        { x: Number.MAX_VALUE, y: 0 },
+        { x: Number.MAX_VALUE, y: 0 },
+      ]),
+    ).toThrow(RangeError);
+  });
+
+  it("rejects finite points whose variance overflows to Infinity even though the mean stays finite", () => {
+    expect(() =>
+      fitStandardScaler([
+        { x: Number.MAX_VALUE, y: 1 },
+        { x: 0, y: 1 },
+      ]),
     ).toThrow(RangeError);
   });
 });

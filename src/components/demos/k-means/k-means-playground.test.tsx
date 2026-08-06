@@ -188,6 +188,39 @@ describe("KMeansPlayground", () => {
     expect(screen.getByRole("button", { name: "Avanzar medio paso" })).toBeEnabled();
   });
 
+  it("starts and pauses playback with the spacebar when focus is not on a form control", async () => {
+    const user = userEvent.setup();
+    setupWithPoints([
+      { x: 0, y: 0 },
+      { x: 0.1, y: 0 },
+      { x: 10, y: 10 },
+      { x: 10.1, y: 10 },
+    ]);
+
+    document.body.focus();
+    await user.keyboard(" ");
+    expect(screen.getByRole("button", { name: "Pausar" })).toBeInTheDocument();
+
+    await user.keyboard(" ");
+    expect(screen.getByRole("button", { name: "Iniciar" })).toBeInTheDocument();
+  });
+
+  it("does not toggle playback on spacebar while a number field has focus", async () => {
+    const user = userEvent.setup();
+    setup();
+
+    await user.click(screen.getByLabelText("Seed"));
+    await user.keyboard(" ");
+
+    expect(screen.getByRole("button", { name: "Iniciar" })).toBeInTheDocument();
+  });
+
+  it("exposes the shortcut both visibly and via aria-keyshortcuts", () => {
+    setup();
+    expect(screen.getByRole("button", { name: "Iniciar" })).toHaveAttribute("aria-keyshortcuts", "Space");
+    expect(screen.getByText(/barra espaciadora/)).toBeVisible();
+  });
+
   it("copies the current URL to the clipboard", async () => {
     const user = userEvent.setup();
     const writeText = vi.fn().mockResolvedValue(undefined);

@@ -161,15 +161,48 @@ docs/
   porcentajes de partición sumen 100%, recálculo de la partición y de la URL,
   cambio de preset de matriz y de clase positiva, edición de celdas con
   estado indefinido explícito, cambio de grado del ajuste, y que cambiar la
-  seed regenera el dataset compartido por los módulos 1 y 3).
+  seed regenera el dataset compartido por los módulos 1 y 3), el atajo de
+  teclado de reproducción (barra espaciadora inicia/pausa en regresión y
+  K-Means, y no lo hace mientras el foco está en un campo numérico) y el
+  toggle de tema (claro/oscuro/sistema, `aria-pressed`, persistencia en
+  `localStorage`, ADR 0009), deshacer con Ctrl/Cmd+Z en las tres superficies
+  editables (un paso por edición confirmada, no por pulsación de tecla,
+  ADR 0011), exportar CSV en KNN/TF-IDF/fundamentos (ADR 0012) y el preset
+  real de Iris en KNN (ADR 0013).
 - Vitest cubre unit e interaction testing sin descargar navegadores.
+  `npm run test:coverage` genera un reporte de cobertura (`@vitest/coverage-v8`,
+  texto en consola + HTML en `coverage/`); no hay un umbral mínimo forzado,
+  pero `src/lib/` está por encima del 96% de sentencias y ramas — los huecos
+  restantes son en su mayoría código defensivo inalcanzable desde la API
+  pública (ver `docs/plan-de-mejoras.md`, sección 1, para el detalle).
+- `src/lib/ml/performance.test.ts` fija umbrales de rendimiento laxos
+  (~5-10x los números medidos, documentados en `/engineering`) para KNN,
+  árbol de decisión, K-Means, descenso de gradiente y TF-IDF en su
+  configuración máxima alcanzable desde la UI; corre en cada PR vía
+  `npm test`. `src/lib/ml/performance.bench.ts` (`npx vitest bench`, no es
+  parte de CI) trackea los números reales con más detalle para revisión
+  manual — Vitest's `bench()` no tiene un umbral de fallo propio, así que no
+  puede ser el gate.
 - Playwright (`tests/e2e/`) cubre cuatro flujos E2E deterministas contra una
   build de producción: catálogo → demo disponible → acción principal; cambiar
   un control → abrir la URL resultante → recuperar el estado; iniciar y
-  pausar una simulación (K-Means); navegación por el menú móvil. Corre solo
-  en Chromium por una limitación del entorno de desarrollo, documentada en
-  ADR 0007.
-- CI ejecuta auditoría, lint, typecheck, tests, build y la suite E2E.
+  pausar una simulación (K-Means); navegación por el menú móvil. Suma
+  regresión visual (`visual-regression.spec.ts`: una captura por demo más
+  K-Means a mitad de ejecución, el estado que expuso el bug real de la
+  minifase 2.8 — un `<polyline>` de un solo punto es SVG válido y no lo
+  detecta ningún test de forma) y una comprobación de ausencia de overflow
+  horizontal en catálogo y dos demos a 768px (`tablet-breakpoint.spec.ts`).
+  Corre en Chromium, Firefox y WebKit en CI; localmente solo Chromium
+  funciona sin `sudo`, limitación documentada en ADR 0007 y ADR 0008.
+- `scripts/bundle-budget.mjs` compara el JS de primera carga por ruta
+  (`.next/diagnostics/route-bundle-stats.json`, el reemplazo de la tabla
+  "First Load JS" que `next build` ya no imprime por stdout con Turbopack)
+  contra `bundle-budget-baseline.json`; falla si alguna ruta crece más de un
+  15% respecto al baseline. `npm run budget:bundle:update` regenera el
+  baseline cuando el crecimiento es intencional. Corre en el job `build` de
+  CI, después de `next build`.
+- CI ejecuta auditoría, lint, typecheck, tests, build (+ presupuesto de
+  bundle) y la suite E2E en los tres navegadores.
 
 ## Cómo añadir una demo
 

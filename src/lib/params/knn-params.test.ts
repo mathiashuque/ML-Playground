@@ -43,6 +43,7 @@ describe("parsePreset", () => {
   it("accepts only the known literals, defaulting otherwise", () => {
     expect(parsePreset("circles")).toBe("circles");
     expect(parsePreset("blobs")).toBe(DEFAULT_PRESET);
+    expect(parsePreset("iris")).toBe("iris");
     expect(parsePreset("spiral")).toBe(DEFAULT_PRESET);
     expect(parsePreset(null)).toBe(DEFAULT_PRESET);
   });

@@ -3,8 +3,12 @@ import { defineConfig, devices } from "@playwright/test";
 /**
  * E2E runs against a production build (`next build` + `next start`), per the
  * Next.js testing guide, so timings and hydration match what a real visitor
- * sees. Only Chromium is configured: this sandbox has no `sudo` to install
- * Playwright's Firefox/WebKit system dependencies (see ADR 0007).
+ * sees. All three engines (Chromium, Firefox, WebKit) are configured, but
+ * this sandbox has no `sudo` to install Firefox/WebKit's system dependencies
+ * (see ADR 0007) — those two projects only run in CI (`ubuntu-latest`, root
+ * available). Locally, run `npx playwright test --project=chromium` or rely
+ * on `npm run test:e2e` failing fast on the missing browsers so it's obvious
+ * why.
  */
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -20,6 +24,14 @@ export default defineConfig({
     {
       name: "chromium",
       use: { ...devices["Desktop Chrome"] },
+    },
+    {
+      name: "firefox",
+      use: { ...devices["Desktop Firefox"] },
+    },
+    {
+      name: "webkit",
+      use: { ...devices["Desktop Safari"] },
     },
   ],
   webServer: {

@@ -6,7 +6,12 @@ import { quantizeRegressionCoordinate } from "@/lib/ml/regression-dataset";
 
 interface PointsTableProps {
   points: Point2D[];
+  /** Live update on every keystroke — does not record an undo step. */
   onChange: (points: Point2D[]) => void;
+  /** Confirms the pending live edit as one undo step (call on blur). */
+  onCommit: () => void;
+  /** Applies and records an atomic change (add/remove a point) as one undo step. */
+  onCommittedChange: (points: Point2D[]) => void;
   maxPoints: number;
 }
 
@@ -15,7 +20,7 @@ interface PointsTableProps {
  * every point is reachable and editable by keyboard without turning the SVG
  * into hundreds of focusable nodes.
  */
-export function PointsTable({ points, onChange, maxPoints }: PointsTableProps) {
+export function PointsTable({ points, onChange, onCommit, onCommittedChange, maxPoints }: PointsTableProps) {
   const addButtonRef = useRef<HTMLButtonElement>(null);
   const lastAddedRef = useRef<HTMLInputElement>(null);
 
@@ -24,13 +29,13 @@ export function PointsTable({ points, onChange, maxPoints }: PointsTableProps) {
   }
 
   function removePoint(index: number) {
-    onChange(points.filter((_, i) => i !== index));
+    onCommittedChange(points.filter((_, i) => i !== index));
     addButtonRef.current?.focus();
   }
 
   function addPoint() {
     if (points.length >= maxPoints) return;
-    onChange([...points, { x: 5, y: 5 }]);
+    onCommittedChange([...points, { x: 5, y: 5 }]);
     requestAnimationFrame(() => lastAddedRef.current?.focus());
   }
 
@@ -74,6 +79,7 @@ export function PointsTable({ points, onChange, maxPoints }: PointsTableProps) {
                         updatePoint(index, { x: quantizeRegressionCoordinate(value) });
                       }
                     }}
+                    onBlur={onCommit}
                     className="w-24 border border-border-strong bg-surface px-2 py-1 font-mono text-xs text-foreground"
                   />
                 </td>
@@ -93,6 +99,7 @@ export function PointsTable({ points, onChange, maxPoints }: PointsTableProps) {
                         updatePoint(index, { y: quantizeRegressionCoordinate(value) });
                       }
                     }}
+                    onBlur={onCommit}
                     className="w-24 border border-border-strong bg-surface px-2 py-1 font-mono text-xs text-foreground"
                   />
                 </td>

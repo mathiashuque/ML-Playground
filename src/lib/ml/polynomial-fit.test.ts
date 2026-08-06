@@ -51,6 +51,19 @@ describe("fitPolynomial", () => {
     const result = fitPolynomial(points, 4);
     expect(result.defined).toBe(false);
   });
+
+  it("reports a non-finite coordinate explicitly instead of propagating NaN", () => {
+    const points: Point2D[] = [
+      { x: 0, y: 0 },
+      { x: 1, y: NaN },
+      { x: 2, y: 2 },
+    ];
+    const result = fitPolynomial(points, 1);
+    expect(result.defined).toBe(false);
+    if (!result.defined) {
+      expect(result.reason).toMatch(/no finitas/);
+    }
+  });
 });
 
 describe("predictPolynomial / polynomialMse / polynomialRSquared", () => {
@@ -58,6 +71,11 @@ describe("predictPolynomial / polynomialMse / polynomialRSquared", () => {
 
   it("evaluates the polynomial at a point", () => {
     expect(predictPolynomial(model, 2)).toBe(1 + 4 + 12);
+  });
+
+  it("rejects a non-finite x", () => {
+    expect(() => predictPolynomial(model, Infinity)).toThrow(RangeError);
+    expect(() => predictPolynomial(model, NaN)).toThrow(RangeError);
   });
 
   it("computes zero MSE for a perfect fit", () => {

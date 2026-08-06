@@ -104,4 +104,11 @@ describe("parseRegressionParams / serializeRegressionParams", () => {
     });
     expect(params.get("view")).toBe("compact");
   });
+
+  it("serializes outliers: false as \"0\", not just omitting the key", () => {
+    const serialized = serializeRegressionParams(new URLSearchParams(""), { outliers: false });
+    const params = new URLSearchParams(serialized.slice(1));
+    expect(params.get("outliers")).toBe("0");
+    expect(parseRegressionParams(params).outliers).toBe(false);
+  });
 });

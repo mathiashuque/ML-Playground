@@ -2,6 +2,10 @@
 
 import { useId, useState } from "react";
 import { MetricsPanel } from "@/components/ui/metrics-panel";
+import { UndoButton } from "@/components/ui/undo-button";
+import { ExportCsvButton } from "@/components/ui/export-csv-button";
+import { useUndoableState } from "@/lib/hooks/use-undoable-state";
+import { useUndoShortcut } from "@/lib/hooks/use-undo-shortcut";
 import {
   accuracy,
   CONFUSION_PRESETS,
@@ -59,33 +63,54 @@ export function ConfusionMatrixModule({
 }: ConfusionMatrixModuleProps) {
   const orientationKey = `${presetId}:${positiveInverted}`;
   const [lastOrientationKey, setLastOrientationKey] = useState(orientationKey);
-  const [counts, setCounts] = useState<ConfusionCounts>(() => orientedCounts(presetId, positiveInverted));
+  const countsUndo = useUndoableState<ConfusionCounts>(orientedCounts(presetId, positiveInverted));
+  const counts = countsUndo.state;
   const [isCustom, setIsCustom] = useState(false);
   const idPrefix = useId();
   const preset = getConfusionPreset(presetId);
 
-  // Reset the (session-only) edited counts whenever the preset or the
-  // positive-class orientation changes, following React's documented
-  // "adjusting state when a prop changes" pattern — a `useEffect` here would
-  // apply the reset one render late, flashing the stale matrix.
+  // Reset the (session-only) edited counts — and their undo history —
+  // whenever the preset or the positive-class orientation changes, following
+  // React's documented "adjusting state when a prop changes" pattern — a
+  // `useEffect` here would apply the reset one render late, flashing the
+  // stale matrix.
   if (orientationKey !== lastOrientationKey) {
     setLastOrientationKey(orientationKey);
-    setCounts(orientedCounts(presetId, positiveInverted));
+    countsUndo.reset(orientedCounts(presetId, positiveInverted));
     setIsCustom(false);
   }
 
   function updateCount(key: keyof ConfusionCounts, raw: number) {
     if (!Number.isFinite(raw) || raw < 0) return;
-    setCounts((current) => ({ ...current, [key]: Math.round(raw) }));
+    countsUndo.setLive({ ...counts, [key]: Math.round(raw) });
     setIsCustom(true);
   }
 
+  function commitCount() {
+    countsUndo.commit();
+  }
+
   function resetToPreset() {
-    setCounts(orientedCounts(presetId, positiveInverted));
+    countsUndo.reset(orientedCounts(presetId, positiveInverted));
     setIsCustom(false);
   }
 
+  function handleUndo() {
+    if (!countsUndo.canUndo) return;
+    countsUndo.undo();
+    setIsCustom(true);
+  }
+
+  useUndoShortcut(handleUndo);
+
   const total = totalCount(counts);
+  const metrics = [
+    { label: "Accuracy", result: accuracy(counts), definedFor: "muestras" },
+    { label: "Precision", result: precision(counts), definedFor: "predicciones positivas" },
+    { label: "Recall", result: recall(counts), definedFor: "positivos reales" },
+    { label: "F1", result: f1Score(counts), definedFor: "precision o recall definidos" },
+    { label: "Specificity", result: specificity(counts), definedFor: "negativos reales" },
+  ];
 
   return (
     <div className="flex flex-col gap-4">
@@ -146,6 +171,7 @@ export function ConfusionMatrixModule({
                         step={1}
                         value={counts[cell.key]}
                         onChange={(event) => updateCount(cell.key, event.target.valueAsNumber)}
+                        onBlur={commitCount}
                         className="mt-1 w-24 border border-border-strong bg-surface px-2 py-1 font-mono text-sm text-foreground"
                       />
                     </td>
@@ -156,47 +182,49 @@ export function ConfusionMatrixModule({
           </tbody>
         </table>
         <p className="mt-2 text-xs text-muted-foreground">Total de muestras: {total}.</p>
-        {isCustom && (
-          <button
-            type="button"
-            onClick={resetToPreset}
-            className="mt-2 border border-border-strong px-3 py-1.5 text-xs text-foreground hover:border-accent"
-          >
-            Restablecer al preset
-          </button>
-        )}
+        <div className="mt-2 flex flex-wrap gap-2">
+          <UndoButton onUndo={handleUndo} canUndo={countsUndo.canUndo} />
+          {isCustom && (
+            <button
+              type="button"
+              onClick={resetToPreset}
+              className="border border-border-strong px-3 py-1.5 text-xs text-foreground hover:border-accent"
+            >
+              Restablecer al preset
+            </button>
+          )}
+        </div>
+        <p className="mt-2 text-xs text-muted-foreground">
+          Atajo: Ctrl/Cmd+Z deshace la última edición confirmada (si el foco no está en un campo de texto).
+        </p>
       </div>
 
-      <MetricsPanel
-        title="Métricas calculadas sobre la matriz"
-        metrics={[
-          {
-            label: "Accuracy",
-            value: metricValue(accuracy(counts)),
-            description: metricDescription(accuracy(counts), "muestras"),
-          },
-          {
-            label: "Precision",
-            value: metricValue(precision(counts)),
-            description: metricDescription(precision(counts), "predicciones positivas"),
-          },
-          {
-            label: "Recall",
-            value: metricValue(recall(counts)),
-            description: metricDescription(recall(counts), "positivos reales"),
-          },
-          {
-            label: "F1",
-            value: metricValue(f1Score(counts)),
-            description: metricDescription(f1Score(counts), "precision o recall definidos"),
-          },
-          {
-            label: "Specificity",
-            value: metricValue(specificity(counts)),
-            description: metricDescription(specificity(counts), "negativos reales"),
-          },
-        ]}
-      />
+      <div>
+        <div className="mb-2 flex items-center justify-end">
+          <ExportCsvButton
+            filename={`fundamentos-metricas-${presetId}-${new Date().toISOString().slice(0, 10)}.csv`}
+            headers={["metrica", "valor"]}
+            rows={[
+              ["verdaderos_positivos", counts.truePositive],
+              ["falsos_positivos", counts.falsePositive],
+              ["falsos_negativos", counts.falseNegative],
+              ["verdaderos_negativos", counts.trueNegative],
+              ...metrics.map((metric) => [
+                metric.label.toLowerCase(),
+                metric.result.defined ? metric.result.value : "indefinido",
+              ] as [string, string | number]),
+            ]}
+          />
+        </div>
+        <MetricsPanel
+          title="Métricas calculadas sobre la matriz"
+          metrics={metrics.map((metric) => ({
+            label: metric.label,
+            value: metricValue(metric.result),
+            description: metricDescription(metric.result, metric.definedFor),
+          }))}
+        />
+      </div>
     </div>
   );
 }

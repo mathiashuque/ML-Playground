@@ -72,6 +72,14 @@ describe("parseTfidfParams / serializeTfidfParams", () => {
     expect(params.get("view")).toBe("compact");
   });
 
+  it("leaves query untouched when only example is provided", () => {
+    const current = new URLSearchParams("example=cocina&query=arroz");
+    const serialized = serializeTfidfParams(current, { example: "programacion" });
+    const params = new URLSearchParams(serialized.slice(1));
+    expect(params.get("example")).toBe("programacion");
+    expect(params.get("query")).toBe("arroz");
+  });
+
   it("never encodes the edited documents, only example and query", () => {
     const serialized = serializeTfidfParams(new URLSearchParams(""), { query: "gato" });
     const params = new URLSearchParams(serialized.slice(1));

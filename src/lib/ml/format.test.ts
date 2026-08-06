@@ -30,6 +30,11 @@ describe("formatPercent", () => {
     expect(formatPercent(NaN)).toBe("indefinido");
   });
 
+  it("renders signed infinity with a symbol", () => {
+    expect(formatPercent(Infinity)).toBe("∞");
+    expect(formatPercent(-Infinity)).toBe("-∞");
+  });
+
   it("uses the same precision contract as formatNumber", () => {
     expect(() => formatPercent(0.5, 101)).toThrow(RangeError);
   });

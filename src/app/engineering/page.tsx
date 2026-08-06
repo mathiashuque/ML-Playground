@@ -152,7 +152,40 @@ export default function EngineeringPage() {
           automática de regresión y de K-Means respeta{" "}
           <code>prefers-reduced-motion</code>: ambas deshabilitan «Iniciar» y
           explican la alternativa manual (avanzar paso a paso) en vez de
-          animar igual y silenciar la preferencia.
+          animar igual y silenciar la preferencia. La barra espaciadora
+          también inicia o pausa ambas reproducciones — descubrible vía texto
+          visible junto al botón y <code>aria-keyshortcuts</code>, y
+          desactivada mientras el foco está en un campo o control que ya usa
+          esa tecla.
+        </p>
+        <p>
+          Un toggle de tema en el header (claro/oscuro/seguir al sistema,
+          ADR 0009) permite anular <code>prefers-color-scheme</code> por
+          visitante; la preferencia se persiste en <code>localStorage</code>{" "}
+          — la única vez que el proyecto usa almacenamiento local, ya que es
+          una preferencia de interfaz, no estado de ningún experimento — y un
+          script bloqueante (<code>next/script</code>,{" "}
+          <code>beforeInteractive</code>) la aplica antes del primer pintado
+          para que no haya parpadeo del tema del sistema.
+        </p>
+        <p>
+          Una auditoría de accesibilidad basada en el árbol ARIA de
+          Playwright (<code>locator.ariaSnapshot()</code> más un observador
+          de mutaciones sobre las regiones <code>aria-live</code>/
+          <code>role=&quot;status&quot;</code>, en vez de un lector de
+          pantalla real — no había ninguno disponible en este entorno de
+          desarrollo) sobre catálogo, la tabla editable de regresión y la
+          máquina de estados de K-Means encontró y corrigió dos problemas
+          reales: el menú móvil no se cerraba con Escape (patrón esperado de
+          un disclosure menu), y los cuadros de «Estado» de K-Means y
+          regresión eran <code>role=&quot;status&quot;</code> que se
+          reanunciaban en cada medio paso/iteración durante la reproducción
+          automática — un lector de pantalla narraría sin parar durante toda
+          la ejecución. Las transiciones que sí importan (iniciar, pausar,
+          convergencia, límite de iteraciones) ya tenían su propia región{" "}
+          <code>aria-live=&quot;polite&quot;</code> de un solo anuncio, así
+          que el cuadro de «Estado» dejó de ser una región activa —
+          sigue siendo legible, solo no interrumpe.
         </p>
       </Section>
 
@@ -164,12 +197,27 @@ export default function EngineeringPage() {
           extremo a extremo contra una build de producción: catálogo → demo
           disponible → acción principal; cambiar un control → abrir la URL
           resultante → recuperar el estado; iniciar y pausar una simulación
-          (K-Means); navegación por el menú móvil. Corre solo con el proyecto{" "}
-          <code>chromium</code> — ADR 0007 documenta por qué.
+          (K-Means); navegación por el menú móvil — más regresión visual
+          (una captura por demo, y una de K-Means a mitad de ejecución) y una
+          comprobación de layout a 768px en catálogo y dos demos. Corre en
+          Chromium, Firefox y WebKit en CI; localmente solo{" "}
+          <code>chromium</code> funciona sin <code>sudo</code> — ADR 0007 y
+          ADR 0008 documentan por qué.
         </p>
         <p>
           CI ejecuta auditoría de dependencias, lint, typecheck, tests, build de
-          producción y la suite E2E.
+          producción y la suite E2E en los tres navegadores.
+        </p>
+        <p>
+          <code>npm run test:coverage</code> reporta cobertura de líneas y
+          ramas sin un umbral mínimo forzado; <code>src/lib/</code> supera el
+          96% en ambas métricas. Los huecos restantes son, en su mayoría,
+          código defensivo que la API pública no puede alcanzar hoy (por
+          ejemplo, el desempate de <code>majorityLabel</code> con cero
+          etiquetas en <code>decision-tree.ts</code>, que solo se llama con
+          conjuntos no vacíos) — cerrarlos exigiría llamar funciones internas
+          con combinaciones que ningún caller real produce, así que quedan
+          documentados en vez de forzados.
         </p>
       </Section>
 
@@ -216,6 +264,43 @@ export default function EngineeringPage() {
           <code>src/lib/ml/knn.ts</code>. Ninguna de las cinco operaciones
           justificó memoización adicional ni moverse a un Web Worker.
         </p>
+        <p>
+          Estas cinco cifras ya no son solo una medición puntual:{" "}
+          <code>src/lib/ml/performance.test.ts</code> las convierte en un
+          gate de CI con umbrales ~5-10x más laxos (pensados para atrapar una
+          regresión de órdenes de magnitud, no la fluctuación normal de un
+          runner compartido), y corre en cada PR junto al resto de{" "}
+          <code>npm test</code>.{" "}
+          <code>src/lib/ml/performance.bench.ts</code> (<code>npx vitest
+          bench</code>) trackea los números reales con más detalle para
+          revisión manual — no es parte de CI porque el modo{" "}
+          <code>bench</code> de Vitest solo reporta tiempos, no tiene un
+          umbral de fallo propio.
+        </p>
+        <p>
+          La minifase 3.3 (<code>docs/plan-de-mejoras.md</code>, sección 3)
+          re-midió la frontera de KNN antes de considerar un Web Worker:{" "}
+          <code>MAX_BOUNDARY_RESOLUTION</code> seguía en 80 y el tiempo
+          medido en ese momento fue ≈229&nbsp;ms, dentro del mismo orden de
+          magnitud que los ≈275&nbsp;ms de la minifase 2.8. Conclusión:
+          todavía no bloquea el hilo principal de forma perceptible, así que
+          no se movió a un Web Worker — la decisión queda condicionada a que
+          alguien suba <code>MAX_BOUNDARY_RESOLUTION</code> en el futuro.
+        </p>
+        <p>
+          Esa misma minifase agregó un presupuesto de tamaño de bundle a CI:{" "}
+          <code>scripts/bundle-budget.mjs</code> lee
+          <code>.next/diagnostics/route-bundle-stats.json</code> (el reemplazo
+          de la tabla &quot;First Load JS&quot; que <code>next build</code>{" "}
+          imprimía por stdout en versiones anteriores de Next.js — esta ya no
+          lo hace con Turbopack) y falla si el JS de primera carga de alguna
+          ruta supera en más de un 15&nbsp;% el valor guardado en{" "}
+          <code>bundle-budget-baseline.json</code>. El paso corre en el job{" "}
+          <code>build</code> de CI, después de <code>next build</code>. Para
+          actualizar el baseline tras un crecimiento intencional (nueva demo,
+          dependencia justificada): <code>npm run budget:bundle:update</code>{" "}
+          y commitear el JSON resultante junto con la justificación.
+        </p>
       </Section>
 
       <Section title="Reproducibilidad mediante URL">
@@ -259,6 +344,44 @@ export default function EngineeringPage() {
           grado del ajuste polinómico sí se serializan, y los tres
           porcentajes de partición se hacen cumplir estrictamente en 100% en
           vez de normalizarse en silencio.
+        </p>
+        <p>
+          KNN tiene además un tercer preset, <code>iris</code>: el dataset
+          real de Fisher (1936, dominio público), 150 flores reales — largo y
+          ancho de pétalo, 3 especies — en vez de blobs sintéticos.{" "}
+          <code>preset=iris</code> solo en la URL alcanza para reproducirlo
+          exactamente, porque no depende de <code>seed</code>; esos
+          parámetros de generación siguen viajando en la URL pero quedan sin
+          efecto, y la interfaz los deshabilita en vez de dejarlos
+          silenciosamente inertes. ADR 0013 documenta la fuente exacta y por
+          qué solo KNN lo tiene por ahora.
+        </p>
+      </Section>
+
+      <Section title="Deshacer y exportar">
+        <p>
+          Las tres superficies con edición manual — la tabla de puntos de
+          regresión, la matriz de confusión de fundamentos y el editor de
+          documentos de TF-IDF — comparten un historial de deshacer
+          (Ctrl/Cmd+Z, hasta 20 pasos) vía{" "}
+          <code>src/lib/hooks/use-undoable-state.ts</code>. Cada paso es una
+          edición <em>confirmada</em> (al perder el foco, o una acción
+          atómica como añadir/eliminar una fila), no cada pulsación de tecla
+          — de lo contrario un solo Ctrl+Z solo desharía un carácter. El
+          atajo no actúa si el foco está en un campo de texto: ahí el undo
+          nativo del navegador tiene prioridad. El historial es
+          exclusivamente de sesión, igual que las ediciones mismas (ADR
+          0004/0005/0006), y se vacía cada vez que la superficie se
+          reemplaza por completo (nuevo dataset, nuevo preset, nuevo
+          ejemplo). ADR 0011 documenta el patrón compartido.
+        </p>
+        <p>
+          La tabla de vecinos de KNN, el ranking de TF-IDF y las métricas de
+          fundamentos tienen un botón &ldquo;Exportar CSV&rdquo; generado en
+          cliente (<code>src/components/ui/export-csv-button.tsx</code>, sin
+          backend), con nombre de archivo reconocible (demo + seed/ejemplo/preset
+          + fecha). ADR 0012 documenta por qué CSV en las tres en vez de
+          &ldquo;lo que tenga más sentido por dato&rdquo;.
         </p>
       </Section>
 

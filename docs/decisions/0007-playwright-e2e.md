@@ -53,3 +53,8 @@ URL.
   sistema.
 - README y `/engineering` se actualizan para reflejar que Playwright ya no
   está diferido, sino integrado y ejecutándose en CI.
+
+**Actualización (ADR 0008):** la limitación de Firefox/WebKit se mantiene
+localmente, pero CI ya corre los tres proyectos — ver ADR 0008 para la
+decisión de aceptar esa asimetría en vez de esperar a que el entorno de
+desarrollo pueda instalar sus dependencias de sistema.

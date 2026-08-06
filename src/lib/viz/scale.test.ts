@@ -53,6 +53,11 @@ describe("createLinearScale", () => {
     expect(scale(Number.MAX_VALUE)).toBe(100);
     expect(scale(Infinity)).toBe(50);
   });
+
+  it("rejects a non-finite domain or range", () => {
+    expect(() => createLinearScale({ min: Infinity, max: 10 }, [0, 100])).toThrow(RangeError);
+    expect(() => createLinearScale({ min: 0, max: 10 }, [0, Infinity])).toThrow(RangeError);
+  });
 });
 
 describe("computeTicks", () => {
@@ -72,5 +77,9 @@ describe("computeTicks", () => {
     expect(() => computeTicks({ min: 0, max: 1 }, MAX_TICK_COUNT + 1)).toThrow(
       RangeError,
     );
+  });
+
+  it("rejects a non-finite domain", () => {
+    expect(() => computeTicks({ min: -Infinity, max: 1 })).toThrow(RangeError);
   });
 });

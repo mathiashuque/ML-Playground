@@ -54,6 +54,61 @@
   }
 }
 
+/*
+ * Manual theme override (ThemeToggle, src/lib/theme.ts). `[data-theme]` is
+ * an attribute selector, so it outranks the plain `:root` above regardless
+ * of source order or the `prefers-color-scheme` media query context — an
+ * explicit choice always wins over the system preference. No `data-theme`
+ * attribute (the "system" state) leaves the media query above in control.
+ * Values are intentionally a duplicate of the two blocks above, not a var
+ * reference, so this file stays the single place a color token is defined.
+ */
+:root[data-theme="light"] {
+  --background: #f6f5f2;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --foreground: #14181a;
+  --muted-foreground: #565f63;
+  --border: #d9dcd6;
+  --border-strong: #b7bcb4;
+  --accent: #146356;
+  --accent-foreground: #f2fbf8;
+  --signal: #b5541b;
+  --danger: #a3291f;
+  --success: #146356;
+  --focus-ring: #146356;
+
+  --grid-line: rgba(20, 24, 26, 0.06);
+  --grid-dot: rgba(20, 24, 26, 0.16);
+
+  --series-1: #2a78d6;
+  --series-2: #eb6834;
+  --series-3: #1baf7a;
+}
+
+:root[data-theme="dark"] {
+  --background: #0b0d0d;
+  --surface: #14181a;
+  --surface-raised: #191e20;
+  --foreground: #eef1ee;
+  --muted-foreground: #a2aba6;
+  --border: #2a3134;
+  --border-strong: #3c454a;
+  --accent: #4fd1b8;
+  --accent-foreground: #052321;
+  --signal: #e08a4f;
+  --danger: #f0776c;
+  --success: #4fd1b8;
+  --focus-ring: #4fd1b8;
+
+  --grid-line: rgba(238, 241, 238, 0.06);
+  --grid-dot: rgba(238, 241, 238, 0.14);
+
+  --series-1: #3987e5;
+  --series-2: #d95926;
+  --series-3: #199e70;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);

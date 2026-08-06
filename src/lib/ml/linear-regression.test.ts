@@ -45,6 +45,14 @@ describe("fitOls", () => {
     expect(Number.isFinite(model.slope)).toBe(true);
   });
 
+  it("falls back to intercept 0 when the mean target itself is non-finite", () => {
+    const model = fitOls([
+      { x: 0, y: Infinity },
+      { x: 1, y: 0 },
+    ]);
+    expect(model).toEqual({ slope: 0, intercept: 0, definedSlope: false });
+  });
+
   it("treats a single point as an undefined slope with a finite mean target", () => {
     expect(fitOls([{ x: 4, y: 9 }])).toEqual({
       slope: 0,
@@ -120,6 +128,11 @@ describe("gradientDescentStep", () => {
     expect(Number.isFinite(next.slope)).toBe(true);
     expect(Number.isFinite(next.intercept)).toBe(true);
   });
+
+  it("returns the model unchanged for an empty dataset", () => {
+    const model = { slope: 1, intercept: 2 };
+    expect(gradientDescentStep([], model, 0.1)).toBe(model);
+  });
 });
 
 describe("runGradientDescent", () => {
@@ -151,6 +164,10 @@ describe("runGradientDescent", () => {
     expect(step.diverged).toBe(true);
     expect(Number.isFinite(step.loss)).toBe(false);
 
+    expect(() =>
+      evaluateGradientDescentStep(perfectLine, { slope: 0, intercept: 0 }, initialLoss, -1),
+    ).toThrow(RangeError);
+
     const result = runGradientDescent(
       perfectLine,
       { slope: 0, intercept: 0 },
@@ -172,6 +189,15 @@ describe("runGradientDescent", () => {
         0.1,
         GRADIENT_DESCENT_MAX_ITERATIONS + 1,
       ),
+    ).toThrow(RangeError);
+  });
+
+  it("rejects a negative or non-finite learning rate", () => {
+    expect(() => runGradientDescent(perfectLine, { slope: 0, intercept: 0 }, -0.1)).toThrow(
+      RangeError,
+    );
+    expect(() =>
+      runGradientDescent(perfectLine, { slope: 0, intercept: 0 }, Infinity),
     ).toThrow(RangeError);
   });
 });

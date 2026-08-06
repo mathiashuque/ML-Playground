@@ -62,4 +62,28 @@ describe("buildKnnDataset", () => {
       expect(point.x).toBeCloseTo(base[index].x * 4, 1);
     });
   });
+
+  it("preset=iris returns the fixed real dataset: 150 points, 50 per class", () => {
+    const points = buildKnnDataset(params("preset=iris"));
+    expect(points).toHaveLength(150);
+    for (const label of [0, 1, 2]) {
+      expect(points.filter((p) => p.label === label)).toHaveLength(50);
+    }
+  });
+
+  it("preset=iris ignores seed, pointsPerGroup, spread, and xScale", () => {
+    const a = buildKnnDataset(params("preset=iris&seed=1&pointsPerGroup=5&spread=0.5&xScale=3"));
+    const b = buildKnnDataset(params("preset=iris&seed=999&pointsPerGroup=100&spread=3&xScale=8"));
+    expect(a).toEqual(b);
+  });
+
+  it("preset=iris values fall within the species' documented petal ranges", () => {
+    const points = buildKnnDataset(params("preset=iris"));
+    for (const point of points) {
+      expect(point.x).toBeGreaterThan(0);
+      expect(point.x).toBeLessThan(7);
+      expect(point.y).toBeGreaterThan(0);
+      expect(point.y).toBeLessThan(3);
+    }
+  });
 });

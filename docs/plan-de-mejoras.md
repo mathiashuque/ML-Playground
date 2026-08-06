@@ -7,7 +7,25 @@ directamente de la auditoría de integración de la minifase 2.8. No implica
 compromiso de implementarlas ni orden de prioridad estricto — cada sección
 está ordenada de más a menos inmediata dentro de su propio tema.
 
+Cada sección tiene un prompt de ejecución correspondiente en `prompts/`
+(Fase 3, minifases 3.1-3.7 — ver `prompts/03-fase-3-mejoras.md` como índice).
+Al ejecutar una minifase, márcalo aquí para conservar el registro de qué se
+evaluó y cuándo.
+
 ## 1. Testing y calidad
+
+**Ejecutada** (minifase 3.1, `prompts/03.1-testing-y-calidad.md`, 2026-08-06).
+Los cinco ítems de esta sección se cerraron en la misma minifase:
+`tests/e2e/visual-regression.spec.ts` (siete capturas: seis demos + K-Means a
+mitad de ejecución, umbral `maxDiffPixelRatio: 0.02`), `playwright.config.ts`
+con los tres proyectos de navegador (ADR 0008), `tests/e2e/tablet-breakpoint.spec.ts`
+(sin hallazgos de layout que corregir a 768px), `src/lib/ml/performance.bench.ts` +
+`performance.test.ts` (el segundo es el gate real de CI; `bench()` de Vitest no
+tiene umbral de fallo propio) y `npm run test:coverage` (`@vitest/coverage-v8`,
+sin umbral mínimo forzado — `src/lib/` quedó en ~96% líneas/ramas; los huecos
+restantes son código defensivo inalcanzable desde la API pública, documentado en
+`/engineering` en vez de forzado). Detalle completo en el reporte de esa
+minifase; ADR 0008 registra la decisión de multi-navegador y regresión visual.
 
 - **Tests visuales de regresión.** El bug real encontrado en esta fase (el
   gráfico de inercia de K-Means no dibujaba ningún punto tras la primera
@@ -41,6 +59,23 @@ está ordenada de más a menos inmediata dentro de su propio tema.
 
 ## 2. Accesibilidad
 
+**Ejecutada** (minifase 3.2, `prompts/03.2-accesibilidad.md`, 2026-08-06). No
+había lector de pantalla real disponible en este entorno de desarrollo
+(headless, sin Orca/NVDA/VoiceOver instalados); en su lugar, la auditoría se
+hizo con el árbol ARIA de Playwright (`locator.ariaSnapshot()`) más un
+observador de mutaciones sobre las regiones `aria-live`/`role="status"`,
+sobre catálogo con filtros, la tabla editable de regresión y la máquina de
+estados de K-Means. Encontró y corrigió dos problemas reales: el menú móvil
+no cerraba con Escape, y los cuadros de «Estado» de K-Means/regresión
+re-anunciaban en cada medio paso/iteración durante la reproducción
+automática (spam de `aria-live`, no solo una vez por transición). El atajo
+de teclado (barra espaciadora, `aria-keyshortcuts`, sin conflicto con
+campos/controles enfocados) y el toggle de tema (claro/oscuro/sistema,
+persistente vía `localStorage`, sin parpadeo de hidratación gracias a un
+script `beforeInteractive`) se implementaron sin hallazgos ambiguos que
+documentar aparte. ADR 0009 registra la decisión del toggle de tema.
+Detalle completo en el reporte de esa minifase.
+
 - **Auditoría con lector de pantalla real.** La revisión de esta fase fue
   código + Playwright (que no tiene voz); nunca sustituye pasar VoiceOver o
   NVDA por al menos una demo completa, sobre todo la máquina de estados de
@@ -55,6 +90,20 @@ está ordenada de más a menos inmediata dentro de su propio tema.
 
 ## 3. Rendimiento
 
+**Ejecutada** (minifase 3.3, `prompts/03.3-rendimiento-y-ci.md`, 2026-08-06).
+Los dos ítems eran condicionales por diseño y ambos resolvieron en "medir
+primero": `MAX_BOUNDARY_RESOLUTION` sigue en 80 y la frontera de KNN volvió
+a medir ≈229 ms (mismo orden de magnitud que los ≈275 ms de la minifase
+2.8, ver `/engineering`) — no se movió a un Web Worker; la condición que lo
+justificaría (subir la resolución) no ocurrió. El presupuesto de bundle sí
+se implementó: `scripts/bundle-budget.mjs` compara el JS de primera carga
+por ruta (`.next/diagnostics/route-bundle-stats.json` — `next build` con
+Turbopack ya no imprime la tabla "First Load JS" por stdout como versiones
+anteriores de Next.js) contra `bundle-budget-baseline.json`, con margen del
+15% y actualización explícita vía `npm run budget:bundle:update`; corre en
+el job `build` de CI tras `next build`. ADR 0010 registra la decisión.
+Detalle completo en el reporte de esa minifase.
+
 - **Web Worker para la frontera de KNN si su resolución sube.**
   `MAX_BOUNDARY_RESOLUTION` (80) ya se eligió para mantenerse rápido en el
   hilo principal (~275 ms medidos en esta fase, ver `/engineering`). Si en el
@@ -66,26 +115,29 @@ está ordenada de más a menos inmediata dentro de su propio tema.
 
 ## 4. Producto y experiencia
 
+**Ejecutados** (minifase 3.4, `prompts/03.4-producto-exportar-deshacer-datasets.md`,
+2026-08-06) los tres primeros ítems — deshacer, exportar, y un dataset real
+opcional. `src/lib/hooks/use-undoable-state.ts` da deshacer con Ctrl/Cmd+Z
+(20 pasos, un paso por edición confirmada — no por pulsación de tecla) a la
+tabla de puntos de regresión, la matriz de confusión de fundamentos y el
+editor de documentos de TF-IDF, sin tocar la URL (ADR 0011).
+`src/components/ui/export-csv-button.tsx` añade "Exportar CSV" a la tabla de
+vecinos de KNN, el ranking de TF-IDF y las métricas de fundamentos, generado
+en cliente (ADR 0012). KNN gana un tercer preset, `iris`: el dataset real de
+Fisher (1936), 150 flores reales, reproducible con solo `preset=iris` en la
+URL (ADR 0013) — árbol de decisión y K-Means quedan sin él por presupuesto
+de esta minifase, no por decisión en contra. Modo comparación y glosario
+cruzado (los dos ítems restantes de esta sección) son la minifase 3.5.
+Detalle completo en el reporte de esa minifase.
+
 - **Modo comparación entre demos.** `PROJECT_IDEAS.md` ya prevé esto para una
   "Fase 3". Con KNN, árbol de decisión y K-Means compartiendo el mismo tipo
   de dataset sintético (blobs 2D), correr dos algoritmos lado a lado sobre el
   mismo dataset sería una extensión natural y con alto valor didáctico.
-- **Deshacer en las ediciones manuales.** La tabla de puntos de regresión, la
-  matriz de confusión de fundamentos y el editor de documentos de TF-IDF
-  permiten editar pero no deshacer; un historial corto (últimos N estados)
-  sería consistente entre las tres.
-- **Exportar resultados.** Descargar la tabla de vecinos de KNN, el ranking
-  de TF-IDF o las métricas de fundamentos como CSV/JSON — útil para quien
-  quiera usar el playground como herramienta de exploración real, no solo
-  demostrativa.
 - **Glosario cruzado.** `relatedConcepts` en `src/data/demos.ts` ya lista
   términos por demo pero no enlazan a ninguna parte; una página de glosario
   con anclas por término, enlazada desde esos tags, conectaría las seis
   demos entre sí.
-- **Datasets reales opcionales.** Todas las demos usan datasets sintéticos
-  generados por seed. Ofrecer un dataset pequeño real y conocido (por
-  ejemplo, Iris para clasificación) como alternativa cargable reforzaría que
-  los algoritmos son reales, no solo una animación sobre números aleatorios.
 
 ## 5. Profundidad algorítmica (candidatas para una futura fase, no para ahora)
 

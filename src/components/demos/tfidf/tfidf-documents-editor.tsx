@@ -5,7 +5,12 @@ import { MAX_DOCUMENTS, MAX_DOCUMENT_LENGTH, MIN_DOCUMENTS } from "@/lib/ml/tfid
 
 interface TfidfDocumentsEditorProps {
   documents: string[];
+  /** Live update on every keystroke — does not record an undo step. */
   onChange: (documents: string[]) => void;
+  /** Confirms the pending live edit as one undo step (call on blur). */
+  onCommit: () => void;
+  /** Applies and records an atomic change (add/remove a document) as one undo step. */
+  onCommittedChange: (documents: string[]) => void;
 }
 
 /**
@@ -16,7 +21,7 @@ interface TfidfDocumentsEditorProps {
  * output (`TfidfTermsTable`, `TfidfRankingTable`), which is genuinely
  * tabular data.
  */
-export function TfidfDocumentsEditor({ documents, onChange }: TfidfDocumentsEditorProps) {
+export function TfidfDocumentsEditor({ documents, onChange, onCommit, onCommittedChange }: TfidfDocumentsEditorProps) {
   const addButtonRef = useRef<HTMLButtonElement>(null);
   const lastAddedRef = useRef<HTMLTextAreaElement>(null);
 
@@ -26,13 +31,13 @@ export function TfidfDocumentsEditor({ documents, onChange }: TfidfDocumentsEdit
 
   function removeDocument(index: number) {
     if (documents.length <= MIN_DOCUMENTS) return;
-    onChange(documents.filter((_, i) => i !== index));
+    onCommittedChange(documents.filter((_, i) => i !== index));
     addButtonRef.current?.focus();
   }
 
   function addDocument() {
     if (documents.length >= MAX_DOCUMENTS) return;
-    onChange([...documents, ""]);
+    onCommittedChange([...documents, ""]);
     requestAnimationFrame(() => lastAddedRef.current?.focus());
   }
 
@@ -69,6 +74,7 @@ export function TfidfDocumentsEditor({ documents, onChange }: TfidfDocumentsEdit
                 aria-describedby={`tfidf-doc-${index}-count`}
                 aria-invalid={overLimit || undefined}
                 onChange={(event) => updateDocument(index, event.target.value)}
+                onBlur={onCommit}
                 className="w-full resize-y border border-border-strong bg-surface px-3 py-2 text-sm text-foreground"
               />
               <p id={`tfidf-doc-${index}-count`} className="text-right font-mono text-xs text-muted-foreground">

@@ -28,6 +28,8 @@ import {
   type KnnParams,
 } from "@/lib/params/knn-params";
 import { clamp } from "@/lib/strict-number";
+import { ExportCsvButton } from "@/components/ui/export-csv-button";
+import { formatNumber } from "@/lib/ml/format";
 import { KnnChart } from "./knn-chart";
 import { KnnNeighborsTable } from "./knn-neighbors-table";
 
@@ -192,6 +194,7 @@ export function KnnPlayground({ initialParams, initialTraining }: KnnPlaygroundP
     }
   }
 
+  const isRealDataset = params.preset === "iris";
   const query = useMemo(() => ({ x: params.queryX, y: params.queryY }), [params.queryX, params.queryY]);
 
   const classifier = useMemo(
@@ -266,9 +269,22 @@ export function KnnPlayground({ initialParams, initialTraining }: KnnPlaygroundP
           ]}
         />
         <div>
-          <h3 className="mb-2 font-mono text-xs uppercase tracking-wide text-muted-foreground">
-            Vecinos más cercanos
-          </h3>
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <h3 className="font-mono text-xs uppercase tracking-wide text-muted-foreground">
+              Vecinos más cercanos
+            </h3>
+            <ExportCsvButton
+              filename={`knn-vecinos-seed-${params.seed}-${new Date().toISOString().slice(0, 10)}.csv`}
+              headers={["posicion", "x", "y", "clase", "distancia"]}
+              rows={result.neighbors.map((neighbor, index) => [
+                index + 1,
+                formatNumber(neighbor.point.x, 2),
+                formatNumber(neighbor.point.y, 2),
+                neighbor.point.label,
+                formatNumber(neighbor.distance, 3),
+              ])}
+            />
+          </div>
           <KnnNeighborsTable neighbors={result.neighbors} predictedLabel={result.predictedLabel} />
         </div>
       </div>
@@ -286,11 +302,16 @@ export function KnnPlayground({ initialParams, initialTraining }: KnnPlaygroundP
 
         <NumberField
           label="Seed"
-          description="Semilla del generador determinista."
+          description={
+            isRealDataset
+              ? "Sin efecto: Iris es un dataset real fijo, no generado."
+              : "Semilla del generador determinista."
+          }
           value={params.seed}
           min={SEED_MIN}
           max={SEED_MAX}
           step={1}
+          disabled={isRealDataset}
           onChange={(value) => handleParamChange({ seed: clamp(Math.round(value), SEED_MIN, SEED_MAX) })}
         />
 
@@ -306,7 +327,15 @@ export function KnnPlayground({ initialParams, initialTraining }: KnnPlaygroundP
           >
             <option value="blobs">Blobs (3 clases)</option>
             <option value="circles">Círculos concéntricos (2 clases)</option>
+            <option value="iris">Iris (real, 3 clases)</option>
           </select>
+          {isRealDataset && (
+            <p className="text-xs text-muted-foreground">
+              Dataset real de Fisher (1936), 150 flores, 3 especies — largo y ancho de pétalo en cm. Los
+              controles de generación (seed, puntos por grupo, dispersión, escala de x) no aplican mientras
+              este dataset está activo.
+            </p>
+          )}
         </div>
 
         <SliderControl
@@ -315,6 +344,7 @@ export function KnnPlayground({ initialParams, initialTraining }: KnnPlaygroundP
           min={POINTS_PER_GROUP_MIN}
           max={POINTS_PER_GROUP_MAX}
           step={1}
+          disabled={isRealDataset}
           onChange={(value) => handleParamChange({ pointsPerGroup: Math.round(value) })}
         />
 
@@ -326,6 +356,7 @@ export function KnnPlayground({ initialParams, initialTraining }: KnnPlaygroundP
           max={SPREAD_MAX}
           step={0.1}
           formatValue={(value) => value.toFixed(1)}
+          disabled={isRealDataset}
           onChange={(value) => handleParamChange({ spread: value })}
         />
 
@@ -337,6 +368,7 @@ export function KnnPlayground({ initialParams, initialTraining }: KnnPlaygroundP
           max={X_SCALE_MAX}
           step={0.5}
           formatValue={(value) => `×${value.toFixed(1)}`}
+          disabled={isRealDataset}
           onChange={(value) => handleParamChange({ xScale: value })}
         />
 
@@ -344,7 +376,8 @@ export function KnnPlayground({ initialParams, initialTraining }: KnnPlaygroundP
           <button
             type="button"
             onClick={handleNewSeed}
-            className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent"
+            disabled={isRealDataset}
+            className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent disabled:cursor-not-allowed disabled:opacity-40"
           >
             Nueva seed
           </button>

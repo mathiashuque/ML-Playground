@@ -104,6 +104,11 @@ describe("generateClusterOutliers", () => {
     expect(points).toHaveLength(4);
     expect(points.every((p) => p.label === 2)).toBe(true);
   });
+
+  it("rejects a negative or non-integer label", () => {
+    expect(() => generateClusterOutliers(1, 4, -1)).toThrow(RangeError);
+    expect(() => generateClusterOutliers(1, 4, 1.5)).toThrow(RangeError);
+  });
 });
 
 describe("generateWaveDataset", () => {
@@ -142,5 +147,10 @@ describe("pickRandomIndex", () => {
     expect(pickRandomIndex(() => 0, 4)).toBe(0);
     expect(pickRandomIndex(() => 0.999, 4)).toBe(3);
     expect(() => pickRandomIndex(() => 0.5, 0)).toThrow(RangeError);
+  });
+
+  it("rejects a random source that returns a value outside [0, 1)", () => {
+    expect(() => pickRandomIndex(() => 1, 4)).toThrow(RangeError);
+    expect(() => pickRandomIndex(() => -0.1, 4)).toThrow(RangeError);
   });
 });

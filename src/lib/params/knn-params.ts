@@ -10,6 +10,14 @@
  * fully determined by `seed`, `preset`, `pointsPerGroup`, `spread`, and
  * `xScale`, so the whole experiment reproduces from the URL alone.
  *
+ * `preset: "iris"` is the odd one out: it loads a fixed real dataset (see
+ * `src/lib/ml/iris-dataset.ts`) instead of generating one, so `seed`,
+ * `pointsPerGroup`, `spread` and `xScale` are parsed and kept in the URL as
+ * usual but have no effect on the training set while it's active — the UI
+ * disables those controls to make that visible rather than leaving them
+ * silently inert. This still satisfies ADR 0001: `preset=iris` alone is
+ * enough to reproduce the exact same training set from a shared URL.
+ *
  * `k` is clamped here to a fixed range, not to the generated dataset size —
  * dataset size depends on `preset` and `pointsPerGroup`, which this module
  * has no reason to compute. `classify`/`prepareClassifier` in
@@ -22,7 +30,9 @@ import type { DistanceMetric } from "@/lib/ml/point";
 
 export const SCHEMA_VERSION = 1;
 
-export type DatasetPreset = "blobs" | "circles";
+export type DatasetPreset = "blobs" | "circles" | "iris";
+
+const DATASET_PRESETS: readonly DatasetPreset[] = ["blobs", "circles", "iris"];
 
 export const SEED_MIN = 0;
 export const SEED_MAX = 9999;
@@ -72,7 +82,7 @@ export function parseSeed(raw: string | null | undefined): number {
 }
 
 export function parsePreset(raw: string | null | undefined): DatasetPreset {
-  return raw === "circles" ? "circles" : DEFAULT_PRESET;
+  return DATASET_PRESETS.includes(raw as DatasetPreset) ? (raw as DatasetPreset) : DEFAULT_PRESET;
 }
 
 export function parsePointsPerGroup(raw: string | null | undefined): number {

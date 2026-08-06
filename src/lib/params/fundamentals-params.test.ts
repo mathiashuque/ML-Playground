@@ -108,4 +108,14 @@ describe("serializeFundamentalsParams", () => {
     expect(parsed.get("seed")).toBe("9");
     expect(parsed.get("degree")).toBe("4");
   });
+
+  it("serializes positiveInverted as \"1\" or \"0\"", () => {
+    const inverted = serializeFundamentalsParams(new URLSearchParams(""), { positiveInverted: true });
+    expect(new URLSearchParams(inverted.slice(1)).get("positiveInverted")).toBe("1");
+
+    const notInverted = serializeFundamentalsParams(new URLSearchParams(""), {
+      positiveInverted: false,
+    });
+    expect(new URLSearchParams(notInverted.slice(1)).get("positiveInverted")).toBe("0");
+  });
 });

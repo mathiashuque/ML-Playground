@@ -154,4 +154,40 @@ describe("KnnPlayground", () => {
     expect(screen.getByText(/k=25 supera el tamaño del dataset/)).toBeVisible();
     expect(screen.getByText("15 / 25")).toBeInTheDocument();
   });
+
+  it("selecting the Iris preset loads the real dataset and disables its generation controls", async () => {
+    const user = userEvent.setup();
+    setup();
+
+    await user.selectOptions(screen.getByRole("combobox", { name: "Dataset" }), "iris");
+
+    expect(window.location.search).toContain("preset=iris");
+    expect(screen.getByLabelText("Seed")).toBeDisabled();
+    expect(screen.getByRole("slider", { name: "Puntos por grupo" })).toBeDisabled();
+    expect(screen.getByRole("slider", { name: "Dispersión" })).toBeDisabled();
+    expect(screen.getByRole("slider", { name: "Escala de x" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Nueva seed" })).toBeDisabled();
+    expect(screen.getByText(/Dataset real de Fisher/)).toBeVisible();
+  });
+
+  it("exports the neighbors table as a parseable CSV", async () => {
+    const user = userEvent.setup();
+    let capturedBlob: Blob | undefined;
+    vi.spyOn(URL, "createObjectURL").mockImplementation((blob) => {
+      capturedBlob = blob as Blob;
+      return "blob:mock-url";
+    });
+    vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+
+    setup("seed=1&pointsPerGroup=20&k=5");
+    await user.click(screen.getByRole("button", { name: "Exportar CSV" }));
+
+    const text = await capturedBlob?.text();
+    const lines = text!.split("\r\n");
+    expect(lines[0]).toBe("posicion,x,y,clase,distancia");
+    expect(lines.length).toBe(6); // header + 5 neighbors
+
+    vi.restoreAllMocks();
+  });
 });

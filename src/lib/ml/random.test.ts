@@ -53,6 +53,12 @@ describe("randomInRange", () => {
     expect(() => randomInRange(() => 0.5, 4, 3)).toThrow(RangeError);
     expect(() => randomInRange(() => 1, 0, 1)).toThrow(RangeError);
   });
+
+  it("rejects a finite range so large the sampled value overflows to Infinity", () => {
+    expect(() =>
+      randomInRange(() => 0.9999999, -Number.MAX_VALUE, Number.MAX_VALUE),
+    ).toThrow(RangeError);
+  });
 });
 
 describe("randomGaussian", () => {
@@ -71,6 +77,16 @@ describe("randomGaussian", () => {
     expect(() => randomGaussian(() => 0.5, 0, -1)).toThrow(RangeError);
     expect(() => randomGaussian(() => 0.5, Infinity, 1)).toThrow(RangeError);
   });
+
+  it("rejects a source whose second sample (u2) is out of [0, 1)", () => {
+    let call = 0;
+    const source = () => (call++ === 0 ? 0.5 : 1);
+    expect(() => randomGaussian(source)).toThrow(RangeError);
+  });
+
+  it("rejects finite mean/std so large the sampled value overflows to Infinity", () => {
+    expect(() => randomGaussian(() => 0.5, 0, Number.MAX_VALUE)).toThrow(RangeError);
+  });
 });
 
 describe("shuffle", () => {
@@ -86,6 +102,10 @@ describe("shuffle", () => {
     const result = shuffle(items, createSeededRandom(5));
     expect(items).toEqual([1, 2, 3, 4, 5]);
     expect([...result].sort()).toEqual([1, 2, 3, 4, 5]);
+  });
+
+  it("rejects a source that returns a value outside [0, 1) mid-shuffle", () => {
+    expect(() => shuffle([1, 2, 3], () => 1)).toThrow(RangeError);
   });
 
   it("returns a new empty array without consuming the random source", () => {

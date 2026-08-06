@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { parseFundamentalsParams } from "@/lib/params/fundamentals-params";
@@ -87,6 +87,61 @@ describe("FundamentalsPlayground — module 2 (classification metrics)", () => {
     fireEvent.change(fpInput, { target: { value: "0" } });
 
     expect(metricValue("Precision").textContent).toBe("indefinido");
+  });
+
+  it("Ctrl+Z undoes the last confirmed cell edit", async () => {
+    const user = userEvent.setup();
+    setup();
+
+    const tpInput = screen.getByLabelText(/Predicho: positivo · Real: positivo/) as HTMLInputElement;
+    const before = tpInput.value;
+    fireEvent.change(tpInput, { target: { value: "0" } });
+    fireEvent.blur(tpInput);
+    expect(tpInput.value).toBe("0");
+
+    // Move focus off the (now blurred, but still-focusable) input onto a
+    // non-text control before pressing Ctrl+Z — mirrors the real "click
+    // elsewhere" gesture a person would make.
+    await user.click(screen.getByRole("combobox", { name: "Preset de matriz" }));
+    await user.keyboard("{Control>}z{/Control}");
+
+    expect((screen.getByLabelText(/Predicho: positivo · Real: positivo/) as HTMLInputElement).value).toBe(before);
+  });
+
+  it("switching presets resets the matrix and clears undo history", async () => {
+    const user = userEvent.setup();
+    setup();
+
+    const tpInput = screen.getByLabelText(/Predicho: positivo · Real: positivo/) as HTMLInputElement;
+    fireEvent.change(tpInput, { target: { value: "0" } });
+    fireEvent.blur(tpInput);
+    expect(screen.getByRole("button", { name: "Deshacer" })).toBeEnabled();
+
+    const select = screen.getByRole("combobox", { name: "Preset de matriz" });
+    await user.selectOptions(select, "imbalanced");
+
+    expect(screen.getByRole("button", { name: "Deshacer" })).toBeDisabled();
+  });
+
+  it("exports the metrics as a parseable CSV including the raw counts", async () => {
+    const user = userEvent.setup();
+    let capturedBlob: Blob | undefined;
+    vi.spyOn(URL, "createObjectURL").mockImplementation((blob) => {
+      capturedBlob = blob as Blob;
+      return "blob:mock-url";
+    });
+    vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+
+    setup();
+    await user.click(screen.getByRole("button", { name: "Exportar CSV" }));
+
+    const text = await capturedBlob?.text();
+    expect(text).toContain("metrica,valor");
+    expect(text).toContain("verdaderos_positivos");
+    expect(text).toContain("accuracy");
+
+    vi.restoreAllMocks();
   });
 });
 

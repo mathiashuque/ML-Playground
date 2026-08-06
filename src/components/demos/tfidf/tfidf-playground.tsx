@@ -2,10 +2,14 @@
 
 import { useMemo, useState } from "react";
 import { MetricsPanel } from "@/components/ui/metrics-panel";
+import { UndoButton } from "@/components/ui/undo-button";
+import { useUndoableState } from "@/lib/hooks/use-undoable-state";
+import { useUndoShortcut } from "@/lib/hooks/use-undo-shortcut";
 import { buildCorpus, rankDocuments, termWeights, tokenize, vectorizeQuery } from "@/lib/ml/tfidf";
 import { EXAMPLE_IDS, TFIDF_EXAMPLES, type ExampleId } from "@/lib/ml/tfidf-examples";
 import { formatNumber } from "@/lib/ml/format";
 import { QUERY_MAX_LENGTH, serializeTfidfParams, type TfidfParams } from "@/lib/params/tfidf-params";
+import { ExportCsvButton } from "@/components/ui/export-csv-button";
 import { TfidfDocumentsEditor } from "./tfidf-documents-editor";
 import { TfidfTermsTable } from "./tfidf-terms-table";
 import { TfidfRankingTable } from "./tfidf-ranking-table";
@@ -17,8 +21,17 @@ interface TfidfPlaygroundProps {
 
 export function TfidfPlayground({ initialParams, initialDocuments }: TfidfPlaygroundProps) {
   const [params, setParams] = useState(initialParams);
-  const [documents, setDocuments] = useState<string[]>(initialDocuments);
+  const documentsUndo = useUndoableState<string[]>(initialDocuments);
+  const documents = documentsUndo.state;
   const [announcement, setAnnouncement] = useState("");
+
+  function handleUndoDocuments() {
+    if (!documentsUndo.canUndo) return;
+    documentsUndo.undo();
+    setAnnouncement("Última edición de documentos deshecha.");
+  }
+
+  useUndoShortcut(handleUndoDocuments);
 
   const corpus = useMemo(() => buildCorpus(documents), [documents]);
   const queryVector = useMemo(() => vectorizeQuery(params.query, corpus), [params.query, corpus]);
@@ -40,7 +53,7 @@ export function TfidfPlayground({ initialParams, initialDocuments }: TfidfPlaygr
     const example = TFIDF_EXAMPLES[id];
     const next = { example: id, query: example.query };
     setParams(next);
-    setDocuments([...example.documents]);
+    documentsUndo.reset([...example.documents]);
     updateUrl(next);
     setAnnouncement(message);
   }
@@ -115,9 +128,21 @@ export function TfidfPlayground({ initialParams, initialDocuments }: TfidfPlaygr
         </div>
 
         <div>
-          <h3 className="mb-2 font-mono text-xs uppercase tracking-wide text-muted-foreground">
-            Ranking por similitud del coseno
-          </h3>
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <h3 className="font-mono text-xs uppercase tracking-wide text-muted-foreground">
+              Ranking por similitud del coseno
+            </h3>
+            <ExportCsvButton
+              filename={`tfidf-ranking-${params.example}-${new Date().toISOString().slice(0, 10)}.csv`}
+              headers={["posicion", "documento", "similitud", "terminos_compartidos"]}
+              rows={ranking.map((result, index) => [
+                index + 1,
+                documents[result.index],
+                result.similarity,
+                result.sharedTerms.join(" "),
+              ])}
+            />
+          </div>
           <TfidfRankingTable documents={documents} ranking={ranking} />
         </div>
 
@@ -231,10 +256,21 @@ export function TfidfPlayground({ initialParams, initialDocuments }: TfidfPlaygr
         </div>
 
         <div className="border-t border-border pt-4">
-          <h3 className="mb-2 font-mono text-xs uppercase tracking-wide text-muted-foreground">
-            Editar documentos
-          </h3>
-          <TfidfDocumentsEditor documents={documents} onChange={setDocuments} />
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <h3 className="font-mono text-xs uppercase tracking-wide text-muted-foreground">
+              Editar documentos
+            </h3>
+            <UndoButton onUndo={handleUndoDocuments} canUndo={documentsUndo.canUndo} />
+          </div>
+          <TfidfDocumentsEditor
+            documents={documents}
+            onChange={documentsUndo.setLive}
+            onCommit={documentsUndo.commit}
+            onCommittedChange={documentsUndo.setCommitted}
+          />
+          <p className="mt-2 text-xs text-muted-foreground">
+            Atajo: Ctrl/Cmd+Z deshace la última edición confirmada (si el foco no está en un campo de texto).
+          </p>
         </div>
 
         <button

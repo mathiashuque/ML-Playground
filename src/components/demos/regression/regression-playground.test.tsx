@@ -113,6 +113,34 @@ describe("RegressionPlayground", () => {
     expect(await screen.findByText("Enlace copiado al portapapeles.")).toBeInTheDocument();
   });
 
+  it("starts and pauses training with the spacebar when focus is not on a form control", async () => {
+    const user = userEvent.setup();
+    setup();
+
+    document.body.focus();
+    await user.keyboard(" ");
+    expect(screen.getByRole("button", { name: "Pausar" })).toBeInTheDocument();
+
+    await user.keyboard(" ");
+    expect(screen.getByRole("button", { name: "Iniciar" })).toBeInTheDocument();
+  });
+
+  it("does not toggle training on spacebar while a number field has focus", async () => {
+    const user = userEvent.setup();
+    setup();
+
+    await user.click(screen.getByLabelText("Seed"));
+    await user.keyboard(" ");
+
+    expect(screen.getByRole("button", { name: "Iniciar" })).toBeInTheDocument();
+  });
+
+  it("exposes the shortcut both visibly and via aria-keyshortcuts", () => {
+    setup();
+    expect(screen.getByRole("button", { name: "Iniciar" })).toHaveAttribute("aria-keyshortcuts", "Space");
+    expect(screen.getByText(/barra espaciadora/)).toBeVisible();
+  });
+
   it("explains that manual point edits are session-only", () => {
     setup();
     expect(
@@ -184,6 +212,62 @@ describe("RegressionPlayground", () => {
       screen.getByText(/reproducción automática está desactivada por la preferencia/),
     ).toBeVisible();
     expect(screen.getByRole("button", { name: "Avanzar 1 iteración" })).toBeEnabled();
+  });
+
+  it("Ctrl+Z undoes the last confirmed point edit, not every keystroke", async () => {
+    const user = userEvent.setup();
+    setup();
+
+    const firstX = screen.getByLabelText("Coordenada x del punto 1");
+    const before = (firstX as HTMLInputElement).value;
+    fireEvent.change(firstX, { target: { value: "9" } });
+    fireEvent.blur(firstX); // commits the edit as one undo step
+    expect((firstX as HTMLInputElement).value).toBe("9");
+
+    document.body.focus();
+    await user.keyboard("{Control>}z{/Control}");
+
+    expect((screen.getByLabelText("Coordenada x del punto 1") as HTMLInputElement).value).toBe(before);
+  });
+
+  it("Ctrl+Z does not fire while focus is on a text field (native undo takes priority there)", async () => {
+    const user = userEvent.setup();
+    setup();
+
+    const firstX = screen.getByLabelText("Coordenada x del punto 1");
+    fireEvent.change(firstX, { target: { value: "9" } });
+    fireEvent.blur(firstX);
+    firstX.focus();
+
+    await user.keyboard("{Control>}z{/Control}");
+
+    expect((screen.getByLabelText("Coordenada x del punto 1") as HTMLInputElement).value).toBe("9");
+  });
+
+  it("undoing an add-point restores the previous row count", async () => {
+    const user = userEvent.setup();
+    setup();
+
+    const rowsBefore = screen.getAllByRole("row").length;
+    await user.click(screen.getByRole("button", { name: "Añadir punto" }));
+    expect(screen.getAllByRole("row").length).toBe(rowsBefore + 1);
+
+    // Adding a point auto-focuses its new x field — move focus to a
+    // non-text control first, since Ctrl+Z is deliberately a no-op while
+    // focus is on an editable field (native per-field undo takes priority).
+    await user.click(screen.getByRole("button", { name: "Copiar enlace compartible" }));
+    await user.keyboard("{Control>}z{/Control}");
+
+    expect(screen.getAllByRole("row").length).toBe(rowsBefore);
+  });
+
+  it("the Deshacer button is disabled until there is something to undo", async () => {
+    const user = userEvent.setup();
+    setup();
+
+    expect(screen.getByRole("button", { name: "Deshacer" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Añadir punto" }));
+    expect(screen.getByRole("button", { name: "Deshacer" })).toBeEnabled();
   });
 
   it("disables training with a visible reason when there are no points", () => {

@@ -38,6 +38,10 @@ describe("strictParseInt", () => {
     expect(strictParseInt("Infinity", -1)).toBe(-1);
     expect(strictParseInt("-Infinity", -1)).toBe(-1);
   });
+
+  it("falls back when a digit string matches the pattern but overflows to Infinity", () => {
+    expect(strictParseInt("1" + "0".repeat(310), -1)).toBe(-1);
+  });
 });
 
 describe("strictParseFloat", () => {
@@ -66,6 +70,10 @@ describe("strictParseFloat", () => {
   it("rejects NaN and Infinity literals", () => {
     expect(strictParseFloat("NaN", -1)).toBe(-1);
     expect(strictParseFloat("Infinity", -1)).toBe(-1);
+  });
+
+  it("falls back when a digit string matches the pattern but overflows to Infinity", () => {
+    expect(strictParseFloat("1" + "0".repeat(310), -1)).toBe(-1);
   });
 });
 

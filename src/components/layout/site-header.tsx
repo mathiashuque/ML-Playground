@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { siteConfig } from "@/lib/site-config";
+import { ThemeToggle } from "./theme-toggle";
 
 const navLinks = [
   { href: "/", label: "Inicio" },
@@ -14,6 +15,7 @@ const navLinks = [
 export function SiteHeader() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   function isActive(href: string) {
     if (href === "/") {
@@ -21,6 +23,23 @@ export function SiteHeader() {
     }
     return pathname === href || pathname.startsWith(`${href}/`);
   }
+
+  // Escape is the expected way to dismiss an open disclosure menu; without
+  // this, a keyboard/screen reader user who opens the menu has no way to
+  // close it other than tabbing to the toggle button again.
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [menuOpen]);
 
   return (
     <header className="relative border-b border-border bg-surface">
@@ -33,6 +52,7 @@ export function SiteHeader() {
         </Link>
 
         <button
+          ref={menuButtonRef}
           type="button"
           className="border border-border-strong px-3 py-1.5 text-sm sm:hidden"
           aria-expanded={menuOpen}
@@ -67,6 +87,7 @@ export function SiteHeader() {
               {link.label}
             </Link>
           ))}
+          <ThemeToggle />
         </nav>
       </div>
     </header>
