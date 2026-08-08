@@ -11,6 +11,7 @@ import { parseFundamentalsParams } from "@/lib/params/fundamentals-params";
 import { buildFundamentalsDataset } from "@/lib/ml/fundamentals-dataset";
 import { FundamentalsPlayground } from "./fundamentals-playground";
 import { RelatedConceptsList } from "@/components/demos/related-concepts-list";
+import { getFundamentalsContent } from "./content";
 
 export function FundamentalsDemoPage({
   demo,
@@ -22,6 +23,7 @@ export function FundamentalsDemoPage({
   lang: Locale;
 }) {
   const dictionary = getDictionary(lang);
+  const content = getFundamentalsContent(lang);
   const initialParams = parseFundamentalsParams(searchParams);
   const initialDataset = buildFundamentalsDataset(initialParams);
 
@@ -32,42 +34,20 @@ export function FundamentalsDemoPage({
       dictionary={dictionary}
       description={
         <Fragment>
-          <AlgorithmSummary
-            what="Presenta las herramientas que se usan para saber si un modelo funciona: partición de datos, métricas y control de la complejidad."
-            useCase="Distinguir un modelo que generaliza de uno que solo parece bueno porque fue evaluado con los datos equivocados o memorizó el entrenamiento."
-          />
+          <AlgorithmSummary what={content.algorithmSummary.what} useCase={content.algorithmSummary.useCase} />
 
           <div className="rounded-sm border border-border bg-surface p-5 sm:p-6">
             <p className="font-mono text-xs font-semibold tracking-wide text-accent uppercase">
-              La idea central
+              {content.coreIdeaLabel}
             </p>
-            <p className="mt-2 max-w-3xl text-base leading-relaxed text-foreground">
-              Un modelo no se evalúa preguntando cuánto recuerda, sino <strong>qué tan bien responde ante
-              datos que nunca vio</strong>. Para comprobarlo hay que separar los datos, elegir una métrica
-              adecuada y vigilar que la complejidad no convierta aprendizaje en memorización.
-            </p>
+            <p className="mt-2 max-w-3xl text-base leading-relaxed text-foreground">{content.coreIdeaBody}</p>
           </div>
 
-          <nav aria-label="Recorrido de fundamentos" className="grid gap-3 md:grid-cols-3">
+          <nav aria-label={content.tourNavLabel} className="grid gap-3 md:grid-cols-3">
             {[
-              {
-                href: "#fundamentos-particion",
-                number: "01",
-                title: "Separar",
-                text: "Entrenar, elegir y evaluar con datos distintos.",
-              },
-              {
-                href: "#fundamentos-metricas",
-                number: "02",
-                title: "Medir",
-                text: "Leer los aciertos y errores de una clasificación.",
-              },
-              {
-                href: "#fundamentos-complejidad",
-                number: "03",
-                title: "Diagnosticar",
-                text: "Reconocer underfitting y overfitting.",
-              },
+              { href: "#fundamentos-particion", ...content.tourSteps[0] },
+              { href: "#fundamentos-metricas", ...content.tourSteps[1] },
+              { href: "#fundamentos-complejidad", ...content.tourSteps[2] },
             ].map((step) => (
               <a
                 key={step.number}
@@ -83,71 +63,49 @@ export function FundamentalsDemoPage({
             ))}
           </nav>
 
-        <TopicSection index={1} title="Train, validation y test">
+        <TopicSection index={1} title={content.section1Title}>
           <ConceptGrid>
-            <ConceptCard term="Entrenamiento (train)">
-              El modelo usa estos ejemplos para ajustar sus parámetros.
+            <ConceptCard term={content.trainCard.term}>{content.trainCard.body}</ConceptCard>
+            <ConceptCard term={content.validationCard.term}>{content.validationCard.body}</ConceptCard>
+            <ConceptCard term={content.testCard.term}>{content.testCard.body}</ConceptCard>
+            <ConceptCard term={content.dataLeakageCard.term}>{content.dataLeakageCard.body}</ConceptCard>
+          </ConceptGrid>
+          <NoteAside label={content.module1Note.label}>{content.module1Note.body}</NoteAside>
+        </TopicSection>
+
+        <TopicSection index={2} title={content.section2Title}>
+          <ConceptGrid>
+            <ConceptCard term={content.accuracyCard.term} formula={content.accuracyCard.formula}>
+              {content.accuracyCard.body}
             </ConceptCard>
-            <ConceptCard term="Validación">
-              Permite elegir hiperparámetros y complejidad sin mirar el resultado final.
+            <ConceptCard term={content.precisionCard.term} formula={content.precisionCard.formula}>
+              {content.precisionCard.body}
             </ConceptCard>
-            <ConceptCard term="Test">
-              Se usa una sola vez, al final, para estimar cómo funcionará el modelo con datos nuevos.
+            <ConceptCard term={content.recallCard.term} formula={content.recallCard.formula}>
+              {content.recallCard.body}
             </ConceptCard>
-            <ConceptCard term="Data leakage">
-              Ocurre cuando información de validación o test influye en el entrenamiento. El resultado parece
-              mejor de lo que realmente es.
+            <ConceptCard term={content.f1Card.term} formula={content.f1Card.formula}>
+              {content.f1Card.body}
             </ConceptCard>
           </ConceptGrid>
-          <NoteAside label="En esta demo">
-            El módulo 3 decide el grado del polinomio mirando solo el error de validación, nunca el de test.
+          <NoteAside label={content.undefinedNotZeroNote.label}>
+            {content.undefinedNotZeroNote.body}
           </NoteAside>
         </TopicSection>
 
-        <TopicSection index={2} title="Cómo leer una clasificación">
+        <TopicSection index={3} title={content.section3Title}>
           <ConceptGrid>
-            <ConceptCard term="Accuracy" formula="(VP+VN) / total">
-              Proporción total de predicciones correctas. Puede engañar si una clase es mucho más frecuente.
-            </ConceptCard>
-            <ConceptCard term="Precision" formula="VP / (VP+FP)">
-              De todo lo que el modelo marcó como positivo, qué proporción realmente lo era.
-            </ConceptCard>
-            <ConceptCard term="Recall" formula="VP / (VP+FN)">
-              De todos los positivos reales, qué proporción logró encontrar el modelo.
-            </ConceptCard>
-            <ConceptCard term="F1" formula="2 × (precision × recall) / (precision + recall)">
-              Resume precision y recall en un valor; será bajo si cualquiera de los dos es bajo.
-            </ConceptCard>
+            <ConceptCard term={content.underfittingCard.term}>{content.underfittingCard.body}</ConceptCard>
+            <ConceptCard term={content.goodBalanceCard.term}>{content.goodBalanceCard.body}</ConceptCard>
+            <ConceptCard term={content.overfittingCard.term}>{content.overfittingCard.body}</ConceptCard>
           </ConceptGrid>
-          <NoteAside label="Indefinido, no cero">
-            Con un denominador en cero (p. ej. el modelo nunca predijo la clase positiva), la métrica se
-            muestra como «indefinido», nunca como 0% o NaN.
-          </NoteAside>
-        </TopicSection>
-
-        <TopicSection index={3} title="Complejidad y generalización">
-          <ConceptGrid>
-            <ConceptCard term="Underfitting · demasiado simple">
-              El modelo no alcanza a representar el patrón. Comete errores tanto en entrenamiento como en
-              validación.
-            </ConceptCard>
-            <ConceptCard term="Buen equilibrio">
-              El error es bajo y parecido en entrenamiento y validación: lo aprendido se transfiere a datos
-              nuevos.
-            </ConceptCard>
-            <ConceptCard term="Overfitting · demasiado complejo">
-              El modelo memoriza detalles y ruido. Rinde muy bien al entrenar, pero empeora con datos de
-              validación.
-            </ConceptCard>
-          </ConceptGrid>
-          <NoteAside label="Una partición no cuenta toda la historia">
-            El resultado puede cambiar según qué muestras caigan en cada grupo. La validación cruzada repite
-            este proceso con varias particiones para obtener una estimación más estable.
-          </NoteAside>
+          <NoteAside label={content.singleSplitNote.label}>{content.singleSplitNote.body}</NoteAside>
         </TopicSection>
         </Fragment>
       }
-      playground={<FundamentalsPlayground initialParams={initialParams} initialDataset={initialDataset} />}
+      playground={
+        <FundamentalsPlayground initialParams={initialParams} initialDataset={initialDataset} lang={lang} />
+      }
       relatedConcepts={
         <RelatedConceptsList concepts={demo.relatedConcepts} lang={lang} />
       }
@@ -160,7 +118,7 @@ export function FundamentalsDemoPage({
               target="_blank"
               rel="noopener noreferrer"
             >
-              scikit-learn — Cross-validation: evaluating estimator performance
+              {content.scikitLearnLink}
             </a>
           </li>
           <li>
@@ -170,7 +128,7 @@ export function FundamentalsDemoPage({
               target="_blank"
               rel="noopener noreferrer"
             >
-              Goodfellow, Bengio, Courville — Deep Learning, cap. 5 (capacidad, overfitting y underfitting)
+              {content.deepLearningBookLink}
             </a>
           </li>
         </ul>

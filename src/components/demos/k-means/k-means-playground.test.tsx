@@ -9,7 +9,7 @@ function setup(query = "seed=1&preset=blobs&pointsPerGroup=10&k=3") {
   const params = parseKMeansParams(new URLSearchParams(query));
   window.history.replaceState(null, "", `?${query}`);
   const training = buildTrainingForParams(params);
-  return render(<KMeansPlayground initialParams={params} initialTraining={training} />);
+  return render(<KMeansPlayground initialParams={params} initialTraining={training} lang="es" />);
 }
 
 // A small deterministic dataset independent of the seeded generators, so
@@ -32,7 +32,7 @@ function setupWithPoints(points: Point2D[], overrides: Partial<KMeansParams> = {
     nInit: 1,
     ...overrides,
   };
-  return render(<KMeansPlayground initialParams={params} initialTraining={points} />);
+  return render(<KMeansPlayground initialParams={params} initialTraining={points} lang="es" />);
 }
 
 afterEach(() => {

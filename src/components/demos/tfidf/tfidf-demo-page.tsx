@@ -9,9 +9,10 @@ import { HelpTooltip } from "@/components/ui/help-tooltip";
 import { NoteAside } from "@/components/ui/note-aside";
 import { TopicSection } from "@/components/ui/topic-section";
 import { parseTfidfParams } from "@/lib/params/tfidf-params";
-import { TFIDF_EXAMPLES } from "@/lib/ml/tfidf-examples";
+import { getTfidfExamples } from "@/lib/ml/tfidf-examples";
 import { TfidfPlayground } from "./tfidf-playground";
 import { RelatedConceptsList } from "@/components/demos/related-concepts-list";
+import { getTfidfContent } from "./content";
 
 export function TfidfDemoPage({
   demo,
@@ -23,8 +24,9 @@ export function TfidfDemoPage({
   lang: Locale;
 }) {
   const dictionary = getDictionary(lang);
-  const initialParams = parseTfidfParams(searchParams);
-  const initialDocuments = [...TFIDF_EXAMPLES[initialParams.example].documents];
+  const content = getTfidfContent(lang);
+  const initialParams = parseTfidfParams(searchParams, lang);
+  const initialDocuments = [...getTfidfExamples(lang)[initialParams.example].documents];
 
   return (
     <DemoShell
@@ -33,76 +35,57 @@ export function TfidfDemoPage({
       dictionary={dictionary}
       description={
         <Fragment>
-        <AlgorithmSummary
-          what="Convierte cada texto en una lista de números que le da más peso a las palabras frecuentes en ese texto pero raras en el resto de los documentos."
-          useCase="Comparar o buscar documentos por similitud de contenido (buscadores, deduplicación, recomendaciones de artículos) sin necesitar un modelo de lenguaje entrenado."
-        />
-        <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
-          Representa cada texto como un vector de pesos por palabra y compara vectores por similitud del coseno.
-          Pipeline <strong>léxico, determinista</strong>, sin modelos ni embeddings.
-        </p>
+        <AlgorithmSummary what={content.algorithmSummary.what} useCase={content.algorithmSummary.useCase} />
+        <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">{content.intro}</p>
 
-        <TopicSection index={1} title="Tokenización, TF, IDF y similitud">
+        <TopicSection index={1} title={content.section1Title}>
           <ConceptGrid>
             <ConceptCard
               term={
                 <span className="flex items-center gap-1.5">
-                  Tokenización
-                  <HelpTooltip
-                    label="Por qué NFC antes de tokenizar"
-                    text="Un acento puede representarse como un carácter compuesto o como letra + acento combinante. Normalizar a NFC los unifica antes de tokenizar, para que 'árbol' tokenice igual sin importar cómo se escribió."
-                  />
+                  {content.tokenization.term}
+                  <HelpTooltip label={content.tokenizationTooltipLabel} text={content.tokenizationTooltipText} />
                 </span>
               }
             >
-              Normaliza (Unicode NFC, minúsculas) y extrae secuencias de letras y números.
+              {content.tokenization.body}
             </ConceptCard>
-            <ConceptCard term="TF" formula="conteo / tokens del documento">
-              Qué proporción del documento es esa palabra.
+            <ConceptCard term={content.tf.term} formula={content.tf.formula}>
+              {content.tf.body}
             </ConceptCard>
-            <ConceptCard term="IDF" formula="ln((1+N) / (1+df)) + 1">
-              Cuán rara es la palabra en el corpus. Nunca llega a 0 ni a infinito.
+            <ConceptCard term={content.idf.term} formula={content.idf.formula}>
+              {content.idf.body}
             </ConceptCard>
-            <ConceptCard term="Similitud del coseno" formula="TF-IDF · TF-IDF / (‖a‖ ‖b‖)">
-              Ángulo entre vectores: 1 si son iguales, 0 si no comparten términos.
+            <ConceptCard term={content.cosineSimilarity.term} formula={content.cosineSimilarity.formula}>
+              {content.cosineSimilarity.body}
             </ConceptCard>
           </ConceptGrid>
-          <NoteAside label="Intencional">
-            No hay stemming, lematización ni stopwords: cada token cuenta como se escribió (ver «Coincidencia
-            léxica frente a significado»).
-          </NoteAside>
+          <NoteAside label={content.intentionalNote.label}>{content.intentionalNote.body}</NoteAside>
         </TopicSection>
 
-        <TopicSection index={2} title="Qué muestra cada tabla">
+        <TopicSection index={2} title={content.section2Title}>
           <ConceptGrid>
-            <ConceptCard term="Vector de la consulta">
-              Términos de la consulta presentes en el vocabulario, con conteo, TF, IDF y peso.
-            </ConceptCard>
-            <ConceptCard term="Ranking y términos compartidos">
-              Documentos ordenados por similitud descendente; los términos compartidos explican qué mide ese
-              número.
+            <ConceptCard term={content.queryVector.term}>{content.queryVector.body}</ConceptCard>
+            <ConceptCard term={content.rankingAndSharedTerms.term}>
+              {content.rankingAndSharedTerms.body}
             </ConceptCard>
           </ConceptGrid>
         </TopicSection>
 
-        <TopicSection index={3} title="Léxico frente a significado">
+        <TopicSection index={3} title={content.section3Title}>
           <ConceptGrid>
-            <ConceptCard term="Solo compara palabras exactas">
-              Sinónimos («médico» → «doctora») no comparten término, aunque describan lo mismo — ver el ejemplo
-              dedicado.
-            </ConceptCard>
-            <ConceptCard term="Sin embeddings">
-              Un modelo de embeddings sí acercaría esos sinónimos; esta demo no los implementa.
-            </ConceptCard>
-            <ConceptCard term="A cambio: transparencia">
-              Cada número es trazable a un conteo de palabras, barato de calcular, ideal para búsqueda por
-              palabra clave.
+            <ConceptCard term={content.exactWordsOnly.term}>{content.exactWordsOnly.body}</ConceptCard>
+            <ConceptCard term={content.noEmbeddings.term}>{content.noEmbeddings.body}</ConceptCard>
+            <ConceptCard term={content.transparencyTradeoff.term}>
+              {content.transparencyTradeoff.body}
             </ConceptCard>
           </ConceptGrid>
         </TopicSection>
         </Fragment>
       }
-      playground={<TfidfPlayground initialParams={initialParams} initialDocuments={initialDocuments} />}
+      playground={
+        <TfidfPlayground initialParams={initialParams} initialDocuments={initialDocuments} lang={lang} />
+      }
       relatedConcepts={
         <RelatedConceptsList concepts={demo.relatedConcepts} lang={lang} />
       }
@@ -115,7 +98,7 @@ export function TfidfDemoPage({
               target="_blank"
               rel="noopener noreferrer"
             >
-              tf–idf — Wikipedia
+              {content.wikipediaLink}
             </a>
           </li>
           <li>
@@ -125,7 +108,7 @@ export function TfidfDemoPage({
               target="_blank"
               rel="noopener noreferrer"
             >
-              scikit-learn — TF-IDF term weighting
+              {content.scikitLearnLink}
             </a>
           </li>
           <li>
@@ -135,7 +118,7 @@ export function TfidfDemoPage({
               target="_blank"
               rel="noopener noreferrer"
             >
-              Introduction to Information Retrieval — queries as vectors (Manning, Raghavan &amp; Schütze)
+              {content.irBookLink}
             </a>
           </li>
         </ul>

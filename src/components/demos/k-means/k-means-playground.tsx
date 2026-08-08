@@ -36,9 +36,11 @@ import {
   type KMeansParams,
 } from "@/lib/params/k-means-params";
 import { clamp } from "@/lib/strict-number";
+import type { Locale } from "@/i18n/config";
 import { KMeansChart } from "./k-means-chart";
 import { KMeansInertiaChart } from "./k-means-inertia-chart";
 import { KMeansElbowChart } from "./k-means-elbow-chart";
+import { getKMeansContent } from "./content";
 
 const STEP_INTERVAL_MS = 600;
 
@@ -158,31 +160,33 @@ function phaseStatus(
   state: RunState | null,
   playing: boolean,
   hasError: boolean,
+  content: ReturnType<typeof getKMeansContent>,
 ): { label: string; detail: string } {
+  const { phaseLabels: labels, phaseDetails: details } = content;
   if (hasError) {
-    return { label: "Error recuperable", detail: "Ajusta k o el dataset para poder ejecutar." };
+    return { label: labels.recoverableError, detail: details.errorDetail };
   }
   if (!state) {
-    return { label: "Listo", detail: "" };
+    return { label: labels.ready, detail: "" };
   }
   if (state.finished === "converged") {
     return {
-      label: "Convergente",
-      detail: `Ningún centroide se movió más de ${CONVERGENCE_THRESHOLD} en la iteración ${state.iteration}.`,
+      label: labels.converged,
+      detail: details.convergedDetail(CONVERGENCE_THRESHOLD, state.iteration),
     };
   }
   if (state.finished === "limit") {
-    return { label: "Límite alcanzado", detail: `Se alcanzaron ${MAX_ITERATIONS} iteraciones sin convergencia.` };
+    return { label: labels.limitReached, detail: details.limitDetail(MAX_ITERATIONS) };
   }
   if (playing) {
     return state.lastHalfStep === "assign"
-      ? { label: "Actualizando", detail: "A continuación: mover cada centroide a la media de su cluster." }
-      : { label: "Asignando", detail: "A continuación: asignar cada punto a su centroide más cercano." };
+      ? { label: labels.updating, detail: details.updatingDetail }
+      : { label: labels.assigning, detail: details.assigningDetail };
   }
   if (state.lastHalfStep !== null || state.iteration > 0) {
-    return { label: "Pausado", detail: `Detenido tras ${state.iteration} iteraciones completas.` };
+    return { label: labels.paused, detail: details.pausedDetail(state.iteration) };
   }
-  return { label: "Listo", detail: "Centroides iniciales calculados. Avanza para empezar a asignar puntos." };
+  return { label: labels.ready, detail: details.readyToStartDetail };
 }
 
 interface EducationalCase {
@@ -191,44 +195,41 @@ interface EducationalCase {
   params: KMeansParams;
 }
 
-const EDUCATIONAL_CASES: EducationalCase[] = [
-  {
-    label: "Buen ajuste (blobs esféricos)",
-    description: "Tres grupos gaussianos bien separados: k=3 con k-means++ converge a los tres centros reales.",
-    params: { seed: 42, preset: "blobs", pointsPerGroup: 40, spread: 1.2, k: 3, init: "kmeans++", nInit: 1 },
-  },
-  {
-    label: "Mala correspondencia (círculos concéntricos)",
-    description:
-      "Dos anillos concéntricos: K-Means solo sabe formar regiones convexas, así que k=2 corta ambos anillos por la mitad en vez de separar el interior del exterior.",
-    params: { seed: 42, preset: "circles", pointsPerGroup: 60, spread: 0.5, k: 2, init: "kmeans++", nInit: 1 },
-  },
-  {
-    label: "Sensibilidad a outliers",
-    description:
-      "Unos pocos puntos lejanos bastan para desplazar un centroide entero hacia ellos, deformando los otros dos clusters aunque la mayoría de los puntos no cambió.",
-    params: { seed: 42, preset: "outliers", pointsPerGroup: 40, spread: 1.2, k: 3, init: "kmeans++", nInit: 1 },
-  },
-  {
-    label: "Sensibilidad a inicialización (aleatoria)",
-    description:
-      "Con inicialización puramente aleatoria, prueba el botón «Nueva seed»: el mismo dataset puede converger a una partición claramente peor según qué puntos salieron sorteados como centroides iniciales.",
-    params: { seed: 7, preset: "blobs", pointsPerGroup: 40, spread: 1.6, k: 3, init: "random", nInit: 1 },
-  },
-  {
-    label: "n_init corrige una mala inicialización",
-    description:
-      "Mismo dataset y seed que el caso anterior, pero con n_init=8: en vez de una sola corrida al azar, se comparan 8 inicializaciones distintas y se conserva la de menor inercia final — mira el panel «n_init» para ver cuánto varió la inercia entre candidatos.",
-    params: { seed: 7, preset: "blobs", pointsPerGroup: 40, spread: 1.6, k: 3, init: "random", nInit: 8 },
-  },
-];
+function buildEducationalCases(content: ReturnType<typeof getKMeansContent>): EducationalCase[] {
+  const { educationalCases: cases } = content;
+  return [
+    {
+      ...cases.goodFit,
+      params: { seed: 42, preset: "blobs", pointsPerGroup: 40, spread: 1.2, k: 3, init: "kmeans++", nInit: 1 },
+    },
+    {
+      ...cases.poorFit,
+      params: { seed: 42, preset: "circles", pointsPerGroup: 60, spread: 0.5, k: 2, init: "kmeans++", nInit: 1 },
+    },
+    {
+      ...cases.outlierSensitivity,
+      params: { seed: 42, preset: "outliers", pointsPerGroup: 40, spread: 1.2, k: 3, init: "kmeans++", nInit: 1 },
+    },
+    {
+      ...cases.initSensitivity,
+      params: { seed: 7, preset: "blobs", pointsPerGroup: 40, spread: 1.6, k: 3, init: "random", nInit: 1 },
+    },
+    {
+      ...cases.nInitFixesInit,
+      params: { seed: 7, preset: "blobs", pointsPerGroup: 40, spread: 1.6, k: 3, init: "random", nInit: 8 },
+    },
+  ];
+}
 
 interface KMeansPlaygroundProps {
   initialParams: KMeansParams;
   initialTraining: Point2D[];
+  lang: Locale;
 }
 
-export function KMeansPlayground({ initialParams, initialTraining }: KMeansPlaygroundProps) {
+export function KMeansPlayground({ initialParams, initialTraining, lang }: KMeansPlaygroundProps) {
+  const content = getKMeansContent(lang);
+  const EDUCATIONAL_CASES = useMemo(() => buildEducationalCases(content), [content]);
   const [params, setParams] = useState(initialParams);
   const [training, setTraining] = useState<Point2D[]>(initialTraining);
   const [playing, setPlaying] = useState(false);
@@ -277,7 +278,7 @@ export function KMeansPlayground({ initialParams, initialTraining }: KMeansPlayg
     const datasetKeys: (keyof KMeansParams)[] = ["seed", "preset", "pointsPerGroup", "spread"];
     const nextTraining = datasetKeys.some((key) => key in patch) ? buildKMeansDataset(next) : training;
     if (nextTraining !== training) setTraining(nextTraining);
-    resetRun(nextTraining, next, message ?? "Configuración actualizada. Ejecución reiniciada.");
+    resetRun(nextTraining, next, message ?? content.configUpdatedAnnouncement);
   }
 
   // False positive from the react-compiler lint rule below: it flags the
@@ -296,18 +297,18 @@ export function KMeansPlayground({ initialParams, initialTraining }: KMeansPlayg
   }
 
   function handleReset() {
-    resetRun(training, params, "Ejecución reiniciada con la misma configuración.");
+    resetRun(training, params, content.runResetAnnouncement);
   }
 
   function applyEducationalCase(educationalCase: EducationalCase) {
-    handleParamChange(educationalCase.params, `Configuración de ejemplo aplicada: ${educationalCase.label}.`);
+    handleParamChange(educationalCase.params, content.educationalCaseAppliedAnnouncement(educationalCase.label));
   }
 
   function announceIfFinished(state: RunState) {
     if (state.finished === "converged") {
-      setAnnouncement(`Convergencia alcanzada en la iteración ${state.iteration}.`);
+      setAnnouncement(content.convergedAnnouncement(state.iteration));
     } else if (state.finished === "limit") {
-      setAnnouncement("Límite de iteraciones alcanzado sin convergencia.");
+      setAnnouncement(content.limitReachedAnnouncement);
     }
   }
 
@@ -342,17 +343,15 @@ export function KMeansPlayground({ initialParams, initialTraining }: KMeansPlayg
   function handleTogglePlay() {
     if (playing) {
       stopPlayback();
-      setAnnouncement("Reproducción en pausa.");
+      setAnnouncement(content.pausedAnnouncement);
       return;
     }
     if (prefersReducedMotion) {
-      setAnnouncement(
-        "La reproducción automática está desactivada por tu preferencia de movimiento reducido. Usa «Avanzar medio paso» o «Ejecutar hasta terminar».",
-      );
+      setAnnouncement(content.reducedMotionBlockedAnnouncement);
       return;
     }
     setPlaying(true);
-    setAnnouncement("Reproducción iniciada.");
+    setAnnouncement(content.startedAnnouncement);
   }
 
   useEffect(() => {
@@ -393,17 +392,17 @@ export function KMeansPlayground({ initialParams, initialTraining }: KMeansPlayg
     return () => mediaQuery.removeEventListener("change", handleChange);
   }, []);
 
-  const status = phaseStatus(run, playing, hasError);
+  const status = phaseStatus(run, playing, hasError, content);
   const finished = run?.finished ?? null;
   const disabledReason = hasError
-    ? "Reduce k o aumenta la cantidad de puntos por grupo para poder ejecutar."
+    ? content.disabledReasons.error
     : finished
-      ? `La ejecución terminó con estado: ${status.label.toLowerCase()}. Reinicia para continuar.`
+      ? content.disabledReasons.finished(status.label.toLowerCase())
       : playing
-        ? "Pausa la reproducción automática para usar acciones manuales."
+        ? content.disabledReasons.playing
         : prefersReducedMotion
-          ? "La reproducción automática está desactivada por la preferencia de movimiento reducido."
-          : "Los controles de ejecución están disponibles.";
+          ? content.disabledReasons.reducedMotion
+          : content.disabledReasons.available;
 
   const lastInertia = run && run.inertiaHistory.length > 0 ? run.inertiaHistory[run.inertiaHistory.length - 1] : null;
   const firstInertia = run && run.inertiaHistory.length > 0 ? run.inertiaHistory[0] : null;
@@ -453,12 +452,11 @@ export function KMeansPlayground({ initialParams, initialTraining }: KMeansPlayg
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]">
         <div className="flex flex-col gap-4">
           <h2 className="text-lg font-semibold tracking-tight text-foreground">
-            Entrenamiento
+            {content.trainingHeading}
           </h2>
           {hasError ? (
             <p role="alert" className="border border-danger/40 bg-surface p-4 text-sm text-danger">
-              k={params.k} supera la cantidad de puntos del dataset ({training.length}): no es posible formar esa
-              cantidad de clusters. Reduce k o aumenta «Puntos por grupo» para continuar.
+              {content.errorMessage(params.k, training.length)}
             </p>
           ) : (
             run && (
@@ -469,36 +467,37 @@ export function KMeansPlayground({ initialParams, initialTraining }: KMeansPlayg
                   centroids={run.centroids}
                   previousCentroids={run.previousCentroids}
                   k={params.k}
+                  lang={lang}
                 />
                 {run.lastHalfStep === "update" && run.lastResolvedEmptyClusters.length > 0 && (
                   <p role="status" className="border border-border bg-surface p-3 text-sm text-foreground">
-                    Cluster{run.lastResolvedEmptyClusters.length > 1 ? "s" : ""} vacío
-                    {run.lastResolvedEmptyClusters.length > 1 ? "s" : ""} en esta actualización:{" "}
-                    {run.lastResolvedEmptyClusters.map((index) => `C${index}`).join(", ")}. Se reasignaron al punto
-                    peor representado por su propio centroide.
+                    {content.emptyClusterMessage(
+                      run.lastResolvedEmptyClusters.map((index) => `C${index}`).join(", "),
+                    )}
                   </p>
                 )}
                 <MetricsPanel
-                  title="Estado de la ejecución"
+                  title={content.runStateTitle}
                   metrics={[
-                    { label: "Fase", value: status.label, description: status.detail || undefined },
-                    { label: "Iteración", value: `${run.iteration} / ${MAX_ITERATIONS}` },
+                    { label: content.metricLabels.phase, value: status.label, description: status.detail || undefined },
+                    { label: content.metricLabels.iteration, value: `${run.iteration} / ${MAX_ITERATIONS}` },
                     {
-                      label: "Inercia actual",
+                      label: content.metricLabels.currentInertia,
                       value: lastInertia === null ? "—" : formatNumber(lastInertia, 3),
                       description:
                         firstInertia !== null && lastInertia !== null && run.inertiaHistory.length > 1
-                          ? `Partiendo de ${formatNumber(firstInertia, 3)}.`
+                          ? content.startingFromLabel(formatNumber(firstInertia, 3))
                           : undefined,
                     },
                     ...(run.nInitSummary
                       ? [
                           {
-                            label: "n_init",
-                            value: `${run.nInitSummary.nInit} inicializaciones`,
-                            description: `Inercia final por candidato: ${run.nInitSummary.candidateFinalInertias
-                              .map((value) => formatNumber(value, 2))
-                              .join(", ")}. Se usó la de menor inercia (seed=${run.nInitSummary.winningSeed}).`,
+                            label: content.metricLabels.nInit,
+                            value: content.nInitValueLabel(run.nInitSummary.nInit),
+                            description: content.nInitDescription(
+                              run.nInitSummary.candidateFinalInertias.map((value) => formatNumber(value, 2)).join(", "),
+                              run.nInitSummary.winningSeed,
+                            ),
                           },
                         ]
                       : []),
@@ -513,16 +512,14 @@ export function KMeansPlayground({ initialParams, initialTraining }: KMeansPlayg
           <div className="flex flex-col gap-6 border border-border bg-surface p-5">
           <div>
             <h3 className="font-mono text-xs uppercase tracking-wide text-muted-foreground">
-              Generación del dataset
+              {content.datasetGenerationTitle}
             </h3>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Cambiar estos controles genera un dataset sintético nuevo y reinicia la ejecución.
-            </p>
+            <p className="mt-1 text-xs text-muted-foreground">{content.datasetGenerationBody}</p>
           </div>
 
           <NumberField
-            label="Seed"
-            description="Semilla del generador determinista."
+            label={content.seedLabel}
+            description={content.seedDescription}
             value={params.seed}
             min={SEED_MIN}
             max={SEED_MAX}
@@ -532,7 +529,7 @@ export function KMeansPlayground({ initialParams, initialTraining }: KMeansPlayg
 
           <div className="flex flex-col gap-1.5">
             <label htmlFor="kmeans-preset" className="text-sm font-medium text-foreground">
-              Dataset
+              {content.datasetLabel}
             </label>
             <select
               id="kmeans-preset"
@@ -540,14 +537,14 @@ export function KMeansPlayground({ initialParams, initialTraining }: KMeansPlayg
               onChange={(event) => handleParamChange({ preset: event.target.value as DatasetPreset })}
               className="border border-border-strong bg-surface px-3 py-2 text-sm text-foreground"
             >
-              <option value="blobs">Blobs (3 grupos)</option>
-              <option value="circles">Círculos concéntricos (2 anillos)</option>
-              <option value="outliers">Blobs con outliers</option>
+              <option value="blobs">{content.datasetOptions.blobs}</option>
+              <option value="circles">{content.datasetOptions.circles}</option>
+              <option value="outliers">{content.datasetOptions.outliers}</option>
             </select>
           </div>
 
           <SliderControl
-            label="Puntos por grupo"
+            label={content.pointsPerGroupLabel}
             value={params.pointsPerGroup}
             min={POINTS_PER_GROUP_MIN}
             max={POINTS_PER_GROUP_MAX}
@@ -556,8 +553,8 @@ export function KMeansPlayground({ initialParams, initialTraining }: KMeansPlayg
           />
 
           <SliderControl
-            label="Dispersión"
-            description="Desviación estándar del ruido gaussiano de cada grupo."
+            label={content.spreadLabel}
+            description={content.spreadDescription}
             value={params.spread}
             min={SPREAD_MIN}
             max={SPREAD_MAX}
@@ -572,15 +569,15 @@ export function KMeansPlayground({ initialParams, initialTraining }: KMeansPlayg
               onClick={handleNewSeed}
               className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent"
             >
-              Nueva seed
+              {content.newSeedButton}
             </button>
           </div>
 
           <div className="border-t border-border pt-4">
-            <h3 className="mb-2 font-mono text-xs uppercase tracking-wide text-muted-foreground">K-Means</h3>
+            <h3 className="mb-2 font-mono text-xs uppercase tracking-wide text-muted-foreground">{content.kMeansHeading}</h3>
             <SliderControl
-              label="k"
-              description="Cantidad de clusters. Limitado a las combinaciones de color y forma de la paleta."
+              label={content.kLabel}
+              description={content.kDescription}
               value={params.k}
               min={K_MIN}
               max={K_MAX}
@@ -589,7 +586,7 @@ export function KMeansPlayground({ initialParams, initialTraining }: KMeansPlayg
             />
 
             <fieldset className="mt-3 flex flex-col gap-1.5">
-              <legend className="text-sm font-medium text-foreground">Inicialización de centroides</legend>
+              <legend className="text-sm font-medium text-foreground">{content.initLegend}</legend>
               {(["random", "kmeans++"] as InitMethod[]).map((method) => (
                 <label key={method} className="flex items-center gap-2 text-sm text-foreground">
                   <input
@@ -600,15 +597,15 @@ export function KMeansPlayground({ initialParams, initialTraining }: KMeansPlayg
                     onChange={() => handleParamChange({ init: method })}
                     className="h-4 w-4 border-border-strong"
                   />
-                  {method === "random" ? "Aleatoria" : "k-means++"}
+                  {method === "random" ? content.initRandom : content.initKmeansPlusPlus}
                 </label>
               ))}
             </fieldset>
 
             <div className="mt-3">
               <SliderControl
-                label="n_init"
-                description="Cuántas inicializaciones distintas probar, quedándose con la de menor inercia final. n_init=1 es el comportamiento original: una sola corrida, sin comparar."
+                label={content.nInitLabel}
+                description={content.nInitDescriptionSlider}
                 value={params.nInit}
                 min={N_INIT_MIN}
                 max={N_INIT_MAX}
@@ -621,7 +618,7 @@ export function KMeansPlayground({ initialParams, initialTraining }: KMeansPlayg
 
           <div className="flex flex-col gap-4 border border-border bg-surface p-5">
             <h3 className="font-mono text-xs uppercase tracking-wide text-muted-foreground">
-              Casos educativos
+              {content.educationalCasesHeading}
             </h3>
             <ul className="flex flex-col gap-2">
               {EDUCATIONAL_CASES.map((educationalCase) => (
@@ -643,19 +640,19 @@ export function KMeansPlayground({ initialParams, initialTraining }: KMeansPlayg
 
       <div className="@container flex flex-col gap-4 border-t border-border pt-10">
         <h2 className="text-lg font-semibold tracking-tight text-foreground">
-          Inercia
+          {content.inertiaHeading}
         </h2>
         <div className="grid grid-cols-1 gap-6 @lg:grid-cols-[1fr_340px]">
           {run ? (
-            <KMeansInertiaChart inertiaHistory={run.inertiaHistory} />
+            <KMeansInertiaChart inertiaHistory={run.inertiaHistory} lang={lang} />
           ) : (
             <p className="border border-dashed border-border-strong bg-surface p-4 text-sm text-muted-foreground">
-              Sin ejecución activa: corrige k o el dataset para ver la inercia.
+              {content.noActiveRunMessage}
             </p>
           )}
 
           <div className="flex flex-col gap-4 border border-border bg-surface p-5">
-            <h3 className="font-mono text-xs uppercase tracking-wide text-muted-foreground">Ejecución</h3>
+            <h3 className="font-mono text-xs uppercase tracking-wide text-muted-foreground">{content.runHeading}</h3>
             {/*
               Not a live region on purpose: during auto-play this updates every
               STEP_INTERVAL_MS (assign/update half-steps), and role="status"
@@ -665,11 +662,10 @@ export function KMeansPlayground({ initialParams, initialTraining }: KMeansPlayg
               already announced once each via the aria-live region below.
             */}
             <p className="border border-border bg-surface-raised p-3 text-sm text-foreground">
-              Estado: <strong>{status.label}</strong>. <span className="text-muted-foreground">{status.detail}</span>
+              {content.statusPrefix} <strong>{status.label}</strong>. <span className="text-muted-foreground">{status.detail}</span>
             </p>
             <p id="run-actions-help" className="text-xs text-muted-foreground">
-              {disabledReason} Atajo: barra espaciadora inicia o pausa (si el foco no está en un campo o control de
-              texto).
+              {disabledReason} {content.actionsHelpSuffix}
             </p>
             <div className="flex flex-wrap gap-3">
               <button
@@ -681,7 +677,7 @@ export function KMeansPlayground({ initialParams, initialTraining }: KMeansPlayg
                 title={hasError || finished || prefersReducedMotion ? disabledReason : undefined}
                 className="border border-accent bg-accent px-3 py-1.5 text-sm text-accent-foreground disabled:cursor-not-allowed disabled:opacity-40"
               >
-                {playing ? "Pausar" : "Iniciar"}
+                {playing ? content.pauseButton : content.playButton}
               </button>
               <button
                 type="button"
@@ -691,7 +687,7 @@ export function KMeansPlayground({ initialParams, initialTraining }: KMeansPlayg
                 title={hasError || playing || finished ? disabledReason : undefined}
                 className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent disabled:cursor-not-allowed disabled:opacity-40"
               >
-                Avanzar medio paso
+                {content.stepHalfButton}
               </button>
               <button
                 type="button"
@@ -701,7 +697,7 @@ export function KMeansPlayground({ initialParams, initialTraining }: KMeansPlayg
                 title={hasError || playing || finished ? disabledReason : undefined}
                 className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent disabled:cursor-not-allowed disabled:opacity-40"
               >
-                Avanzar 1 iteración
+                {content.stepIterationButton}
               </button>
               <button
                 type="button"
@@ -711,14 +707,14 @@ export function KMeansPlayground({ initialParams, initialTraining }: KMeansPlayg
                 title={hasError || playing || finished ? disabledReason : undefined}
                 className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent disabled:cursor-not-allowed disabled:opacity-40"
               >
-                Ejecutar hasta terminar
+                {content.runToCompletionButton}
               </button>
               <button
                 type="button"
                 onClick={handleReset}
                 className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent"
               >
-                Reiniciar
+                {content.resetButton}
               </button>
             </div>
             <p aria-live="polite" className="text-xs text-muted-foreground">
@@ -731,9 +727,9 @@ export function KMeansPlayground({ initialParams, initialTraining }: KMeansPlayg
       {elbowCurve && (
         <div className="flex flex-col gap-4 border-t border-border pt-10">
           <h2 className="text-lg font-semibold tracking-tight text-foreground">
-            Elección de k
+            {content.chooseKHeading}
           </h2>
-          <KMeansElbowChart curve={elbowCurve} currentK={params.k} />
+          <KMeansElbowChart curve={elbowCurve} currentK={params.k} lang={lang} />
         </div>
       )}
     </div>

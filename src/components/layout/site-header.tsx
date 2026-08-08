@@ -95,7 +95,14 @@ export function SiteHeader({ lang, dictionary }: { lang: Locale; dictionary: Dic
               {link.label}
             </Link>
           ))}
-          <Link
+          {/*
+            Plain <a>, not next/link: the [lang] segment is the root layout
+            itself, so a client-side transition across it recreates <html>
+            from scratch and silently drops the imperative data-theme
+            override (see src/lib/theme.ts). A full navigation re-runs the
+            theme-init inline script from fresh SSR HTML instead.
+          */}
+          <a
             href={languageSwitchHref}
             onClick={() => setMenuOpen(false)}
             aria-label={
@@ -106,7 +113,7 @@ export function SiteHeader({ lang, dictionary }: { lang: Locale; dictionary: Dic
             className="py-2 font-mono text-xs uppercase tracking-wide text-foreground hover:text-accent sm:py-0"
           >
             {otherLocale}
-          </Link>
+          </a>
           <ThemeToggle />
         </nav>
       </div>

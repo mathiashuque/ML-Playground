@@ -9,7 +9,7 @@ function setup(query = "seed=1&pointsPerGroup=10") {
   const params = parseKnnParams(new URLSearchParams(query));
   const training = buildKnnDataset(params);
   window.history.replaceState(null, "", `?${query}`);
-  return render(<KnnPlayground initialParams={params} initialTraining={training} />);
+  return render(<KnnPlayground initialParams={params} initialTraining={training} lang="es" />);
 }
 
 function neighborRows() {

@@ -101,9 +101,11 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           flashes the system-preference theme first. See src/lib/theme.ts —
           this string must stay in sync with readStoredTheme/applyTheme.
         */}
-        <Script id="theme-init" strategy="beforeInteractive">
-          {themeInitScript()}
-        </Script>
+        <Script
+          id="theme-init"
+          strategy="beforeInteractive"
+          dangerouslySetInnerHTML={{ __html: themeInitScript() }}
+        />
         <SkipLink label={dictionary.skipLink} />
         <SiteHeader lang={lang} dictionary={dictionary} />
         <main id="main-content" className="flex-1">

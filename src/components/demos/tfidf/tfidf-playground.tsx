@@ -6,20 +6,25 @@ import { UndoButton } from "@/components/ui/undo-button";
 import { useUndoableState } from "@/lib/hooks/use-undoable-state";
 import { useUndoShortcut } from "@/lib/hooks/use-undo-shortcut";
 import { buildCorpus, rankDocuments, termWeights, tokenize, vectorizeQuery } from "@/lib/ml/tfidf";
-import { EXAMPLE_IDS, TFIDF_EXAMPLES, type ExampleId } from "@/lib/ml/tfidf-examples";
+import { EXAMPLE_IDS, getTfidfExamples, type ExampleId } from "@/lib/ml/tfidf-examples";
 import { formatNumber } from "@/lib/ml/format";
 import { QUERY_MAX_LENGTH, type TfidfParams } from "@/lib/params/tfidf-params";
 import { ExportCsvButton } from "@/components/ui/export-csv-button";
+import type { Locale } from "@/i18n/config";
 import { TfidfDocumentsEditor } from "./tfidf-documents-editor";
 import { TfidfTermsTable } from "./tfidf-terms-table";
 import { TfidfRankingTable } from "./tfidf-ranking-table";
+import { getTfidfContent } from "./content";
 
 interface TfidfPlaygroundProps {
   initialParams: TfidfParams;
   initialDocuments: string[];
+  lang: Locale;
 }
 
-export function TfidfPlayground({ initialParams, initialDocuments }: TfidfPlaygroundProps) {
+export function TfidfPlayground({ initialParams, initialDocuments, lang }: TfidfPlaygroundProps) {
+  const content = getTfidfContent(lang);
+  const TFIDF_EXAMPLES = getTfidfExamples(lang);
   const [params, setParams] = useState(initialParams);
   const documentsUndo = useUndoableState<string[]>(initialDocuments);
   const documents = documentsUndo.state;
@@ -28,7 +33,7 @@ export function TfidfPlayground({ initialParams, initialDocuments }: TfidfPlaygr
   function handleUndoDocuments() {
     if (!documentsUndo.canUndo) return;
     documentsUndo.undo();
-    setAnnouncement("Última edición de documentos deshecha.");
+    setAnnouncement(content.undoDocumentsAnnouncement);
   }
 
   useUndoShortcut(handleUndoDocuments);
@@ -52,11 +57,11 @@ export function TfidfPlayground({ initialParams, initialDocuments }: TfidfPlaygr
   }
 
   function handleLoadExample(id: ExampleId) {
-    loadExample(id, `Ejemplo cargado: ${TFIDF_EXAMPLES[id].label}.`);
+    loadExample(id, content.loadedExampleAnnouncement(TFIDF_EXAMPLES[id].label));
   }
 
   function handleResetExample() {
-    loadExample(params.example, "Ejemplo restablecido a su consulta y documentos originales.");
+    loadExample(params.example, content.resetExampleAnnouncement);
   }
 
   const queryTokens = tokenize(params.query);
@@ -67,7 +72,7 @@ export function TfidfPlayground({ initialParams, initialDocuments }: TfidfPlaygr
       <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-2 border border-border bg-surface p-4">
           <label htmlFor="tfidf-query" className="text-sm font-medium text-foreground">
-            Consulta
+            {content.queryLabel}
           </label>
           <textarea
             id="tfidf-query"
@@ -79,14 +84,11 @@ export function TfidfPlayground({ initialParams, initialDocuments }: TfidfPlaygr
             className="w-full resize-y border border-border-strong bg-surface px-3 py-2 text-sm text-foreground"
           />
           <p id="tfidf-query-help" className="text-xs text-muted-foreground">
-            {params.query.length} / {QUERY_MAX_LENGTH} caracteres. La consulta se guarda en la URL para que el
-            enlace sea compartible: no escribas información sensible aquí.
+            {content.queryHelp(params.query.length, QUERY_MAX_LENGTH)}
           </p>
           <div className="flex flex-wrap gap-1.5 pt-1">
             {queryTokens.length === 0 ? (
-              <span className="text-xs text-muted-foreground">
-                Sin tokens: la consulta está vacía o solo tiene puntuación.
-              </span>
+              <span className="text-xs text-muted-foreground">{content.noTokensQuery}</span>
             ) : (
               queryTokens.map((token, index) => (
                 <span
@@ -102,23 +104,24 @@ export function TfidfPlayground({ initialParams, initialDocuments }: TfidfPlaygr
 
         <div>
           <h3 className="mb-2 font-mono text-xs uppercase tracking-wide text-muted-foreground">
-            Vector de la consulta (TF, IDF y peso por término)
+            {content.queryVectorHeading}
           </h3>
           <TfidfTermsTable
-            caption="Términos de la consulta con su conteo, TF, IDF y peso TF-IDF, ordenados de mayor a menor peso."
+            caption={content.queryTermsCaption}
+            lang={lang}
             rows={queryTermRows}
-            emptyMessage="La consulta no tiene términos que existan en el vocabulario del corpus."
+            emptyMessage={content.queryTermsEmpty}
           />
         </div>
 
         <div>
           <div className="mb-2 flex items-center justify-between gap-2">
             <h3 className="font-mono text-xs uppercase tracking-wide text-muted-foreground">
-              Ranking por similitud del coseno
+              {content.rankingHeading}
             </h3>
             <ExportCsvButton
-              filename={`tfidf-ranking-${params.example}-${new Date().toISOString().slice(0, 10)}.csv`}
-              headers={["posicion", "documento", "similitud", "terminos_compartidos"]}
+              filename={content.csvFilename(params.example, new Date().toISOString().slice(0, 10))}
+              headers={content.csvHeaders}
               rows={ranking.map((result, index) => [
                 index + 1,
                 documents[result.index],
@@ -127,30 +130,28 @@ export function TfidfPlayground({ initialParams, initialDocuments }: TfidfPlaygr
               ])}
             />
           </div>
-          <TfidfRankingTable documents={documents} ranking={ranking} />
+          <TfidfRankingTable documents={documents} ranking={ranking} lang={lang} />
         </div>
 
         <MetricsPanel
-          title="Resumen del corpus"
+          title={content.corpusSummaryTitle}
           metrics={[
-            { label: "Documentos", value: String(documents.length) },
-            { label: "Tamaño del vocabulario", value: String(corpus.vocabulary.length) },
+            { label: content.metricLabels.documents, value: String(documents.length) },
+            { label: content.metricLabels.vocabularySize, value: String(corpus.vocabulary.length) },
             {
-              label: "Similitud máxima",
+              label: content.metricLabels.maxSimilarity,
               value: ranking.length > 0 ? formatNumber(ranking[0].similarity, 3) : "—",
-              description: ranking.length > 0 ? `Documento ${ranking[0].index + 1}.` : undefined,
+              description: ranking.length > 0 ? content.maxSimilarityDescription(ranking[0].index + 1) : undefined,
             },
           ]}
         />
 
         <div>
           <h3 className="mb-2 font-mono text-xs uppercase tracking-wide text-muted-foreground">
-            Vocabulario ({corpus.vocabulary.length} términos)
+            {content.vocabularyHeading(corpus.vocabulary.length)}
           </h3>
           {corpus.vocabulary.length === 0 ? (
-            <p className="text-xs text-muted-foreground">
-              Vocabulario vacío: ningún documento tiene tokens reconocibles.
-            </p>
+            <p className="text-xs text-muted-foreground">{content.vocabularyEmpty}</p>
           ) : (
             <div className="flex max-h-40 flex-wrap gap-1.5 overflow-y-auto border border-border p-3">
               {corpus.vocabulary.map((term) => (
@@ -164,24 +165,22 @@ export function TfidfPlayground({ initialParams, initialDocuments }: TfidfPlaygr
 
         <div>
           <h3 className="mb-2 font-mono text-xs uppercase tracking-wide text-muted-foreground">
-            Texto, tokens y pesos por documento
+            {content.documentsHeading}
           </h3>
           <ul className="flex flex-col gap-2">
             {documents.map((text, index) => (
               <li key={index}>
                 <details className="border border-border bg-surface p-3">
                   <summary className="cursor-pointer text-sm font-medium text-foreground">
-                    Documento {index + 1}
+                    {content.documentLabel(index + 1)}
                   </summary>
                   <div className="mt-3 flex flex-col gap-3">
                     <p className="text-xs leading-relaxed text-muted-foreground">
-                      {text.trim().length === 0 ? "(documento vacío)" : text}
+                      {text.trim().length === 0 ? content.emptyDocumentPlaceholder : text}
                     </p>
                     <div className="flex flex-wrap gap-1.5">
                       {corpus.documents[index].tokens.length === 0 ? (
-                        <span className="text-xs text-muted-foreground">
-                          Sin tokens: el texto está vacío o solo tiene puntuación.
-                        </span>
+                        <span className="text-xs text-muted-foreground">{content.noTokensDocument}</span>
                       ) : (
                         corpus.documents[index].tokens.map((token, tokenIndex) => (
                           <span
@@ -194,9 +193,10 @@ export function TfidfPlayground({ initialParams, initialDocuments }: TfidfPlaygr
                       )}
                     </div>
                     <TfidfTermsTable
-                      caption={`Términos del documento ${index + 1} con su conteo, TF, IDF y peso TF-IDF.`}
+                      caption={content.documentTermsCaption(index + 1)}
+                      lang={lang}
                       rows={termWeights(corpus.documents[index], corpus)}
-                      emptyMessage="Este documento no aporta ningún término al vocabulario."
+                      emptyMessage={content.documentTermsEmpty}
                     />
                   </div>
                 </details>
@@ -208,11 +208,8 @@ export function TfidfPlayground({ initialParams, initialDocuments }: TfidfPlaygr
 
       <div className="flex flex-col gap-6 border border-border bg-surface p-5">
         <div>
-          <h3 className="font-mono text-xs uppercase tracking-wide text-muted-foreground">Ejemplos en español</h3>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Cada ejemplo reemplaza la consulta y los documentos actuales por una colección completa y su consulta
-            de partida.
-          </p>
+          <h3 className="font-mono text-xs uppercase tracking-wide text-muted-foreground">{content.examplesHeading}</h3>
+          <p className="mt-1 text-xs text-muted-foreground">{content.examplesBody}</p>
           <ul className="mt-3 flex flex-col gap-2">
             {EXAMPLE_IDS.map((id) => (
               <li key={id}>
@@ -235,14 +232,14 @@ export function TfidfPlayground({ initialParams, initialDocuments }: TfidfPlaygr
             onClick={handleResetExample}
             className="mt-3 w-full border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent"
           >
-            Restablecer ejemplo actual ({currentExample.label})
+            {content.resetExampleButton(currentExample.label)}
           </button>
         </div>
 
         <div className="border-t border-border pt-4">
           <div className="mb-2 flex items-center justify-between gap-2">
             <h3 className="font-mono text-xs uppercase tracking-wide text-muted-foreground">
-              Editar documentos
+              {content.editDocumentsHeading}
             </h3>
             <UndoButton onUndo={handleUndoDocuments} canUndo={documentsUndo.canUndo} />
           </div>
@@ -251,10 +248,9 @@ export function TfidfPlayground({ initialParams, initialDocuments }: TfidfPlaygr
             onChange={documentsUndo.setLive}
             onCommit={documentsUndo.commit}
             onCommittedChange={documentsUndo.setCommitted}
+            lang={lang}
           />
-          <p className="mt-2 text-xs text-muted-foreground">
-            Atajo: Ctrl/Cmd+Z deshace la última edición confirmada (si el foco no está en un campo de texto).
-          </p>
+          <p className="mt-2 text-xs text-muted-foreground">{content.undoShortcutHelp}</p>
         </div>
 
         <p aria-live="polite" className="text-xs text-muted-foreground">

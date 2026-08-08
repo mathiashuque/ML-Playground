@@ -6,6 +6,8 @@ import { Marker } from "@/components/viz/marker";
 import { getClassStyle } from "@/lib/ml/palette";
 import type { Point2D } from "@/lib/ml/point";
 import { computeDomain } from "@/lib/viz/scale";
+import type { Locale } from "@/i18n/config";
+import { getKMeansContent } from "./content";
 
 const UNASSIGNED_COLOR = "var(--muted-foreground)";
 
@@ -18,6 +20,7 @@ interface KMeansChartProps {
   /** Centroid positions before the most recent update — draws a movement line when they differ from `centroids`. */
   previousCentroids: Point2D[];
   k: number;
+  lang: Locale;
 }
 
 /**
@@ -28,19 +31,20 @@ interface KMeansChartProps {
  * previous position to its current one makes the update step's movement
  * visible instead of an instant jump.
  */
-export function KMeansChart({ title, points, assignments, centroids, previousCentroids, k }: KMeansChartProps) {
+export function KMeansChart({ title, points, assignments, centroids, previousCentroids, k, lang }: KMeansChartProps) {
+  const content = getKMeansContent(lang);
   const domainX = computeDomain([...points.map((p) => p.x), ...centroids.map((p) => p.x)]);
   const domainY = computeDomain([...points.map((p) => p.y), ...centroids.map((p) => p.y)]);
   const hasAssignments = assignments.length === points.length && points.length > 0;
 
   const summary = hasAssignments
-    ? `${points.length} puntos repartidos en ${k} clusters. Centroides marcados con anillo y número.`
-    : `${points.length} puntos sin asignar todavía. Los ${k} centroides iniciales se muestran antes de la primera asignación.`;
+    ? content.chartSummaryAssigned(points.length, k)
+    : content.chartSummaryUnassigned(points.length, k);
 
   return (
     <div className="flex flex-col gap-3">
       <ChartFrame
-        title={title ?? "Puntos, asignación de cluster y centroides"}
+        title={title ?? content.chartTitleDefault}
         summary={summary}
         domainX={domainX}
         domainY={domainY}
@@ -104,18 +108,15 @@ export function KMeansChart({ title, points, assignments, centroids, previousCen
         items={[
           ...(hasAssignments
             ? []
-            : [{ color: UNASSIGNED_COLOR, shape: "circle" as const, label: "Punto sin asignar" }]),
+            : [{ color: UNASSIGNED_COLOR, shape: "circle" as const, label: content.unassignedPointLabel }]),
           ...Array.from({ length: k }, (_, index): LegendItem => ({
             color: getClassStyle(index).color,
             shape: getClassStyle(index).shape,
-            label: `Cluster ${index} (centroide C${index})`,
+            label: content.clusterLegendLabel(index),
           })),
         ]}
       />
-      <p className="text-xs text-muted-foreground">
-        Cada punto toma el color y la forma del cluster de su centroide más cercano (distancia euclídea). La
-        línea discontinua de acento muestra cuánto se movió cada centroide en la última actualización.
-      </p>
+      <p className="text-xs text-muted-foreground">{content.chartCaption}</p>
     </div>
   );
 }

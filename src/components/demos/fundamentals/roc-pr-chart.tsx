@@ -2,6 +2,8 @@
 
 import { ChartFrame } from "@/components/viz/chart-frame";
 import type { RocPoint, PrPoint } from "@/lib/ml/classification-metrics";
+import type { Locale } from "@/i18n/config";
+import { getFundamentalsContent } from "./content";
 
 interface CurveChartProps {
   title: string;
@@ -71,26 +73,28 @@ function definedPrPoints(points: readonly PrPoint[]): Array<{ x: number; y: numb
     .sort((a, b) => a.x - b.x || a.y - b.y);
 }
 
-export function RocChart({ points, summary }: { points: readonly RocPoint[]; summary: string }) {
+export function RocChart({ points, summary, lang }: { points: readonly RocPoint[]; summary: string; lang: Locale }) {
+  const content = getFundamentalsContent(lang);
   return (
     <CurveChart
-      title="Curva ROC (tasa de falsos positivos vs. tasa de verdaderos positivos)"
+      title={content.rocChartTitle}
       summary={summary}
-      xLabel="Tasa de falsos positivos"
-      yLabel="Tasa de verdaderos positivos"
+      xLabel={content.rocXLabel}
+      yLabel={content.rocYLabel}
       points={definedRocPoints(points)}
       diagonal
     />
   );
 }
 
-export function PrChart({ points, summary }: { points: readonly PrPoint[]; summary: string }) {
+export function PrChart({ points, summary, lang }: { points: readonly PrPoint[]; summary: string; lang: Locale }) {
+  const content = getFundamentalsContent(lang);
   return (
     <CurveChart
-      title="Curva precisión-recall"
+      title={content.prChartTitle}
       summary={summary}
-      xLabel="Recall (curva PR)"
-      yLabel="Precisión (curva PR)"
+      xLabel={content.prXLabel}
+      yLabel={content.prYLabel}
       points={definedPrPoints(points)}
     />
   );

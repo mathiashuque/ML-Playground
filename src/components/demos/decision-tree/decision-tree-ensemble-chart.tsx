@@ -8,6 +8,8 @@ import { getClassStyle } from "@/lib/ml/palette";
 import type { EnsembleBoundaryCell } from "@/lib/ml/decision-tree-ensemble";
 import type { LabeledPoint2D, Point2D } from "@/lib/ml/point";
 import { computeDomain } from "@/lib/viz/scale";
+import type { Locale } from "@/i18n/config";
+import { getDecisionTreeContent } from "./content";
 
 interface DecisionTreeEnsembleChartProps {
   title: string;
@@ -17,6 +19,7 @@ interface DecisionTreeEnsembleChartProps {
   boundaryResolution: number;
   predictedLabel: number;
   nTrees: number;
+  lang: Locale;
 }
 
 const QUERY_COLOR = "var(--signal)";
@@ -36,18 +39,17 @@ export function DecisionTreeEnsembleChart({
   boundaryResolution,
   predictedLabel,
   nTrees,
+  lang,
 }: DecisionTreeEnsembleChartProps) {
+  const content = getDecisionTreeContent(lang);
   const classLabels = [...new Set(training.map((p) => p.label))].sort((a, b) => a - b);
   const domainX = computeDomain([...training.map((p) => p.x), query.x]);
   const domainY = computeDomain([...training.map((p) => p.y), query.y]);
 
   const summary =
     training.length === 0
-      ? "Sin puntos de entrenamiento todavía."
-      : `Voto mayoritario de ${nTrees} árboles, cada uno entrenado sobre una muestra bootstrap distinta. El punto de consulta (${formatNumber(
-          query.x,
-          2,
-        )}, ${formatNumber(query.y, 2)}) se clasifica como clase ${predictedLabel}.`;
+      ? content.ensembleChartSummaryEmpty
+      : content.ensembleChartSummary(nTrees, formatNumber(query.x, 2), formatNumber(query.y, 2), predictedLabel);
 
   return (
     <div className="flex flex-col gap-3">
@@ -92,10 +94,10 @@ export function DecisionTreeEnsembleChart({
             (label): LegendItem => ({
               color: getClassStyle(label).color,
               shape: getClassStyle(label).shape,
-              label: `Clase ${label}`,
+              label: content.classLabel(label),
             }),
           ),
-          { color: QUERY_COLOR, shape: "cross", label: "Punto de consulta" },
+          { color: QUERY_COLOR, shape: "cross", label: content.queryPointLabel },
         ]}
       />
     </div>

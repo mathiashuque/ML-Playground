@@ -2,14 +2,20 @@ import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { parseTfidfParams } from "@/lib/params/tfidf-params";
-import { TFIDF_EXAMPLES } from "@/lib/ml/tfidf-examples";
+import { getTfidfExamples } from "@/lib/ml/tfidf-examples";
 import { TfidfPlayground } from "./tfidf-playground";
 
+const TFIDF_EXAMPLES = getTfidfExamples("es");
+
 function setup(query = "") {
-  const params = parseTfidfParams(new URLSearchParams(query));
+  const params = parseTfidfParams(new URLSearchParams(query), "es");
   window.history.replaceState(null, "", `?${query}`);
   return render(
-    <TfidfPlayground initialParams={params} initialDocuments={[...TFIDF_EXAMPLES[params.example].documents]} />,
+    <TfidfPlayground
+      initialParams={params}
+      initialDocuments={[...TFIDF_EXAMPLES[params.example].documents]}
+      lang="es"
+    />,
   );
 }
 

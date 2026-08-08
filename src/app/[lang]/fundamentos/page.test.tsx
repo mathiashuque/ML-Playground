@@ -26,7 +26,7 @@ describe("FundamentalsPage", () => {
   });
 
   it("exports standalone page metadata", async () => {
-    const metadata = await generateMetadata({ params });
+    const metadata = await generateMetadata({ params, searchParams: Promise.resolve({}) });
     expect(metadata.title).toBe("Fundamentos: métricas, overfitting y partición de datos");
   });
 });

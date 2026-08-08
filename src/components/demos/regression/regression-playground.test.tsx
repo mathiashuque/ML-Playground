@@ -11,7 +11,7 @@ function setup(query = "seed=1&pointCount=8&noise=0.5") {
   const params = parseRegressionParams(new URLSearchParams(query));
   const dataset = buildRegressionDataset(params);
   window.history.replaceState(null, "", `?${query}`);
-  return render(<RegressionPlayground initialParams={params} initialDataset={dataset} />);
+  return render(<RegressionPlayground initialParams={params} initialDataset={dataset} lang="es" />);
 }
 
 function readTableXValues() {
@@ -30,6 +30,7 @@ function setupWithPoints(points: Point2D[], learningRate: number) {
     <RegressionPlayground
       initialParams={{ ...params, learningRate }}
       initialDataset={{ points, outlierFlags: points.map(() => false) }}
+      lang="es"
     />,
   );
 }

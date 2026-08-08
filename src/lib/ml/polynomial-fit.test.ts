@@ -61,7 +61,7 @@ describe("fitPolynomial", () => {
     const result = fitPolynomial(points, 1);
     expect(result.defined).toBe(false);
     if (!result.defined) {
-      expect(result.reason).toMatch(/no finitas/);
+      expect(result.reason).toBe("non-finite-coordinates");
     }
   });
 });

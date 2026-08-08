@@ -7,15 +7,19 @@ import { formatBoundedNumber } from "@/lib/ml/format";
 import type { LineModel } from "@/lib/ml/linear-regression";
 import { predict } from "@/lib/ml/linear-regression";
 import { computeDomain } from "@/lib/viz/scale";
+import type { Locale } from "@/i18n/config";
+import { getRegressionContent } from "./content";
 
 interface RegressionChartProps {
   points: { x: number; y: number; isOutlier: boolean }[];
   gdModel: LineModel;
   olsModel: LineModel;
   olsDefined: boolean;
+  lang: Locale;
 }
 
-export function RegressionChart({ points, gdModel, olsModel, olsDefined }: RegressionChartProps) {
+export function RegressionChart({ points, gdModel, olsModel, olsDefined, lang }: RegressionChartProps) {
+  const content = getRegressionContent(lang);
   const domainX = computeDomain(points.map((p) => p.x));
   const domainY = computeDomain(points.map((p) => p.y));
   const gdLineStart = predict(gdModel, domainX.min);
@@ -36,20 +40,27 @@ export function RegressionChart({ points, gdModel, olsModel, olsDefined }: Regre
 
   const summary =
     points.length === 0
-      ? "Sin puntos en el dataset todavía."
+      ? content.chartSummaryEmpty
       : (gdIsFinite
-          ? `${points.length} puntos. Línea de descenso de gradiente: pendiente ${formatBoundedNumber(gdModel.slope)}, intercepto ${formatBoundedNumber(gdModel.intercept)}.`
-          : `${points.length} puntos. La línea de descenso de gradiente no se dibuja: diverge con este learning rate (valores no finitos).`) +
+          ? content.chartSummaryGdFinite(
+              points.length,
+              formatBoundedNumber(gdModel.slope),
+              formatBoundedNumber(gdModel.intercept),
+            )
+          : content.chartSummaryGdNotFinite(points.length)) +
         (olsIsFinite
-          ? ` Línea óptima (mínimos cuadrados): pendiente ${formatBoundedNumber(olsModel.slope)}, intercepto ${formatBoundedNumber(olsModel.intercept)}.`
+          ? content.chartSummaryOlsFinite(
+              formatBoundedNumber(olsModel.slope),
+              formatBoundedNumber(olsModel.intercept),
+            )
           : olsDefined
-            ? " La línea de mínimos cuadrados no se dibuja porque sus extremos no son finitos en este dominio."
-            : " La solución de mínimos cuadrados no está definida porque todos los puntos comparten la misma x.");
+            ? content.chartSummaryOlsNotFiniteDomain
+            : content.chartSummaryOlsUndefined);
 
   return (
     <div className="flex flex-col gap-3">
       <ChartFrame
-        title="Dispersión de puntos con línea de ajuste"
+        title={content.chartTitle}
         summary={summary}
         domainX={domainX}
         domainY={domainY}
@@ -94,10 +105,10 @@ export function RegressionChart({ points, gdModel, olsModel, olsDefined }: Regre
       </ChartFrame>
       <Legend
         items={[
-          { color: "var(--series-1)", shape: "circle", label: "Punto del dataset" },
-          { color: "var(--signal)", shape: "diamond", label: "Outlier" },
-          { color: "var(--accent)", shape: "circle", label: "Descenso de gradiente (línea sólida)" },
-          { color: "var(--muted-foreground)", shape: "circle", label: "Óptima / mínimos cuadrados (discontinua)" },
+          { color: "var(--series-1)", shape: "circle", label: content.legend.datasetPoint },
+          { color: "var(--signal)", shape: "diamond", label: content.legend.outlier },
+          { color: "var(--accent)", shape: "circle", label: content.legend.gradientDescent },
+          { color: "var(--muted-foreground)", shape: "circle", label: content.legend.optimal },
         ]}
       />
     </div>

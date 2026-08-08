@@ -3,19 +3,24 @@
 import { ChartFrame } from "@/components/viz/chart-frame";
 import { formatNumber } from "@/lib/ml/format";
 import { computeDomain } from "@/lib/viz/scale";
+import type { Locale } from "@/i18n/config";
+import { getLogisticRegressionContent } from "./content";
 
-export function LossChart({ lossHistory }: { lossHistory: number[] }) {
+export function LossChart({ lossHistory, lang }: { lossHistory: number[]; lang: Locale }) {
+  const content = getLogisticRegressionContent(lang);
   const domainX = computeDomain(lossHistory.map((_, i) => i), 0.05);
   const domainY = computeDomain(lossHistory.filter(Number.isFinite), 0.15);
   const lastLoss = lossHistory[lossHistory.length - 1];
 
   const summary =
     lossHistory.length < 2
-      ? "Todavía no hay iteraciones registradas."
-      : `Pérdida (log-loss) tras ${lossHistory.length - 1} iteraciones: ${formatNumber(lastLoss, 4)}, partiendo de ${formatNumber(lossHistory[0], 4)}.` +
-        (Number.isFinite(lastLoss)
-          ? ""
-          : " El entrenamiento diverge: baja el learning rate y reinicia.");
+      ? content.lossChartSummaryEmpty
+      : content.lossChartSummary(
+          lossHistory.length - 1,
+          formatNumber(lastLoss, 4),
+          formatNumber(lossHistory[0], 4),
+          !Number.isFinite(lastLoss),
+        );
 
   const points = lossHistory
     .map((loss, i) => (Number.isFinite(loss) ? `${i},${loss}` : null))
@@ -23,12 +28,12 @@ export function LossChart({ lossHistory }: { lossHistory: number[] }) {
 
   return (
     <ChartFrame
-      title="Evolución de la pérdida (log-loss) por iteración"
+      title={content.lossChartTitle}
       summary={summary}
       domainX={domainX}
       domainY={domainY}
-      xLabel="Iteración"
-      yLabel="Log-loss"
+      xLabel={content.lossChartXLabel}
+      yLabel={content.lossChartYLabel}
     >
       {({ x, y }) => (
         <polyline

@@ -3,7 +3,7 @@ import {
   accuracy,
   buildPresetScoredSamples,
   confusionAtThreshold,
-  CONFUSION_PRESETS,
+  getConfusionPresets,
   distinctThresholds,
   f1Score,
   getConfusionPreset,
@@ -236,21 +236,21 @@ describe("rocAuc reference values", () => {
 
 describe("buildPresetScoredSamples", () => {
   it("reproduces the source confusion matrix when thresholded at 0.5", () => {
-    for (const preset of CONFUSION_PRESETS) {
+    for (const preset of getConfusionPresets("es")) {
       const samples = buildPresetScoredSamples(preset.counts, 42);
       expect(confusionAtThreshold(samples, 0.5)).toEqual(preset.counts);
     }
   });
 
   it("is deterministic for a given seed", () => {
-    const counts = getConfusionPreset("balanced").counts;
+    const counts = getConfusionPreset("balanced", "es").counts;
     const a = buildPresetScoredSamples(counts, 7);
     const b = buildPresetScoredSamples(counts, 7);
     expect(a).toEqual(b);
   });
 
   it("produces every score within [0, 1]", () => {
-    const counts = getConfusionPreset("imbalanced").counts;
+    const counts = getConfusionPreset("imbalanced", "es").counts;
     const samples = buildPresetScoredSamples(counts, 1);
     expect(samples.every((s) => s.score >= 0 && s.score <= 1)).toBe(true);
   });
@@ -258,7 +258,7 @@ describe("buildPresetScoredSamples", () => {
 
 describe("imbalanced preset demonstrates accuracy's limitation", () => {
   it("has high accuracy but poor minority-class recall", () => {
-    const preset = getConfusionPreset("imbalanced");
+    const preset = getConfusionPreset("imbalanced", "es");
     const acc = accuracy(preset.counts);
     const rec = recall(preset.counts);
     expect(acc.defined && acc.value).toBeGreaterThan(0.95);
@@ -266,6 +266,6 @@ describe("imbalanced preset demonstrates accuracy's limitation", () => {
   });
 
   it("falls back to the first preset for an unknown id", () => {
-    expect(getConfusionPreset("unknown")).toBe(CONFUSION_PRESETS[0]);
+    expect(getConfusionPreset("unknown", "es")).toEqual(getConfusionPresets("es")[0]);
   });
 });

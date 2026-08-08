@@ -7,6 +7,8 @@ import { formatNumber } from "@/lib/ml/format";
 import type { FundamentalsSample } from "@/lib/ml/fundamentals-dataset";
 import { predictPolynomial, type PolynomialModel } from "@/lib/ml/polynomial-fit";
 import { computeDomain } from "@/lib/viz/scale";
+import type { Locale } from "@/i18n/config";
+import { getFundamentalsContent } from "./content";
 
 const CURVE_SAMPLE_COUNT = 60;
 
@@ -15,9 +17,11 @@ interface ComplexityChartProps {
   validation: FundamentalsSample[];
   model: PolynomialModel | null;
   degree: number;
+  lang: Locale;
 }
 
-export function ComplexityChart({ train, validation, model, degree }: ComplexityChartProps) {
+export function ComplexityChart({ train, validation, model, degree, lang }: ComplexityChartProps) {
+  const content = getFundamentalsContent(lang);
   const allPoints = [...train, ...validation];
   const domainX = computeDomain(allPoints.map((p) => p.x));
   const domainY = computeDomain(allPoints.map((p) => p.y));
@@ -33,15 +37,15 @@ export function ComplexityChart({ train, validation, model, degree }: Complexity
 
   const summary =
     allPoints.length === 0
-      ? "Sin muestras disponibles."
+      ? content.complexityChartSummaryEmpty
       : model === null
-        ? `${train.length} muestras de entrenamiento, ${validation.length} de validación. No se dibuja curva: el ajuste de grado ${degree} no pudo calcularse.`
-        : `${train.length} muestras de entrenamiento, ${validation.length} de validación. Curva polinómica de grado ${degree} ajustada sobre el conjunto de entrenamiento.`;
+        ? content.complexityChartSummaryNoModel(train.length, validation.length, degree)
+        : content.complexityChartSummaryWithModel(train.length, validation.length, degree);
 
   return (
     <div className="flex flex-col gap-3">
       <ChartFrame
-        title="Ajuste polinómico sobre entrenamiento y validación"
+        title={content.complexityChartTitle}
         summary={summary}
         domainX={domainX}
         domainY={domainY}
@@ -76,15 +80,14 @@ export function ComplexityChart({ train, validation, model, degree }: Complexity
       </ChartFrame>
       <Legend
         items={[
-          { color: "var(--series-1)", shape: "circle", label: "Entrenamiento" },
-          { color: "var(--series-2)", shape: "square", label: "Validación" },
-          { color: "var(--accent)", shape: "circle", label: `Ajuste (grado ${degree})` },
+          { color: "var(--series-1)", shape: "circle", label: content.legendTrain },
+          { color: "var(--series-2)", shape: "square", label: content.legendValidation },
+          { color: "var(--accent)", shape: "circle", label: content.legendFit(degree) },
         ]}
       />
       {!curveIsFinite && model !== null && (
         <p role="status" className="text-xs text-muted-foreground">
-          El ajuste produjo valores no finitos en parte del dominio ({formatNumber(domainX.min, 1)} a{" "}
-          {formatNumber(domainX.max, 1)}): la curva no se dibuja.
+          {content.nonFiniteCurveMessage(formatNumber(domainX.min, 1), formatNumber(domainX.max, 1))}
         </p>
       )}
     </div>

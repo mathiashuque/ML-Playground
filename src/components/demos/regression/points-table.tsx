@@ -3,6 +3,8 @@
 import { useRef } from "react";
 import type { Point2D } from "@/lib/ml/point";
 import { quantizeRegressionCoordinate } from "@/lib/ml/regression-dataset";
+import type { Locale } from "@/i18n/config";
+import { getRegressionContent } from "./content";
 
 interface PointsTableProps {
   points: Point2D[];
@@ -13,6 +15,7 @@ interface PointsTableProps {
   /** Applies and records an atomic change (add/remove a point) as one undo step. */
   onCommittedChange: (points: Point2D[]) => void;
   maxPoints: number;
+  lang: Locale;
 }
 
 /**
@@ -20,7 +23,8 @@ interface PointsTableProps {
  * every point is reachable and editable by keyboard without turning the SVG
  * into hundreds of focusable nodes.
  */
-export function PointsTable({ points, onChange, onCommit, onCommittedChange, maxPoints }: PointsTableProps) {
+export function PointsTable({ points, onChange, onCommit, onCommittedChange, maxPoints, lang }: PointsTableProps) {
+  const content = getRegressionContent(lang);
   const addButtonRef = useRef<HTMLButtonElement>(null);
   const lastAddedRef = useRef<HTMLInputElement>(null);
 
@@ -43,9 +47,7 @@ export function PointsTable({ points, onChange, onCommit, onCommittedChange, max
     <div className="flex flex-col gap-2">
       <div className="max-h-64 overflow-x-hidden overflow-y-auto border border-border">
         <table className="w-full table-fixed text-left text-sm">
-          <caption className="sr-only">
-            Tabla editable de puntos del dataset: coordenadas x e y, con opción de eliminar cada punto.
-          </caption>
+          <caption className="sr-only">{content.pointsTableCaption}</caption>
           <colgroup>
             <col className="w-[30%]" />
             <col className="w-[30%]" />
@@ -60,7 +62,7 @@ export function PointsTable({ points, onChange, onCommit, onCommittedChange, max
                 y
               </th>
               <th scope="col" className="px-2 py-2 font-mono text-xs uppercase text-muted-foreground">
-                <span className="sr-only">Acciones</span>
+                <span className="sr-only">{content.actionsHeader}</span>
               </th>
             </tr>
           </thead>
@@ -69,7 +71,7 @@ export function PointsTable({ points, onChange, onCommit, onCommittedChange, max
               <tr key={index} className="border-t border-border">
                 <td className="px-2 py-1.5">
                   <label className="sr-only" htmlFor={`point-x-${index}`}>
-                    Coordenada x del punto {index + 1}
+                    {content.xCoordinateLabel(index + 1)}
                   </label>
                   <input
                     id={`point-x-${index}`}
@@ -90,7 +92,7 @@ export function PointsTable({ points, onChange, onCommit, onCommittedChange, max
                 </td>
                 <td className="px-2 py-1.5">
                   <label className="sr-only" htmlFor={`point-y-${index}`}>
-                    Coordenada y del punto {index + 1}
+                    {content.yCoordinateLabel(index + 1)}
                   </label>
                   <input
                     id={`point-y-${index}`}
@@ -112,10 +114,10 @@ export function PointsTable({ points, onChange, onCommit, onCommittedChange, max
                   <button
                     type="button"
                     onClick={() => removePoint(index)}
-                    aria-label={`Eliminar punto ${index + 1}`}
+                    aria-label={content.removePointLabel(index + 1)}
                     className="w-full border border-border-strong px-1 py-1 text-xs text-foreground hover:border-danger hover:text-danger"
                   >
-                    Eliminar
+                    {content.removeButton}
                   </button>
                 </td>
               </tr>
@@ -130,7 +132,7 @@ export function PointsTable({ points, onChange, onCommit, onCommittedChange, max
         disabled={points.length >= maxPoints}
         className="self-start border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent disabled:cursor-not-allowed disabled:opacity-40"
       >
-        Añadir punto
+        {content.addPointButton}
       </button>
     </div>
   );

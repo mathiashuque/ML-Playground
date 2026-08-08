@@ -4,10 +4,13 @@ import { ChartFrame } from "@/components/viz/chart-frame";
 import { formatNumber } from "@/lib/ml/format";
 import { computeDomain } from "@/lib/viz/scale";
 import type { ElbowPoint } from "@/lib/ml/k-means";
+import type { Locale } from "@/i18n/config";
+import { getKMeansContent } from "./content";
 
 interface KMeansElbowChartProps {
   curve: ElbowPoint[];
   currentK: number;
+  lang: Locale;
 }
 
 /**
@@ -41,27 +44,28 @@ function steepestDropK(curve: readonly ElbowPoint[]): number | null {
  * followed by a flatter tail suggests the flattening point is a reasonable
  * `k`, which is what `steepestDropK` highlights.
  */
-export function KMeansElbowChart({ curve, currentK }: KMeansElbowChartProps) {
+export function KMeansElbowChart({ curve, currentK, lang }: KMeansElbowChartProps) {
+  const content = getKMeansContent(lang);
   const domainX = computeDomain(curve.map((p) => p.k), 0.15);
   const domainY = computeDomain(curve.map((p) => p.inertia), 0.15);
   const elbowK = steepestDropK(curve);
 
   const summary =
     curve.length === 0
-      ? "No hay suficientes valores de k para calcular el método del codo."
-      : `Inercia final por k: ${curve.map((p) => `k=${p.k} → ${formatNumber(p.inertia, 2)}`).join(", ")}.` +
-        (elbowK !== null
-          ? ` La mayor caída de inercia ocurre justo antes de k=${elbowK}, lo que lo hace un candidato razonable.`
-          : "");
+      ? content.elbowChartSummaryEmpty
+      : content.elbowChartSummary(
+          curve.map((p) => `k=${p.k} → ${formatNumber(p.inertia, 2)}`).join(", "),
+          elbowK,
+        );
 
   return (
     <ChartFrame
-      title="Método del codo: inercia final vs. k"
+      title={content.elbowChartTitle}
       summary={summary}
       domainX={domainX}
       domainY={domainY}
-      xLabel="k"
-      yLabel="Inercia final"
+      xLabel={content.elbowChartXLabel}
+      yLabel={content.elbowChartYLabel}
     >
       {({ x, y }) => (
         <>

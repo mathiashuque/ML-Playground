@@ -7,6 +7,7 @@
  */
 
 import { createSeededRandom, randomInRange } from "./random";
+import type { Locale } from "@/i18n/config";
 
 export interface ConfusionCounts {
   truePositive: number;
@@ -90,6 +91,11 @@ export interface ConfusionPreset {
   counts: ConfusionCounts;
 }
 
+const PRESET_COUNTS: Record<string, ConfusionCounts> = {
+  balanced: { truePositive: 45, falseNegative: 5, falsePositive: 6, trueNegative: 44 },
+  imbalanced: { truePositive: 2, falseNegative: 8, falsePositive: 1, trueNegative: 989 },
+};
+
 /**
  * `imbalanced` is the case module 2 exists to demonstrate: 1000 samples, only
  * 10 of them truly positive. A model that predicts "negative" almost always
@@ -97,26 +103,46 @@ export interface ConfusionPreset {
  * (20% recall) — accuracy alone hides a model that is nearly useless for the
  * minority class.
  */
-export const CONFUSION_PRESETS: ConfusionPreset[] = [
-  {
-    id: "balanced",
-    label: "Balanceado",
-    description: "Clases de tamaño similar; precisión, recall y F1 se mantienen cerca de la accuracy.",
-    counts: { truePositive: 45, falseNegative: 5, falsePositive: 6, trueNegative: 44 },
-  },
-  {
-    id: "imbalanced",
-    label: "Desbalanceado (accuracy engañosa)",
-    description:
-      "990 negativos reales y solo 10 positivos reales: accuracy alta (99.1%) pero recall de la clase positiva muy bajo (20%).",
-    counts: { truePositive: 2, falseNegative: 8, falsePositive: 1, trueNegative: 989 },
-  },
-];
+const PRESET_CONTENT: Record<Locale, { id: string; label: string; description: string }[]> = {
+  es: [
+    {
+      id: "balanced",
+      label: "Balanceado",
+      description: "Clases de tamaño similar; precisión, recall y F1 se mantienen cerca de la accuracy.",
+    },
+    {
+      id: "imbalanced",
+      label: "Desbalanceado (accuracy engañosa)",
+      description:
+        "990 negativos reales y solo 10 positivos reales: accuracy alta (99.1%) pero recall de la clase positiva muy bajo (20%).",
+    },
+  ],
+  en: [
+    {
+      id: "balanced",
+      label: "Balanced",
+      description: "Classes of similar size; precision, recall, and F1 stay close to accuracy.",
+    },
+    {
+      id: "imbalanced",
+      label: "Imbalanced (misleading accuracy)",
+      description:
+        "990 real negatives and only 10 real positives: high accuracy (99.1%) but very low recall for the positive class (20%).",
+    },
+  ],
+};
 
-export const DEFAULT_CONFUSION_PRESET_ID = CONFUSION_PRESETS[0].id;
+export function getConfusionPresets(locale: Locale): ConfusionPreset[] {
+  return PRESET_CONTENT[locale].map((entry) => ({ ...entry, counts: PRESET_COUNTS[entry.id] }));
+}
 
-export function getConfusionPreset(id: string): ConfusionPreset {
-  return CONFUSION_PRESETS.find((preset) => preset.id === id) ?? CONFUSION_PRESETS[0];
+export const CONFUSION_PRESET_IDS = PRESET_CONTENT.es.map((entry) => entry.id);
+
+export const DEFAULT_CONFUSION_PRESET_ID = CONFUSION_PRESET_IDS[0];
+
+export function getConfusionPreset(id: string, locale: Locale): ConfusionPreset {
+  const presets = getConfusionPresets(locale);
+  return presets.find((preset) => preset.id === id) ?? presets[0];
 }
 
 /**

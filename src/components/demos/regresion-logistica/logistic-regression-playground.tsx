@@ -31,8 +31,10 @@ import {
   type LogisticRegressionParams,
 } from "@/lib/params/logistic-regression-params";
 import { clamp } from "@/lib/strict-number";
+import type { Locale } from "@/i18n/config";
 import { LogisticRegressionChart } from "./logistic-regression-chart";
 import { LossChart } from "./loss-chart";
+import { getLogisticRegressionContent } from "./content";
 
 const STEP_INTERVAL_MS = 400;
 
@@ -91,37 +93,42 @@ function trainingStatus(
   state: GradientDescentState,
   playing: boolean,
   hasPoints: boolean,
+  content: ReturnType<typeof getLogisticRegressionContent>,
 ): { label: string; detail: string } {
+  const { statusLabels: labels, statusDetails: details } = content;
   if (!hasPoints) {
-    return { label: "Listo", detail: "No hay puntos de entrenamiento." };
+    return { label: labels.ready, detail: details.noPoints };
   }
   if (state.diverged) {
-    return { label: "Divergencia", detail: "El modelo o la pérdida dejó de ser finito." };
+    return { label: labels.diverged, detail: details.diverged };
   }
   if (state.converged) {
-    return { label: "Convergencia", detail: `Alcanzada en la iteración ${state.iteration}.` };
+    return { label: labels.converged, detail: details.converged(state.iteration) };
   }
   if (state.iteration >= GRADIENT_DESCENT_MAX_ITERATIONS) {
-    return { label: "Límite", detail: `Se alcanzaron ${GRADIENT_DESCENT_MAX_ITERATIONS} iteraciones sin convergencia.` };
+    return { label: labels.limit, detail: details.limit(GRADIENT_DESCENT_MAX_ITERATIONS) };
   }
   if (playing) {
-    return { label: "Ejecutando", detail: `Iteración ${state.iteration} de ${GRADIENT_DESCENT_MAX_ITERATIONS}.` };
+    return { label: labels.running, detail: details.running(state.iteration, GRADIENT_DESCENT_MAX_ITERATIONS) };
   }
   if (state.iteration > 0) {
-    return { label: "En pausa", detail: `Detenido en la iteración ${state.iteration}.` };
+    return { label: labels.paused, detail: details.paused(state.iteration) };
   }
-  return { label: "Listo", detail: "El modelo parte con pesos e intercepto iguales a cero." };
+  return { label: labels.ready, detail: details.readyToStart };
 }
 
 interface LogisticRegressionPlaygroundProps {
   initialParams: LogisticRegressionParams;
   initialDataset: LabeledPoint2D[];
+  lang: Locale;
 }
 
 export function LogisticRegressionPlayground({
   initialParams,
   initialDataset,
+  lang,
 }: LogisticRegressionPlaygroundProps) {
+  const content = getLogisticRegressionContent(lang);
   const [params, setParams] = useState(initialParams);
   const [points, setPoints] = useState(initialDataset);
   const [gd, setGd] = useState<GradientDescentState>(initialGdState);
@@ -158,7 +165,7 @@ export function LogisticRegressionPlayground({
     const nextPoints = buildLogisticRegressionDataset(next);
     setPoints(nextPoints);
     setGd(initialGdState());
-    setAnnouncement("Dataset regenerado. Descenso de gradiente reiniciado.");
+    setAnnouncement(content.announcements.datasetRegenerated);
   }
 
   function handleParamChange(patch: Partial<LogisticRegressionParams>) {
@@ -173,11 +180,18 @@ export function LogisticRegressionPlayground({
       // two different spaces.
       stopPlayback();
       setGd(initialGdState());
-      setAnnouncement("Escalado de features cambiado. Descenso de gradiente reiniciado.");
+      setAnnouncement(content.announcements.scalingChanged);
     }
   }
 
+  // False positive from the react-compiler lint rule below: threading the
+  // locale-derived `content` object into functions also called during render
+  // (trainingStatus, disabledReasons.*) makes it flag this Math.random call
+  // as render-reachable, even though handleNewSeed is only ever invoked from
+  // the "Nueva seed" button's onClick — same pattern as the documented false
+  // positive in k-means-playground.tsx.
   function handleNewSeed() {
+    // eslint-disable-next-line react-hooks/purity
     const nextSeed = Math.floor(Math.random() * (SEED_MAX - SEED_MIN + 1)) + SEED_MIN;
     handleParamChange({ seed: nextSeed });
   }
@@ -193,28 +207,24 @@ export function LogisticRegressionPlayground({
   function handleTogglePlay() {
     if (playing) {
       stopPlayback();
-      setAnnouncement("Descenso de gradiente en pausa.");
+      setAnnouncement(content.announcements.paused);
       return;
     }
     if (prefersReducedMotion) {
-      setAnnouncement(
-        "La reproducción automática está desactivada por tu preferencia de movimiento reducido. Usa «Avanzar 1 iteración» o «Ejecutar hasta convergencia».",
-      );
+      setAnnouncement(content.announcements.reducedMotionBlocked);
       return;
     }
     setPlaying(true);
-    setAnnouncement("Descenso de gradiente iniciado.");
+    setAnnouncement(content.announcements.started);
   }
 
   function announceIfFinished(state: GradientDescentState) {
     if (state.diverged) {
-      setAnnouncement(
-        "El descenso de gradiente diverge con este learning rate. Bájalo y reinicia el entrenamiento.",
-      );
+      setAnnouncement(content.announcements.diverged);
     } else if (state.converged) {
-      setAnnouncement(`Convergencia alcanzada en la iteración ${state.iteration}.`);
+      setAnnouncement(content.announcements.converged(state.iteration));
     } else if (state.iteration >= GRADIENT_DESCENT_MAX_ITERATIONS) {
-      setAnnouncement("Límite de iteraciones alcanzado sin convergencia.");
+      setAnnouncement(content.announcements.limitReached);
     }
   }
 
@@ -271,7 +281,7 @@ export function LogisticRegressionPlayground({
   function handleResetGd() {
     stopPlayback();
     setGd(initialGdState());
-    setAnnouncement("Descenso de gradiente reiniciado.");
+    setAnnouncement(content.announcements.trainingReset);
   }
 
   const loss = trainingPoints.length > 0 ? logLoss(trainingPoints, gd.model) : NaN;
@@ -282,17 +292,17 @@ export function LogisticRegressionPlayground({
   const f1Result = f1Score(counts);
   const accuracyResult = accuracy(counts);
 
-  const status = trainingStatus(gd, playing, hasPoints);
+  const status = trainingStatus(gd, playing, hasPoints, content);
   const finished = isGdFinished(gd);
   const disabledReason = !hasPoints
-    ? "No hay puntos de entrenamiento."
+    ? content.disabledReasons.noPoints
     : finished
-      ? `El entrenamiento terminó con estado: ${status.label.toLowerCase()}. Reinícialo para continuar.`
+      ? content.disabledReasons.finished(status.label.toLowerCase())
       : playing
-        ? "Pausa la reproducción automática para usar acciones manuales."
+        ? content.disabledReasons.playing
         : prefersReducedMotion
-          ? "La reproducción automática está desactivada por la preferencia de movimiento reducido."
-          : "Los controles de entrenamiento están disponibles.";
+          ? content.disabledReasons.reducedMotion
+          : content.disabledReasons.available;
 
   // Spacebar starts/pauses training, mirroring "Iniciar"/"Pausar" — mirrors
   // the same pattern (and same exclusions) as the regression demo's
@@ -325,35 +335,38 @@ export function LogisticRegressionPlayground({
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
         <div className="flex flex-col gap-4">
           <h2 className="text-lg font-semibold tracking-tight text-foreground">
-            Entrenamiento
+            {content.trainingHeading}
           </h2>
-          <LogisticRegressionChart points={points} model={displayModel} threshold={DEFAULT_DECISION_THRESHOLD} />
+          <LogisticRegressionChart points={points} model={displayModel} threshold={DEFAULT_DECISION_THRESHOLD} lang={lang} />
           <MetricsPanel
-            title="Métricas del modelo actual (descenso de gradiente)"
+            title={content.metricsPanelTitle}
             metrics={[
-              { label: "Peso x", value: formatNumber(displayModel.weightX, 3) },
-              { label: "Peso y", value: formatNumber(displayModel.weightY, 3) },
-              { label: "Intercepto", value: formatNumber(displayModel.bias, 3) },
-              { label: "Log-loss", value: formatNumber(loss, 4) },
-              { label: "Iteración", value: `${gd.iteration} / ${GRADIENT_DESCENT_MAX_ITERATIONS}` },
+              { label: content.metricLabels.weightX, value: formatNumber(displayModel.weightX, 3) },
+              { label: content.metricLabels.weightY, value: formatNumber(displayModel.weightY, 3) },
+              { label: content.metricLabels.bias, value: formatNumber(displayModel.bias, 3) },
+              { label: content.metricLabels.logLoss, value: formatNumber(loss, 4) },
+              { label: content.metricLabels.iteration, value: `${gd.iteration} / ${GRADIENT_DESCENT_MAX_ITERATIONS}` },
               {
-                label: "Accuracy",
-                value: accuracyResult.defined ? formatPercent(accuracyResult.value) : "indefinido",
-                description: `Umbral de decisión: ${DEFAULT_DECISION_THRESHOLD}. Verificación cruzada: ${formatPercent(modelAccuracy)}.`,
+                label: content.metricLabels.accuracy,
+                value: accuracyResult.defined ? formatPercent(accuracyResult.value) : content.undefinedValue,
+                description: content.accuracyDescription(
+                  String(DEFAULT_DECISION_THRESHOLD),
+                  formatPercent(modelAccuracy),
+                ),
               },
               {
-                label: "Precisión",
-                value: precisionResult.defined ? formatPercent(precisionResult.value) : "indefinido",
-                description: precisionResult.defined ? undefined : "Sin predicciones positivas.",
+                label: content.metricLabels.precision,
+                value: precisionResult.defined ? formatPercent(precisionResult.value) : content.undefinedValue,
+                description: precisionResult.defined ? undefined : content.noPositivePredictions,
               },
               {
-                label: "Recall",
-                value: recallResult.defined ? formatPercent(recallResult.value) : "indefinido",
-                description: recallResult.defined ? undefined : "Sin positivos reales.",
+                label: content.metricLabels.recall,
+                value: recallResult.defined ? formatPercent(recallResult.value) : content.undefinedValue,
+                description: recallResult.defined ? undefined : content.noActualPositives,
               },
               {
-                label: "F1",
-                value: f1Result.defined ? formatPercent(f1Result.value) : "indefinido",
+                label: content.metricLabels.f1,
+                value: f1Result.defined ? formatPercent(f1Result.value) : content.undefinedValue,
               },
             ]}
           />
@@ -363,17 +376,14 @@ export function LogisticRegressionPlayground({
           <div className="flex flex-col gap-6 border border-border bg-surface p-5">
             <div>
               <h3 className="font-mono text-xs uppercase tracking-wide text-muted-foreground">
-                Generación del dataset
+                {content.datasetGenerationTitle}
               </h3>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Dos manchas gaussianas (clase 0 y clase 1). Cambiar estos controles genera un
-                dataset nuevo y reinicia el descenso de gradiente.
-              </p>
+              <p className="mt-1 text-xs text-muted-foreground">{content.datasetGenerationBody}</p>
             </div>
 
             <NumberField
-              label="Seed"
-              description="Semilla del generador determinista."
+              label={content.seedLabel}
+              description={content.seedDescription}
               value={params.seed}
               min={SEED_MIN}
               max={SEED_MAX}
@@ -382,7 +392,7 @@ export function LogisticRegressionPlayground({
             />
 
             <SliderControl
-              label="Puntos por clase"
+              label={content.pointsPerGroupLabel}
               value={params.pointsPerGroup}
               min={POINTS_PER_GROUP_MIN}
               max={POINTS_PER_GROUP_MAX}
@@ -391,8 +401,8 @@ export function LogisticRegressionPlayground({
             />
 
             <SliderControl
-              label="Dispersión"
-              description="Desviación estándar de cada mancha. Baja: casi separable linealmente. Alta: clases solapadas."
+              label={content.spreadLabel}
+              description={content.spreadDescription}
               value={params.spread}
               min={SPREAD_MIN}
               max={SPREAD_MAX}
@@ -408,7 +418,7 @@ export function LogisticRegressionPlayground({
                 onChange={(event) => handleParamChange({ scaled: event.target.checked })}
                 className="h-4 w-4 border-border-strong"
               />
-              Escalar features (z-score) antes de entrenar
+              {content.scaleCheckboxLabel}
             </label>
 
             <div className="flex flex-wrap gap-3">
@@ -417,14 +427,14 @@ export function LogisticRegressionPlayground({
                 onClick={() => regenerate(params)}
                 className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent"
               >
-                Reiniciar (misma seed)
+                {content.regenerateButton}
               </button>
               <button
                 type="button"
                 onClick={handleNewSeed}
                 className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent"
               >
-                Nueva seed
+                {content.newSeedButton}
               </button>
             </div>
           </div>
@@ -433,24 +443,24 @@ export function LogisticRegressionPlayground({
 
       <div className="@container flex flex-col gap-4 border-t border-border pt-10">
         <h2 className="text-lg font-semibold tracking-tight text-foreground">
-          Pérdida
+          {content.lossHeading}
         </h2>
         <div className="grid grid-cols-1 gap-6 @lg:grid-cols-[1fr_340px]">
-          <LossChart lossHistory={gd.lossHistory} />
+          <LossChart lossHistory={gd.lossHistory} lang={lang} />
 
           <div className="flex flex-col gap-4 border border-border bg-surface p-5">
             <h3 className="font-mono text-xs uppercase tracking-wide text-muted-foreground">
-              Descenso de gradiente
+              {content.gradientDescentHeading}
             </h3>
             <SliderControl
-              label="Learning rate"
+              label={content.learningRateLabel}
               value={params.learningRate}
               min={LEARNING_RATE_MIN}
               max={LEARNING_RATE_MAX}
               step={0.001}
               formatValue={(value) => value.toFixed(3)}
               onChange={(value) => handleParamChange({ learningRate: value })}
-              helpText="Muy alto puede divergir (la pérdida crece o los pesos se vuelven no finitos); muy bajo converge lentamente."
+              helpText={content.learningRateHelp}
             />
             {/*
               Not a live region on purpose: during auto-play this updates every
@@ -460,12 +470,11 @@ export function LogisticRegressionPlayground({
               once each via the aria-live region below.
             */}
             <p className="border border-border bg-surface-raised p-3 text-sm text-foreground">
-              Estado: <strong>{status.label}</strong>.{" "}
+              {content.statusPrefix} <strong>{status.label}</strong>.{" "}
               <span className="text-muted-foreground">{status.detail}</span>
             </p>
             <p id="training-actions-help" className="text-xs text-muted-foreground">
-              {disabledReason} Atajo: barra espaciadora inicia o pausa (si el foco no está en un
-              campo o control de texto).
+              {disabledReason} {content.actionsHelpSuffix}
             </p>
             <div className="flex flex-wrap gap-3">
               <button
@@ -477,7 +486,7 @@ export function LogisticRegressionPlayground({
                 title={!hasPoints || finished || prefersReducedMotion ? disabledReason : undefined}
                 className="border border-accent bg-accent px-3 py-1.5 text-sm text-accent-foreground disabled:cursor-not-allowed disabled:opacity-40"
               >
-                {playing ? "Pausar" : "Iniciar"}
+                {playing ? content.pauseButton : content.playButton}
               </button>
               <button
                 type="button"
@@ -487,7 +496,7 @@ export function LogisticRegressionPlayground({
                 title={!hasPoints || playing || finished ? disabledReason : undefined}
                 className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent disabled:cursor-not-allowed disabled:opacity-40"
               >
-                Avanzar 1 iteración
+                {content.stepButton}
               </button>
               <button
                 type="button"
@@ -497,14 +506,14 @@ export function LogisticRegressionPlayground({
                 title={!hasPoints || playing || finished ? disabledReason : undefined}
                 className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent disabled:cursor-not-allowed disabled:opacity-40"
               >
-                Ejecutar hasta convergencia
+                {content.runToConvergenceButton}
               </button>
               <button
                 type="button"
                 onClick={handleResetGd}
                 className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent"
               >
-                Reiniciar entrenamiento
+                {content.resetTrainingButton}
               </button>
             </div>
             <p aria-live="polite" className="text-xs text-muted-foreground">

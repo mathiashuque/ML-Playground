@@ -31,7 +31,9 @@ export interface PolynomialModel {
 
 export type PolynomialFitResult =
   | { defined: true; model: PolynomialModel }
-  | { defined: false; reason: string };
+  | { defined: false; reason: "too-few-points"; requiredPoints: number; degree: number; pointCount: number }
+  | { defined: false; reason: "non-finite-coordinates" }
+  | { defined: false; reason: "numerically-unstable" };
 
 function solveLinearSystem(matrix: number[][], vector: number[]): number[] | null {
   const n = vector.length;
@@ -74,7 +76,10 @@ export function fitPolynomial(points: readonly Point2D[], degree: number): Polyn
   if (points.length < termCount) {
     return {
       defined: false,
-      reason: `Se necesitan al menos ${termCount} puntos para ajustar un polinomio de grado ${degree}; hay ${points.length}.`,
+      reason: "too-few-points",
+      requiredPoints: termCount,
+      degree,
+      pointCount: points.length,
     };
   }
 
@@ -83,7 +88,7 @@ export function fitPolynomial(points: readonly Point2D[], degree: number): Polyn
 
   for (const point of points) {
     if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) {
-      return { defined: false, reason: "El dataset contiene coordenadas no finitas." };
+      return { defined: false, reason: "non-finite-coordinates" };
     }
     const powers = new Array(termCount);
     powers[0] = 1;
@@ -101,7 +106,7 @@ export function fitPolynomial(points: readonly Point2D[], degree: number): Polyn
   if (coefficients === null || coefficients.some((c) => !Number.isFinite(c))) {
     return {
       defined: false,
-      reason: "El sistema es numéricamente inestable para este grado; prueba un grado menor.",
+      reason: "numerically-unstable",
     };
   }
 

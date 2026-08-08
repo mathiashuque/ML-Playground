@@ -8,6 +8,8 @@ import { getClassStyle } from "@/lib/ml/palette";
 import type { DecisionBoundaryCell, Neighbor } from "@/lib/ml/knn";
 import type { LabeledPoint2D, Point2D } from "@/lib/ml/point";
 import { computeDomain } from "@/lib/viz/scale";
+import type { Locale } from "@/i18n/config";
+import { getKnnContent } from "./content";
 
 interface KnnChartProps {
   training: LabeledPoint2D[];
@@ -17,6 +19,7 @@ interface KnnChartProps {
   boundaryResolution: number;
   predictedLabel: number;
   k: number;
+  lang: Locale;
 }
 
 const QUERY_COLOR = "var(--signal)";
@@ -29,7 +32,9 @@ export function KnnChart({
   boundaryResolution,
   predictedLabel,
   k,
+  lang,
 }: KnnChartProps) {
+  const content = getKnnContent(lang);
   const classLabels = [...new Set(training.map((p) => p.label))].sort((a, b) => a - b);
   const domainX = computeDomain([...training.map((p) => p.x), query.x]);
   const domainY = computeDomain([...training.map((p) => p.y), query.y]);
@@ -37,15 +42,21 @@ export function KnnChart({
 
   const summary =
     training.length === 0
-      ? "Sin puntos de entrenamiento todavía."
-      : `${training.length} puntos de entrenamiento en ${classLabels.length} clases. Con k=${k}` +
-        (neighbors.length < k ? ` (limitado a ${neighbors.length} por el tamaño del dataset)` : "") +
-        `, el punto de consulta (${formatNumber(query.x, 2)}, ${formatNumber(query.y, 2)}) se clasifica como clase ${predictedLabel}.`;
+      ? content.chartSummaryEmpty
+      : content.chartSummary(
+          training.length,
+          classLabels.length,
+          k,
+          neighbors.length < k ? neighbors.length : null,
+          formatNumber(query.x, 2),
+          formatNumber(query.y, 2),
+          predictedLabel,
+        );
 
   return (
     <div className="flex flex-col gap-3">
       <ChartFrame
-        title="Puntos de entrenamiento, punto de consulta y frontera de decisión"
+        title={content.chartTitle}
         summary={summary}
         domainX={domainX}
         domainY={domainY}
@@ -124,17 +135,13 @@ export function KnnChart({
             (label): LegendItem => ({
               color: getClassStyle(label).color,
               shape: getClassStyle(label).shape,
-              label: `Clase ${label}`,
+              label: content.classLabel(label),
             }),
           ),
-          { color: QUERY_COLOR, shape: "cross", label: "Punto de consulta" },
+          { color: QUERY_COLOR, shape: "cross", label: content.queryPointLabel },
         ]}
       />
-      <p className="text-xs text-muted-foreground">
-        Los {neighbors.length} vecinos usados en la votación se marcan con un anillo de acento y una línea
-        discontinua hacia el punto de consulta. La región sombreada usa el color de cada clase para mostrar
-        la frontera de decisión.
-      </p>
+      <p className="text-xs text-muted-foreground">{content.chartCaption(neighbors.length)}</p>
     </div>
   );
 }

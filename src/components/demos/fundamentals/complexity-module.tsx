@@ -13,33 +13,40 @@ import {
 } from "@/lib/ml/polynomial-fit";
 import { DEGREE_MAX, DEGREE_MIN } from "@/lib/params/fundamentals-params";
 import { formatNumber } from "@/lib/ml/format";
+import type { Locale } from "@/i18n/config";
 import { ComplexityChart } from "./complexity-chart";
+import { getFundamentalsContent } from "./content";
 
-const DIAGNOSIS_LABEL: Record<FitDiagnosis, string> = {
-  underfitting: "Underfitting",
-  balanceado: "Balance razonable",
-  overfitting: "Overfitting",
-  indeterminado: "Indeterminado",
-};
+function diagnosisLabel(diagnosis: FitDiagnosis, content: ReturnType<typeof getFundamentalsContent>): string {
+  const labels: Record<FitDiagnosis, string> = {
+    underfitting: content.diagnosisLabels.underfitting,
+    balanceado: content.diagnosisLabels.balanced,
+    overfitting: content.diagnosisLabels.overfitting,
+    indeterminado: content.diagnosisLabels.undetermined,
+  };
+  return labels[diagnosis];
+}
 
-const DIAGNOSIS_DESCRIPTION: Record<FitDiagnosis, string> = {
-  underfitting:
-    "El modelo no explica ni la mitad de la varianza de sus propios datos de entrenamiento (R² de entrenamiento < 0.5): es demasiado simple para el patrón. Sube el grado.",
-  balanceado:
-    "El error de entrenamiento y de validación son similares: el modelo generaliza razonablemente a datos que no vio para ajustarse.",
-  overfitting:
-    "El modelo explica bien el entrenamiento pero pierde precisión notable en validación: memorizó ruido específico del conjunto de entrenamiento. Baja el grado.",
-  indeterminado: "No se puede diagnosticar todavía: falta un ajuste válido o datos suficientes.",
-};
+function diagnosisDescription(diagnosis: FitDiagnosis, content: ReturnType<typeof getFundamentalsContent>): string {
+  const descriptions: Record<FitDiagnosis, string> = {
+    underfitting: content.diagnosisDescriptions.underfitting,
+    balanceado: content.diagnosisDescriptions.balanced,
+    overfitting: content.diagnosisDescriptions.overfitting,
+    indeterminado: content.diagnosisDescriptions.undetermined,
+  };
+  return descriptions[diagnosis];
+}
 
 interface ComplexityModuleProps {
   train: FundamentalsSample[];
   validation: FundamentalsSample[];
   degree: number;
   onDegreeChange: (degree: number) => void;
+  lang: Locale;
 }
 
-export function ComplexityModule({ train, validation, degree, onDegreeChange }: ComplexityModuleProps) {
+export function ComplexityModule({ train, validation, degree, onDegreeChange, lang }: ComplexityModuleProps) {
+  const content = getFundamentalsContent(lang);
   const fit = useMemo(() => fitPolynomial(train, degree), [train, degree]);
 
   const trainMse = fit.defined ? polynomialMse(train, fit.model) : NaN;
@@ -48,12 +55,20 @@ export function ComplexityModule({ train, validation, degree, onDegreeChange }: 
   const validationR2 = fit.defined ? polynomialRSquared(validation, fit.model) : NaN;
   const diagnosis = diagnoseFit(trainR2, validationR2);
 
+  const fitReasonText = !fit.defined
+    ? fit.reason === "too-few-points"
+      ? content.fitFailureReasons.tooFewPoints(fit.requiredPoints, fit.degree, fit.pointCount)
+      : fit.reason === "non-finite-coordinates"
+        ? content.fitFailureReasons.nonFiniteCoordinates
+        : content.fitFailureReasons.numericallyUnstable
+    : null;
+
   return (
     <div className="flex flex-col gap-4">
       <div className="rounded-sm border border-border bg-background p-4">
         <SliderControl
-          label="Complejidad (grado del polinomio)"
-          description="Grado 1 dibuja una recta. Al aumentar el grado, la curva puede adaptarse a patrones más complejos y también al ruido."
+          label={content.complexityLabel}
+          description={content.complexityDescription}
           value={degree}
           min={DEGREE_MIN}
           max={DEGREE_MAX}
@@ -62,34 +77,31 @@ export function ComplexityModule({ train, validation, degree, onDegreeChange }: 
         />
       </div>
 
-      <ComplexityChart train={train} validation={validation} model={fit.defined ? fit.model : null} degree={degree} />
+      <ComplexityChart train={train} validation={validation} model={fit.defined ? fit.model : null} degree={degree} lang={lang} />
 
-      {!fit.defined && (
+      {!fit.defined && fitReasonText && (
         <p role="status" className="border border-border bg-surface p-3 text-sm text-foreground">
-          El ajuste no pudo calcularse: {fit.reason}
+          {content.fitFailedMessage(fitReasonText)}
         </p>
       )}
 
       <MetricsPanel
-        title="Error de entrenamiento vs. validación"
+        title={content.errorVsValidationTitle}
         metrics={[
-          { label: "MSE entrenamiento", value: formatNumber(trainMse, 4) },
-          { label: "MSE validación", value: formatNumber(validationMse, 4) },
-          { label: "R² entrenamiento", value: formatNumber(trainR2, 3) },
-          { label: "R² validación", value: formatNumber(validationR2, 3) },
+          { label: content.metricLabelsComplexity.trainMse, value: formatNumber(trainMse, 4) },
+          { label: content.metricLabelsComplexity.validationMse, value: formatNumber(validationMse, 4) },
+          { label: content.metricLabelsComplexity.trainR2, value: formatNumber(trainR2, 3) },
+          { label: content.metricLabelsComplexity.validationR2, value: formatNumber(validationR2, 3) },
         ]}
       />
 
       <div role="status" className="border-l-2 border-accent bg-background p-4 text-sm text-foreground">
-        <p className="font-mono text-[11px] font-semibold tracking-wide text-accent uppercase">Diagnóstico</p>
-        <p className="mt-1 font-semibold">{DIAGNOSIS_LABEL[diagnosis]}</p>
-        <p className="mt-1 leading-relaxed text-muted-foreground">{DIAGNOSIS_DESCRIPTION[diagnosis]}</p>
+        <p className="font-mono text-[11px] font-semibold tracking-wide text-accent uppercase">{content.diagnosisLabel}</p>
+        <p className="mt-1 font-semibold">{diagnosisLabel(diagnosis, content)}</p>
+        <p className="mt-1 leading-relaxed text-muted-foreground">{diagnosisDescription(diagnosis, content)}</p>
       </div>
 
-      <p className="text-xs leading-relaxed text-muted-foreground">
-        El conjunto de test (separado en el módulo de partición) no participa aquí: se reserva para una
-        evaluación final única después de elegir el grado, no para decidir qué grado usar.
-      </p>
+      <p className="text-xs leading-relaxed text-muted-foreground">{content.testSetNote}</p>
     </div>
   );
 }

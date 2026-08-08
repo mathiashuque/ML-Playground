@@ -2,6 +2,8 @@
 
 import { useRef } from "react";
 import { MAX_DOCUMENTS, MAX_DOCUMENT_LENGTH, MIN_DOCUMENTS } from "@/lib/ml/tfidf";
+import type { Locale } from "@/i18n/config";
+import { getTfidfContent } from "./content";
 
 interface TfidfDocumentsEditorProps {
   documents: string[];
@@ -11,6 +13,7 @@ interface TfidfDocumentsEditorProps {
   onCommit: () => void;
   /** Applies and records an atomic change (add/remove a document) as one undo step. */
   onCommittedChange: (documents: string[]) => void;
+  lang: Locale;
 }
 
 /**
@@ -21,7 +24,8 @@ interface TfidfDocumentsEditorProps {
  * output (`TfidfTermsTable`, `TfidfRankingTable`), which is genuinely
  * tabular data.
  */
-export function TfidfDocumentsEditor({ documents, onChange, onCommit, onCommittedChange }: TfidfDocumentsEditorProps) {
+export function TfidfDocumentsEditor({ documents, onChange, onCommit, onCommittedChange, lang }: TfidfDocumentsEditorProps) {
+  const content = getTfidfContent(lang);
   const addButtonRef = useRef<HTMLButtonElement>(null);
   const lastAddedRef = useRef<HTMLTextAreaElement>(null);
 
@@ -44,7 +48,7 @@ export function TfidfDocumentsEditor({ documents, onChange, onCommit, onCommitte
   return (
     <div className="flex flex-col gap-3">
       <p className="text-xs text-muted-foreground">
-        {documents.length} / {MAX_DOCUMENTS} documentos.
+        {content.documentCountLabel(documents.length, MAX_DOCUMENTS)}
       </p>
       <ul className="flex flex-col gap-3">
         {documents.map((text, index) => {
@@ -53,16 +57,16 @@ export function TfidfDocumentsEditor({ documents, onChange, onCommit, onCommitte
             <li key={index} className="flex flex-col gap-1 border border-border bg-surface p-3">
               <div className="flex items-center justify-between gap-2">
                 <label htmlFor={`tfidf-doc-${index}`} className="text-sm font-medium text-foreground">
-                  Documento {index + 1}
+                  {content.documentLabel(index + 1)}
                 </label>
                 <button
                   type="button"
                   onClick={() => removeDocument(index)}
                   disabled={documents.length <= MIN_DOCUMENTS}
-                  aria-label={`Eliminar documento ${index + 1}`}
+                  aria-label={content.removeDocumentLabel(index + 1)}
                   className="border border-border-strong px-2 py-1 text-xs text-foreground hover:border-danger hover:text-danger disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  Eliminar
+                  {content.removeButton}
                 </button>
               </div>
               <textarea
@@ -78,7 +82,7 @@ export function TfidfDocumentsEditor({ documents, onChange, onCommit, onCommitte
                 className="w-full resize-y border border-border-strong bg-surface px-3 py-2 text-sm text-foreground"
               />
               <p id={`tfidf-doc-${index}-count`} className="text-right font-mono text-xs text-muted-foreground">
-                {text.length} / {MAX_DOCUMENT_LENGTH} caracteres
+                {content.characterCountLabel(text.length, MAX_DOCUMENT_LENGTH)}
               </p>
             </li>
           );
@@ -91,13 +95,13 @@ export function TfidfDocumentsEditor({ documents, onChange, onCommit, onCommitte
         disabled={documents.length >= MAX_DOCUMENTS}
         className="self-start border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent disabled:cursor-not-allowed disabled:opacity-40"
       >
-        Añadir documento
+        {content.addDocumentButton}
       </button>
       {documents.length >= MAX_DOCUMENTS && (
-        <p className="text-xs text-muted-foreground">Límite de documentos alcanzado.</p>
+        <p className="text-xs text-muted-foreground">{content.documentLimitReached}</p>
       )}
       {documents.length <= MIN_DOCUMENTS && (
-        <p className="text-xs text-muted-foreground">Debe quedar al menos un documento.</p>
+        <p className="text-xs text-muted-foreground">{content.atLeastOneDocument}</p>
       )}
     </div>
   );

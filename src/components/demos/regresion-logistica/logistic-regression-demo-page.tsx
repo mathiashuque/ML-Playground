@@ -12,6 +12,7 @@ import { parseLogisticRegressionParams } from "@/lib/params/logistic-regression-
 import { buildLogisticRegressionDataset } from "@/lib/ml/logistic-regression-dataset";
 import { LogisticRegressionPlayground } from "./logistic-regression-playground";
 import { RelatedConceptsList } from "@/components/demos/related-concepts-list";
+import { getLogisticRegressionContent } from "./content";
 
 export function LogisticRegressionDemoPage({
   demo,
@@ -23,6 +24,7 @@ export function LogisticRegressionDemoPage({
   lang: Locale;
 }) {
   const dictionary = getDictionary(lang);
+  const content = getLogisticRegressionContent(lang);
   const initialParams = parseLogisticRegressionParams(searchParams);
   const initialDataset = buildLogisticRegressionDataset(initialParams);
 
@@ -33,76 +35,51 @@ export function LogisticRegressionDemoPage({
       dictionary={dictionary}
       description={
         <Fragment>
-        <AlgorithmSummary
-          what="Traza una línea que separa dos clases y calcula, para cualquier punto, la probabilidad de pertenecer a cada lado de esa línea."
-          useCase="Clasificar en dos categorías (spam/no spam, aprueba/rechaza, clic/no clic) cuando además de la etiqueta interesa saber con cuánta confianza se predice."
-        />
-        <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
-          Traza una <strong>frontera lineal</strong> que separa dos clases y predice la probabilidad de
-          pertenecer a cada una. Dataset <strong>sintético</strong>, con semilla determinista.
-        </p>
+        <AlgorithmSummary what={content.algorithmSummary.what} useCase={content.algorithmSummary.useCase} />
+        <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">{content.intro}</p>
 
-        <TopicSection index={1} title="De una recta a una probabilidad">
+        <TopicSection index={1} title={content.section1Title}>
           <ConceptGrid>
-            <ConceptCard term="Combinación lineal" formula="z = w₁·x + w₂·y + b">
-              La misma frontera que dibuja el playground cuando <code>z = 0</code>.
+            <ConceptCard term={content.linearCombination.term} formula={content.linearCombination.formula}>
+              {content.linearCombination.body}
             </ConceptCard>
-            <ConceptCard term="Sigmoide" formula="σ(z) = 1 / (1 + e⁻ᶻ)">
-              Comprime <code>z</code> a una probabilidad en (0, 1). En <code>z = 0</code>, σ(z) = 0.5.
+            <ConceptCard term={content.sigmoid.term} formula={content.sigmoid.formula}>
+              {content.sigmoid.body}
             </ConceptCard>
           </ConceptGrid>
-          <NoteAside label="Entrenamiento">
-            Descenso de gradiente sobre la <strong>log-loss</strong> (entropía cruzada binaria); el gradiente
-            tiene la misma forma que en regresión lineal: <code>(predicción − real) · feature</code>. Se
-            detiene tras 500 iteraciones o mejora {"<"} 1e-7.
-          </NoteAside>
+          <NoteAside label={content.trainingNote.label}>{content.trainingNote.body}</NoteAside>
         </TopicSection>
 
-        <TopicSection index={2} title="Cómo se mide el ajuste">
+        <TopicSection index={2} title={content.section2Title}>
           <ConceptGrid>
-            <ConceptCard term="Log-loss" formula="-[y·log(p) + (1-y)·log(1-p)]">
-              Penaliza con más fuerza una predicción confiada y equivocada. 0 es ajuste perfecto.
+            <ConceptCard term={content.logLoss.term} formula={content.logLoss.formula}>
+              {content.logLoss.body}
             </ConceptCard>
             <ConceptCard
               term={
                 <span className="flex items-center gap-1.5">
-                  Accuracy, precisión, recall, F1
-                  <HelpTooltip
-                    label="Cuándo precisión o recall quedan indefinidos"
-                    text="Si el modelo no predice ningún positivo, la precisión no tiene denominador; si no hay positivos reales, el recall tampoco. Esta demo lo muestra como «indefinido», nunca como 0."
-                  />
+                  {content.metricsTerm}
+                  <HelpTooltip label={content.metricsTooltipLabel} text={content.metricsTooltipText} />
                 </span>
               }
             >
-              Con umbral 0.5 sobre la matriz de confusión de todo el dataset visible (detalle en fundamentos).
+              {content.metricsBody}
             </ConceptCard>
           </ConceptGrid>
         </TopicSection>
 
-        <TopicSection index={3} title="Frente a KNN y árbol de decisión">
+        <TopicSection index={3} title={content.section3Title}>
           <ConceptGrid>
-            <ConceptCard term="Asume separabilidad lineal">
-              Sube la dispersión de las manchas: cuando se solapan, la log-loss se estanca en vez de bajar — a
-              diferencia de KNN o el árbol, que trazan fronteras curvas.
-            </ConceptCard>
-            <ConceptCard term="Modelo compacto">
-              Solo <strong>tres números</strong> (dos pesos, un intercepto): más barato de evaluar que guardar
-              el dataset entero (KNN) o un árbol.
-            </ConceptCard>
-            <ConceptCard term="Sensible al escalado">
-              Activa &quot;Escalar features (z-score)&quot; y compara iteraciones hasta converger con el mismo
-              learning rate.
-            </ConceptCard>
-            <ConceptCard term="Datos casi separables">
-              Sin regularizar, los pesos pueden crecer sin límite. La demo detiene el entrenamiento si dejan de
-              ser finitos y lo marca como divergencia.
-            </ConceptCard>
+            <ConceptCard term={content.linearSeparability.term}>{content.linearSeparability.body}</ConceptCard>
+            <ConceptCard term={content.compactModel.term}>{content.compactModel.body}</ConceptCard>
+            <ConceptCard term={content.scaleSensitive.term}>{content.scaleSensitive.body}</ConceptCard>
+            <ConceptCard term={content.almostSeparable.term}>{content.almostSeparable.body}</ConceptCard>
           </ConceptGrid>
         </TopicSection>
         </Fragment>
       }
       playground={
-        <LogisticRegressionPlayground initialParams={initialParams} initialDataset={initialDataset} />
+        <LogisticRegressionPlayground initialParams={initialParams} initialDataset={initialDataset} lang={lang} />
       }
       relatedConcepts={<RelatedConceptsList concepts={demo.relatedConcepts} lang={lang} />}
       references={
@@ -114,7 +91,7 @@ export function LogisticRegressionDemoPage({
               target="_blank"
               rel="noopener noreferrer"
             >
-              Logistic regression — Wikipedia
+              {content.wikipediaLink}
             </a>
           </li>
           <li>
@@ -124,8 +101,7 @@ export function LogisticRegressionDemoPage({
               target="_blank"
               rel="noopener noreferrer"
             >
-              Goodfellow, Bengio, Courville — Deep Learning, cap. 6 (unidades sigmoides y
-              entropía cruzada)
+              {content.deepLearningBookLink}
             </a>
           </li>
         </ul>

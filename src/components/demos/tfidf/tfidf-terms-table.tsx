@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { formatNumber } from "@/lib/ml/format";
 import type { TermWeight } from "@/lib/ml/tfidf";
+import type { Locale } from "@/i18n/config";
+import { getTfidfContent } from "./content";
 
 const DEFAULT_VISIBLE_ROWS = 8;
 
@@ -10,6 +12,7 @@ interface TfidfTermsTableProps {
   caption: string;
   rows: TermWeight[];
   emptyMessage: string;
+  lang: Locale;
 }
 
 /**
@@ -19,7 +22,8 @@ interface TfidfTermsTableProps {
  * vocabulary can grow past what's useful to show at once, but the ranking
  * only ever depends on a handful of high-weight terms per text.
  */
-export function TfidfTermsTable({ caption, rows, emptyMessage }: TfidfTermsTableProps) {
+export function TfidfTermsTable({ caption, rows, emptyMessage, lang }: TfidfTermsTableProps) {
+  const content = getTfidfContent(lang);
   const [expanded, setExpanded] = useState(false);
 
   if (rows.length === 0) {
@@ -37,19 +41,19 @@ export function TfidfTermsTable({ caption, rows, emptyMessage }: TfidfTermsTable
           <thead className="sticky top-0 bg-surface-raised">
             <tr>
               <th scope="col" className="px-3 py-2 font-mono text-xs uppercase text-muted-foreground">
-                Término
+                {content.termsColumnHeaders.term}
               </th>
               <th scope="col" className="px-3 py-2 font-mono text-xs uppercase text-muted-foreground">
-                Conteo
+                {content.termsColumnHeaders.count}
               </th>
               <th scope="col" className="px-3 py-2 font-mono text-xs uppercase text-muted-foreground">
-                TF
+                {content.termsColumnHeaders.tf}
               </th>
               <th scope="col" className="px-3 py-2 font-mono text-xs uppercase text-muted-foreground">
-                IDF
+                {content.termsColumnHeaders.idf}
               </th>
               <th scope="col" className="px-3 py-2 font-mono text-xs uppercase text-muted-foreground">
-                Peso TF-IDF
+                {content.termsColumnHeaders.weight}
               </th>
             </tr>
           </thead>
@@ -74,7 +78,7 @@ export function TfidfTermsTable({ caption, rows, emptyMessage }: TfidfTermsTable
           onClick={() => setExpanded((value) => !value)}
           className="self-start border border-border-strong px-2 py-1 text-xs text-foreground hover:border-accent"
         >
-          {expanded ? "Mostrar menos" : `Mostrar ${hiddenCount} término${hiddenCount === 1 ? "" : "s"} más`}
+          {expanded ? content.showLess : content.showMore(hiddenCount)}
         </button>
       )}
     </div>

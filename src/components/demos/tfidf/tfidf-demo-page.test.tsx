@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import type { Demo } from "@/types/demo";
-import { TFIDF_EXAMPLES } from "@/lib/ml/tfidf-examples";
+import { getTfidfExamples } from "@/lib/ml/tfidf-examples";
 import { TfidfDemoPage } from "./tfidf-demo-page";
+
+const TFIDF_EXAMPLES = getTfidfExamples("es");
 
 const demo: Demo = {
   slug: "tfidf-similitud",

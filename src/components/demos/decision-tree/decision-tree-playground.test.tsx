@@ -9,7 +9,7 @@ function setup(query = "seed=1&pointsPerGroup=20&maxDepth=3&minSamplesSplit=4") 
   const params = parseDecisionTreeParams(new URLSearchParams(query));
   const training = buildDecisionTreeDataset(params);
   window.history.replaceState(null, "", `?${query}`);
-  return render(<DecisionTreePlayground initialParams={params} initialTraining={training} />);
+  return render(<DecisionTreePlayground initialParams={params} initialTraining={training} lang="es" />);
 }
 
 describe("DecisionTreePlayground", () => {

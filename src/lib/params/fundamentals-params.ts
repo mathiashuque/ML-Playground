@@ -4,7 +4,7 @@
  * under/overfitting). Schema version 1.
  */
 import { clamp, strictParseInt } from "@/lib/strict-number";
-import { CONFUSION_PRESETS, DEFAULT_CONFUSION_PRESET_ID } from "@/lib/ml/classification-metrics";
+import { CONFUSION_PRESET_IDS, DEFAULT_CONFUSION_PRESET_ID } from "@/lib/ml/classification-metrics";
 import { MAX_POLYNOMIAL_DEGREE, MIN_POLYNOMIAL_DEGREE } from "@/lib/ml/polynomial-fit";
 
 export const SCHEMA_VERSION = 1;
@@ -56,7 +56,7 @@ export function parseTestPercent(raw: string | null | undefined): number {
 }
 
 export function parseConfusionPreset(raw: string | null | undefined): string {
-  if (raw && CONFUSION_PRESETS.some((preset) => preset.id === raw)) {
+  if (raw && CONFUSION_PRESET_IDS.includes(raw)) {
     return raw;
   }
   return DEFAULT_CONFUSION_PRESET_ID;

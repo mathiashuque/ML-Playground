@@ -1,7 +1,8 @@
 /**
  * URL query parameters for the TF-IDF demo's initial state. Schema version 1.
  */
-import { DEFAULT_EXAMPLE_ID, TFIDF_EXAMPLES, isExampleId, type ExampleId } from "@/lib/ml/tfidf-examples";
+import { DEFAULT_EXAMPLE_ID, getTfidfExamples, isExampleId, type ExampleId } from "@/lib/ml/tfidf-examples";
+import type { Locale } from "@/i18n/config";
 
 export const SCHEMA_VERSION = 1;
 
@@ -24,13 +25,13 @@ export function parseExample(raw: string | null | undefined): ExampleId {
  * `query=` is preserved as-is: an empty query is a valid, meaningful state
  * (see "textos vacíos" handling in `tfidf.ts`), not a missing one.
  */
-export function parseQuery(raw: string | null | undefined, example: ExampleId): string {
-  if (raw === null || raw === undefined) return TFIDF_EXAMPLES[example].query;
+export function parseQuery(raw: string | null | undefined, example: ExampleId, locale: Locale): string {
+  if (raw === null || raw === undefined) return getTfidfExamples(locale)[example].query;
   return raw.slice(0, QUERY_MAX_LENGTH);
 }
 
-export function parseTfidfParams(searchParams: URLSearchParams): TfidfParams {
+export function parseTfidfParams(searchParams: URLSearchParams, locale: Locale): TfidfParams {
   const example = parseExample(searchParams.get("example"));
-  const query = parseQuery(searchParams.get("query"), example);
+  const query = parseQuery(searchParams.get("query"), example, locale);
   return { example, query };
 }

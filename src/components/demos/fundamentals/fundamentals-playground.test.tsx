@@ -9,7 +9,7 @@ function setup(query = "seed=1") {
   const params = parseFundamentalsParams(new URLSearchParams(query));
   const dataset = buildFundamentalsDataset(params);
   window.history.replaceState(null, "", `?${query}`);
-  return render(<FundamentalsPlayground initialParams={params} initialDataset={dataset} />);
+  return render(<FundamentalsPlayground initialParams={params} initialDataset={dataset} lang="es" />);
 }
 
 function metricValue(label: string) {

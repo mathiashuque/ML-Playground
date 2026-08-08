@@ -12,14 +12,18 @@ import {
 } from "@/lib/ml/logistic-regression";
 import type { LabeledPoint2D } from "@/lib/ml/point";
 import { computeDomain } from "@/lib/viz/scale";
+import type { Locale } from "@/i18n/config";
+import { getLogisticRegressionContent } from "./content";
 
 interface LogisticRegressionChartProps {
   points: LabeledPoint2D[];
   model: LogisticModel;
   threshold: number;
+  lang: Locale;
 }
 
-export function LogisticRegressionChart({ points, model, threshold }: LogisticRegressionChartProps) {
+export function LogisticRegressionChart({ points, model, threshold, lang }: LogisticRegressionChartProps) {
+  const content = getLogisticRegressionContent(lang);
   const domainX = computeDomain(points.map((point) => point.x));
   const domainY = computeDomain(points.map((point) => point.y));
   const segment = decisionBoundarySegment(
@@ -33,15 +37,19 @@ export function LogisticRegressionChart({ points, model, threshold }: LogisticRe
 
   const summary =
     points.length === 0
-      ? "Sin puntos de entrenamiento todavía."
+      ? content.chartSummaryEmpty
       : segment
-        ? `${points.length} puntos de entrenamiento en 2 clases. La frontera lineal clasifica correctamente ${points.length - misclassified.size} de ${points.length} puntos con el umbral actual (${formatNumber(threshold, 2)}).`
-        : `${points.length} puntos de entrenamiento. El modelo todavía no define una frontera lineal (pesos en cero o degenerados).`;
+        ? content.chartSummaryWithBoundary(
+            points.length,
+            points.length - misclassified.size,
+            formatNumber(threshold, 2),
+          )
+        : content.chartSummaryNoBoundary(points.length);
 
   return (
     <div className="flex flex-col gap-3">
       <ChartFrame
-        title="Puntos de entrenamiento y frontera de decisión lineal"
+        title={content.chartTitle}
         summary={summary}
         domainX={domainX}
         domainY={domainY}
@@ -89,15 +97,12 @@ export function LogisticRegressionChart({ points, model, threshold }: LogisticRe
             (label): LegendItem => ({
               color: getClassStyle(label).color,
               shape: getClassStyle(label).shape,
-              label: `Clase ${label}`,
+              label: content.classLabel(label),
             }),
           ),
         ]}
       />
-      <p className="text-xs text-muted-foreground">
-        La línea sólida es la frontera de decisión (<code>w·x + b = 0</code>). Los puntos con un
-        anillo rojo están mal clasificados con el modelo y el umbral actuales.
-      </p>
+      <p className="text-xs text-muted-foreground">{content.chartCaption}</p>
     </div>
   );
 }

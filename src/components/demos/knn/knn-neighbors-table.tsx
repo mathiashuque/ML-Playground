@@ -3,10 +3,13 @@
 import { formatNumber } from "@/lib/ml/format";
 import { getClassStyle } from "@/lib/ml/palette";
 import type { Neighbor } from "@/lib/ml/knn";
+import type { Locale } from "@/i18n/config";
+import { getKnnContent } from "./content";
 
 interface KnnNeighborsTableProps {
   neighbors: Neighbor[];
   predictedLabel: number;
+  lang: Locale;
 }
 
 /**
@@ -16,30 +19,28 @@ interface KnnNeighborsTableProps {
  * contract `classify` guarantees), so this table renders that order as-is
  * rather than re-sorting.
  */
-export function KnnNeighborsTable({ neighbors, predictedLabel }: KnnNeighborsTableProps) {
+export function KnnNeighborsTable({ neighbors, predictedLabel, lang }: KnnNeighborsTableProps) {
+  const content = getKnnContent(lang);
   return (
     <div className="max-h-64 overflow-y-auto border border-border">
       <table className="w-full text-left text-sm">
-        <caption className="sr-only">
-          Vecinos más cercanos ordenados por distancia ascendente, con su clase y si su voto coincide con la
-          predicción final.
-        </caption>
+        <caption className="sr-only">{content.neighborsTableCaption}</caption>
         <thead className="sticky top-0 bg-surface-raised">
           <tr>
             <th scope="col" className="px-3 py-2 font-mono text-xs uppercase text-muted-foreground">
-              #
+              {content.columnHeaders.rank}
             </th>
             <th scope="col" className="px-3 py-2 font-mono text-xs uppercase text-muted-foreground">
-              x
+              {content.columnHeaders.x}
             </th>
             <th scope="col" className="px-3 py-2 font-mono text-xs uppercase text-muted-foreground">
-              y
+              {content.columnHeaders.y}
             </th>
             <th scope="col" className="px-3 py-2 font-mono text-xs uppercase text-muted-foreground">
-              Clase
+              {content.columnHeaders.class}
             </th>
             <th scope="col" className="px-3 py-2 font-mono text-xs uppercase text-muted-foreground">
-              Distancia
+              {content.columnHeaders.distance}
             </th>
           </tr>
         </thead>
@@ -47,7 +48,7 @@ export function KnnNeighborsTable({ neighbors, predictedLabel }: KnnNeighborsTab
           {neighbors.length === 0 ? (
             <tr>
               <td colSpan={5} className="px-3 py-3 text-center text-xs text-muted-foreground">
-                Sin vecinos: el dataset de entrenamiento está vacío.
+                {content.noNeighborsMessage}
               </td>
             </tr>
           ) : (
@@ -69,7 +70,7 @@ export function KnnNeighborsTable({ neighbors, predictedLabel }: KnnNeighborsTab
                         className="inline-block h-2.5 w-2.5 rounded-full"
                         style={{ backgroundColor: style.color }}
                       />
-                      Clase {neighbor.point.label}
+                      {content.classLabel(neighbor.point.label)}
                     </span>
                   </td>
                   <td className="px-3 py-1.5 font-mono text-xs">{formatNumber(neighbor.distance, 3)}</td>

@@ -4,7 +4,7 @@ import { LossChart } from "./loss-chart";
 
 describe("LossChart", () => {
   it("never renders negative iteration or MSE ticks", () => {
-    render(<LossChart lossHistory={[65.0859, 4.0895]} />);
+    render(<LossChart lossHistory={[65.0859, 4.0895]} lang="es" />);
 
     const chart = screen.getByRole("img", {
       name: "Evolución de la pérdida (MSE) por iteración",

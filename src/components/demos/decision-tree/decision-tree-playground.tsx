@@ -51,9 +51,11 @@ import {
   type DecisionTreeParams,
 } from "@/lib/params/decision-tree-params";
 import { clamp } from "@/lib/strict-number";
+import type { Locale } from "@/i18n/config";
 import { DecisionTreeChart } from "./decision-tree-chart";
 import { DecisionTreeDiagram } from "./decision-tree-diagram";
 import { DecisionTreeEnsembleChart } from "./decision-tree-ensemble-chart";
+import { getDecisionTreeContent } from "./content";
 
 /**
  * Ensemble boundary grid resolution. Fixed rather than user-controlled (the
@@ -79,128 +81,123 @@ interface EducationalCase {
   params: DecisionTreeParams;
 }
 
-const EDUCATIONAL_CASES: EducationalCase[] = [
-  {
-    label: "Profundidad insuficiente (underfitting)",
-    description:
-      "Con un solo nivel el árbol no alcanza a separar las tres clases: al menos dos quedan mezcladas en la misma hoja.",
-    params: {
-      seed: 42,
-      preset: "blobs",
-      pointsPerGroup: 40,
-      spread: 2.2,
-      maxDepth: 1,
-      minSamplesSplit: 2,
-      queryX: 0,
-      queryY: 0,
-      compare: false,
-      ensemble: false,
-      ensembleSeed: DEFAULT_ENSEMBLE_SEED,
-      nTrees: DEFAULT_N_TREES,
+function buildEducationalCases(content: ReturnType<typeof getDecisionTreeContent>): EducationalCase[] {
+  const { educationalCases: cases } = content;
+  return [
+    {
+      ...cases.insufficientDepth,
+      params: {
+        seed: 42,
+        preset: "blobs",
+        pointsPerGroup: 40,
+        spread: 2.2,
+        maxDepth: 1,
+        minSamplesSplit: 2,
+        queryX: 0,
+        queryY: 0,
+        compare: false,
+        ensemble: false,
+        ensembleSeed: DEFAULT_ENSEMBLE_SEED,
+        nTrees: DEFAULT_N_TREES,
+      },
     },
-  },
-  {
-    label: "Profundidad razonable",
-    description: "El mismo dataset con una profundidad moderada: separa las clases sin fragmentarse en regiones diminutas.",
-    params: {
-      seed: 42,
-      preset: "blobs",
-      pointsPerGroup: 40,
-      spread: 2.2,
-      maxDepth: 3,
-      minSamplesSplit: 4,
-      queryX: 0,
-      queryY: 0,
-      compare: false,
-      ensemble: false,
-      ensembleSeed: DEFAULT_ENSEMBLE_SEED,
-      nTrees: DEFAULT_N_TREES,
+    {
+      ...cases.reasonableDepth,
+      params: {
+        seed: 42,
+        preset: "blobs",
+        pointsPerGroup: 40,
+        spread: 2.2,
+        maxDepth: 3,
+        minSamplesSplit: 4,
+        queryX: 0,
+        queryY: 0,
+        compare: false,
+        ensemble: false,
+        ensembleSeed: DEFAULT_ENSEMBLE_SEED,
+        nTrees: DEFAULT_N_TREES,
+      },
     },
-  },
-  {
-    label: "Profundidad excesiva (overfitting)",
-    description:
-      "Mismo dataset con la profundidad máxima: la precisión de entrenamiento sube, pero el árbol memoriza puntos individuales en vez de aprender estructura real.",
-    params: {
-      seed: 42,
-      preset: "blobs",
-      pointsPerGroup: 40,
-      spread: 2.2,
-      maxDepth: MAX_TREE_DEPTH,
-      minSamplesSplit: 2,
-      queryX: 0,
-      queryY: 0,
-      compare: false,
-      ensemble: false,
-      ensembleSeed: DEFAULT_ENSEMBLE_SEED,
-      nTrees: DEFAULT_N_TREES,
+    {
+      ...cases.excessiveDepth,
+      params: {
+        seed: 42,
+        preset: "blobs",
+        pointsPerGroup: 40,
+        spread: 2.2,
+        maxDepth: MAX_TREE_DEPTH,
+        minSamplesSplit: 2,
+        queryX: 0,
+        queryY: 0,
+        compare: false,
+        ensemble: false,
+        ensembleSeed: DEFAULT_ENSEMBLE_SEED,
+        nTrees: DEFAULT_N_TREES,
+      },
     },
-  },
-  {
-    label: "Círculos concéntricos",
-    description:
-      "Un árbol solo corta con líneas horizontales y verticales: aproximar una frontera circular exige muchos escalones pequeños, a diferencia de la frontera local de KNN.",
-    params: {
-      seed: 42,
-      preset: "circles",
-      pointsPerGroup: 40,
-      spread: 0.6,
-      maxDepth: 6,
-      minSamplesSplit: 4,
-      queryX: 0,
-      queryY: 0,
-      compare: false,
-      ensemble: false,
-      ensembleSeed: DEFAULT_ENSEMBLE_SEED,
-      nTrees: DEFAULT_N_TREES,
+    {
+      ...cases.concentricCircles,
+      params: {
+        seed: 42,
+        preset: "circles",
+        pointsPerGroup: 40,
+        spread: 0.6,
+        maxDepth: 6,
+        minSamplesSplit: 4,
+        queryX: 0,
+        queryY: 0,
+        compare: false,
+        ensemble: false,
+        ensembleSeed: DEFAULT_ENSEMBLE_SEED,
+        nTrees: DEFAULT_N_TREES,
+      },
     },
-  },
-  {
-    label: "Inestabilidad ante un cambio pequeño",
-    description:
-      "Con esta profundidad, prueba el botón «Nueva seed»: el mismo problema produce una estructura de árbol completamente distinta. Es la alta varianza de los árboles profundos.",
-    params: {
-      seed: 7,
-      preset: "blobs",
-      pointsPerGroup: 40,
-      spread: 1.4,
-      maxDepth: 8,
-      minSamplesSplit: 2,
-      queryX: 0,
-      queryY: 0,
-      compare: false,
-      ensemble: false,
-      ensembleSeed: DEFAULT_ENSEMBLE_SEED,
-      nTrees: DEFAULT_N_TREES,
+    {
+      ...cases.smallChangeInstability,
+      params: {
+        seed: 7,
+        preset: "blobs",
+        pointsPerGroup: 40,
+        spread: 1.4,
+        maxDepth: 8,
+        minSamplesSplit: 2,
+        queryX: 0,
+        queryY: 0,
+        compare: false,
+        ensemble: false,
+        ensembleSeed: DEFAULT_ENSEMBLE_SEED,
+        nTrees: DEFAULT_N_TREES,
+      },
     },
-  },
-  {
-    label: "Bagging reduce la varianza",
-    description:
-      "Mismo dataset inestable que el caso anterior, pero con el ensamble activado: compara los dos árboles bootstrap individuales (muy distintos entre sí) contra la frontera del ensamble, mucho más estable.",
-    params: {
-      seed: 7,
-      preset: "blobs",
-      pointsPerGroup: 40,
-      spread: 1.4,
-      maxDepth: 8,
-      minSamplesSplit: 2,
-      queryX: 0,
-      queryY: 0,
-      compare: false,
-      ensemble: true,
-      ensembleSeed: 1,
-      nTrees: 11,
+    {
+      ...cases.baggingReducesVariance,
+      params: {
+        seed: 7,
+        preset: "blobs",
+        pointsPerGroup: 40,
+        spread: 1.4,
+        maxDepth: 8,
+        minSamplesSplit: 2,
+        queryX: 0,
+        queryY: 0,
+        compare: false,
+        ensemble: true,
+        ensembleSeed: 1,
+        nTrees: 11,
+      },
     },
-  },
-];
+  ];
+}
 
 interface DecisionTreePlaygroundProps {
   initialParams: DecisionTreeParams;
   initialTraining: LabeledPoint2D[];
+  lang: Locale;
 }
 
-export function DecisionTreePlayground({ initialParams, initialTraining }: DecisionTreePlaygroundProps) {
+export function DecisionTreePlayground({ initialParams, initialTraining, lang }: DecisionTreePlaygroundProps) {
+  const content = getDecisionTreeContent(lang);
+  const EDUCATIONAL_CASES = useMemo(() => buildEducationalCases(content), [content]);
   const [params, setParams] = useState(initialParams);
   const [training, setTraining] = useState<LabeledPoint2D[]>(initialTraining);
   const [announcement, setAnnouncement] = useState("");
@@ -216,7 +213,7 @@ export function DecisionTreePlayground({ initialParams, initialTraining }: Decis
 
     const datasetKeys: (keyof DecisionTreeParams)[] = ["seed", "preset", "pointsPerGroup", "spread"];
     if (datasetKeys.some((key) => key in patch)) {
-      regenerate(next, message ?? "Dataset regenerado.");
+      regenerate(next, message ?? content.datasetRegeneratedAnnouncement);
     }
   }
 
@@ -227,11 +224,11 @@ export function DecisionTreePlayground({ initialParams, initialTraining }: Decis
 
   function handleResetQuery() {
     handleParamChange({ queryX: DEFAULT_QUERY_X, queryY: DEFAULT_QUERY_Y });
-    setAnnouncement("Punto de consulta restablecido.");
+    setAnnouncement(content.queryResetAnnouncement);
   }
 
   function applyEducationalCase(educationalCase: EducationalCase) {
-    handleParamChange(educationalCase.params, `Configuración de ejemplo aplicada: ${educationalCase.label}.`);
+    handleParamChange(educationalCase.params, content.educationalCaseAppliedAnnouncement(educationalCase.label));
   }
 
   const query = useMemo(() => ({ x: params.queryX, y: params.queryY }), [params.queryX, params.queryY]);
@@ -354,75 +351,74 @@ export function DecisionTreePlayground({ initialParams, initialTraining }: Decis
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]">
       <div className="flex flex-col gap-6">
         <DecisionTreeChart
+          title={content.chartTitleDefault}
           training={training}
           query={query}
           regions={regions}
           queryLeaf={prediction.leaf}
           predictedLabel={prediction.predictedLabel}
+          lang={lang}
         />
 
         <MetricsPanel
-          title="Resultado de la clasificación"
+          title={content.classificationResultTitle}
           metrics={[
-            { label: "Predicción", value: `Clase ${prediction.predictedLabel}` },
+            { label: content.metricLabels.prediction, value: content.predictionValue(prediction.predictedLabel) },
             {
-              label: "Profundidad usada",
+              label: content.metricLabels.depthUsed,
               value: `${treeDepth(tree)} / ${params.maxDepth}`,
-              description: "Puede ser menor que la profundidad máxima si el árbol ya separó todo antes.",
+              description: content.depthUsedDescription,
             },
-            { label: "Hojas", value: String(countLeaves(tree)) },
+            { label: content.metricLabels.leaves, value: String(countLeaves(tree)) },
             {
-              label: "Precisión de entrenamiento",
+              label: content.metricLabels.trainingAccuracy,
               value: formatPercent(trainingAccuracy, 0),
-              description: "Sobre los mismos puntos usados para construir el árbol: no mide generalización.",
+              description: content.trainingAccuracyDescription,
             },
           ]}
         />
 
         <div>
           <h3 className="mb-2 font-mono text-xs uppercase tracking-wide text-muted-foreground">
-            Estructura del árbol
+            {content.treeStructureHeading}
           </h3>
-          <p className="mb-3 text-xs text-muted-foreground">
-            Los nodos resaltados en acento son el camino que sigue el punto de consulta, de raíz a hoja.
-          </p>
-          <DecisionTreeDiagram tree={tree} path={prediction.path} />
+          <p className="mb-3 text-xs text-muted-foreground">{content.treeStructureBody}</p>
+          <DecisionTreeDiagram tree={tree} path={prediction.path} lang={lang} />
         </div>
 
         {params.compare && shallowTree && deepTree && (
           <div>
             <h3 className="mb-2 font-mono text-xs uppercase tracking-wide text-muted-foreground">
-              Comparación: árbol limitado vs. árbol profundo
+              {content.compareHeading}
             </h3>
-            <p className="mb-3 text-xs text-muted-foreground">
-              Mismo dataset, misma <code>minSamplesSplit</code> mínima; solo cambia <code>maxDepth</code>. Una
-              precisión de entrenamiento más alta en el árbol profundo no implica que generalice mejor.
-            </p>
+            <p className="mb-3 text-xs text-muted-foreground">{content.compareBody}</p>
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               <div>
                 <DecisionTreeChart
-                  title={`Árbol limitado (profundidad ${COMPARE_SHALLOW_DEPTH})`}
+                  title={content.limitedTreeTitle(COMPARE_SHALLOW_DEPTH)}
                   training={training}
                   query={query}
                   regions={shallowRegions}
                   queryLeaf={predict(shallowTree, query).leaf}
                   predictedLabel={predict(shallowTree, query).predictedLabel}
+                  lang={lang}
                 />
                 <p className="mt-2 text-xs text-muted-foreground">
-                  Precisión de entrenamiento: {formatPercent(evaluateAccuracy(shallowTree, training), 0)}
+                  {content.trainingAccuracyLabel(formatPercent(evaluateAccuracy(shallowTree, training), 0))}
                 </p>
               </div>
               <div>
                 <DecisionTreeChart
-                  title={`Árbol profundo (profundidad ${COMPARE_DEEP_DEPTH})`}
+                  title={content.deepTreeTitle(COMPARE_DEEP_DEPTH)}
                   training={training}
                   query={query}
                   regions={deepRegions}
                   queryLeaf={predict(deepTree, query).leaf}
                   predictedLabel={predict(deepTree, query).predictedLabel}
+                  lang={lang}
                 />
                 <p className="mt-2 text-xs text-muted-foreground">
-                  Precisión de entrenamiento: {formatPercent(evaluateAccuracy(deepTree, training), 0)}
+                  {content.trainingAccuracyLabel(formatPercent(evaluateAccuracy(deepTree, training), 0))}
                 </p>
               </div>
             </div>
@@ -432,57 +428,51 @@ export function DecisionTreePlayground({ initialParams, initialTraining }: Decis
         {params.ensemble && bootstrapTreeA && bootstrapTreeB && ensemble && ensemblePrediction && (
           <div>
             <h3 className="mb-2 font-mono text-xs uppercase tracking-wide text-muted-foreground">
-              Ensamble (bagging): varianza de un árbol vs. voto mayoritario
+              {content.ensembleHeading}
             </h3>
-            <p className="mb-3 text-xs text-muted-foreground">
-              Los dos primeros paneles son árboles individuales, cada uno entrenado sobre su propia{" "}
-              <strong>muestra bootstrap</strong> (misma cantidad de puntos que el dataset, elegidos al azar con
-              reemplazo) del mismo dataset y con la misma <code>maxDepth</code>/<code>minSamplesSplit</code>{" "}
-              actuales — no cambia nada más que qué puntos vio cada árbol. El tercer panel promedia el voto de{" "}
-              {params.nTrees} árboles así. Compara cuánto cambia la frontera entre los dos árboles individuales
-              contra cuánto cambia el ensamble si mueves la <em>seed de bootstrap</em>.
-            </p>
+            <p className="mb-3 text-xs text-muted-foreground">{content.ensembleBody(params.nTrees)}</p>
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
               <div>
                 <DecisionTreeChart
-                  title={`Árbol individual (bootstrap, seed ${params.ensembleSeed})`}
+                  title={content.individualTreeTitle(params.ensembleSeed)}
                   training={bootstrapSampleA}
                   query={query}
                   regions={bootstrapRegionsA}
                   queryLeaf={predict(bootstrapTreeA, query).leaf}
                   predictedLabel={predict(bootstrapTreeA, query).predictedLabel}
+                  lang={lang}
                 />
                 <p className="mt-2 text-xs text-muted-foreground">
-                  Precisión sobre el dataset completo (no solo su muestra bootstrap):{" "}
-                  {formatPercent(evaluateAccuracy(bootstrapTreeA, training), 0)}
+                  {content.fullDatasetAccuracyLabel(formatPercent(evaluateAccuracy(bootstrapTreeA, training), 0))}
                 </p>
               </div>
               <div>
                 <DecisionTreeChart
-                  title={`Árbol individual (bootstrap, seed ${secondBootstrapSeed(params.ensembleSeed)})`}
+                  title={content.individualTreeTitle(secondBootstrapSeed(params.ensembleSeed))}
                   training={bootstrapSampleB}
                   query={query}
                   regions={bootstrapRegionsB}
                   queryLeaf={predict(bootstrapTreeB, query).leaf}
                   predictedLabel={predict(bootstrapTreeB, query).predictedLabel}
+                  lang={lang}
                 />
                 <p className="mt-2 text-xs text-muted-foreground">
-                  Precisión sobre el dataset completo (no solo su muestra bootstrap):{" "}
-                  {formatPercent(evaluateAccuracy(bootstrapTreeB, training), 0)}
+                  {content.fullDatasetAccuracyLabel(formatPercent(evaluateAccuracy(bootstrapTreeB, training), 0))}
                 </p>
               </div>
               <div>
                 <DecisionTreeEnsembleChart
-                  title={`Ensamble (${params.nTrees} árboles)`}
+                  title={content.ensembleTreeTitle(params.nTrees)}
                   training={training}
                   query={query}
                   boundaryCells={ensembleBoundary}
                   boundaryResolution={Math.min(ENSEMBLE_BOUNDARY_RESOLUTION, MAX_ENSEMBLE_BOUNDARY_RESOLUTION)}
                   predictedLabel={ensemblePrediction.predictedLabel}
                   nTrees={params.nTrees}
+                  lang={lang}
                 />
                 <p className="mt-2 text-xs text-muted-foreground">
-                  Precisión de entrenamiento del ensamble: {formatPercent(ensembleAccuracy, 0)}
+                  {content.ensembleTrainingAccuracyLabel(formatPercent(ensembleAccuracy, 0))}
                 </p>
               </div>
             </div>
@@ -493,16 +483,14 @@ export function DecisionTreePlayground({ initialParams, initialTraining }: Decis
       <div className="flex flex-col gap-6 border border-border bg-surface p-5">
         <div>
           <h3 className="font-mono text-xs uppercase tracking-wide text-muted-foreground">
-            Generación del dataset
+            {content.datasetGenerationTitle}
           </h3>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Cambiar estos controles genera un dataset sintético nuevo y reconstruye el árbol.
-          </p>
+          <p className="mt-1 text-xs text-muted-foreground">{content.datasetGenerationBody}</p>
         </div>
 
         <NumberField
-          label="Seed"
-          description="Semilla del generador determinista."
+          label={content.seedLabel}
+          description={content.seedDescription}
           value={params.seed}
           min={SEED_MIN}
           max={SEED_MAX}
@@ -512,7 +500,7 @@ export function DecisionTreePlayground({ initialParams, initialTraining }: Decis
 
         <div className="flex flex-col gap-1.5">
           <label htmlFor="decision-tree-preset" className="text-sm font-medium text-foreground">
-            Dataset
+            {content.datasetLabel}
           </label>
           <select
             id="decision-tree-preset"
@@ -520,13 +508,13 @@ export function DecisionTreePlayground({ initialParams, initialTraining }: Decis
             onChange={(event) => handleParamChange({ preset: event.target.value as DatasetPreset })}
             className="border border-border-strong bg-surface px-3 py-2 text-sm text-foreground"
           >
-            <option value="blobs">Blobs (3 clases)</option>
-            <option value="circles">Círculos concéntricos (2 clases)</option>
+            <option value="blobs">{content.datasetOptions.blobs}</option>
+            <option value="circles">{content.datasetOptions.circles}</option>
           </select>
         </div>
 
         <SliderControl
-          label="Puntos por grupo"
+          label={content.pointsPerGroupLabel}
           value={params.pointsPerGroup}
           min={POINTS_PER_GROUP_MIN}
           max={POINTS_PER_GROUP_MAX}
@@ -535,8 +523,8 @@ export function DecisionTreePlayground({ initialParams, initialTraining }: Decis
         />
 
         <SliderControl
-          label="Dispersión"
-          description="Desviación estándar del ruido gaussiano de cada grupo."
+          label={content.spreadLabel}
+          description={content.spreadDescription}
           value={params.spread}
           min={SPREAD_MIN}
           max={SPREAD_MAX}
@@ -551,17 +539,17 @@ export function DecisionTreePlayground({ initialParams, initialTraining }: Decis
             onClick={handleNewSeed}
             className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent"
           >
-            Nueva seed
+            {content.newSeedButton}
           </button>
         </div>
 
         <div className="border-t border-border pt-4">
           <h3 className="mb-2 font-mono text-xs uppercase tracking-wide text-muted-foreground">
-            Hiperparámetros del árbol
+            {content.treeHyperparametersHeading}
           </h3>
           <SliderControl
-            label="Profundidad máxima"
-            description="Cuántos niveles de divisiones puede tener el árbol como máximo."
+            label={content.maxDepthLabel}
+            description={content.maxDepthDescription}
             value={params.maxDepth}
             min={MAX_DEPTH_MIN}
             max={MAX_DEPTH_MAX}
@@ -570,8 +558,8 @@ export function DecisionTreePlayground({ initialParams, initialTraining }: Decis
           />
 
           <SliderControl
-            label="Mínimo de muestras para dividir"
-            description="Un nodo con menos puntos que este mínimo se vuelve hoja aunque sea impuro."
+            label={content.minSamplesSplitLabel}
+            description={content.minSamplesSplitDescription}
             value={params.minSamplesSplit}
             min={MIN_SAMPLES_SPLIT_MIN}
             max={MIN_SAMPLES_SPLIT_MAX}
@@ -586,18 +574,15 @@ export function DecisionTreePlayground({ initialParams, initialTraining }: Decis
               onChange={(event) => handleParamChange({ compare: event.target.checked })}
               className="h-4 w-4 border-border-strong"
             />
-            Comparar árbol limitado vs. árbol profundo
+            {content.compareCheckboxLabel}
           </label>
         </div>
 
         <div className="border-t border-border pt-4">
           <h3 className="mb-2 font-mono text-xs uppercase tracking-wide text-muted-foreground">
-            Ensamble (bagging)
+            {content.baggingHeading}
           </h3>
-          <p className="mb-3 text-xs text-muted-foreground">
-            Construye varios árboles sobre muestras bootstrap del mismo dataset y combina sus predicciones por
-            voto mayoritario.
-          </p>
+          <p className="mb-3 text-xs text-muted-foreground">{content.baggingBody}</p>
 
           <label className="mb-3 flex items-center gap-2 text-sm text-foreground">
             <input
@@ -606,14 +591,14 @@ export function DecisionTreePlayground({ initialParams, initialTraining }: Decis
               onChange={(event) => handleParamChange({ ensemble: event.target.checked })}
               className="h-4 w-4 border-border-strong"
             />
-            Mostrar ensamble
+            {content.showEnsembleCheckboxLabel}
           </label>
 
           {params.ensemble && (
             <>
               <SliderControl
-                label="Número de árboles"
-                description="Cuántos árboles bootstrap se combinan por voto mayoritario."
+                label={content.nTreesLabel}
+                description={content.nTreesDescription}
                 value={params.nTrees}
                 min={N_TREES_SLIDER_MIN}
                 max={N_TREES_SLIDER_MAX}
@@ -622,8 +607,8 @@ export function DecisionTreePlayground({ initialParams, initialTraining }: Decis
               />
 
               <NumberField
-                label="Seed de bootstrap"
-                description="Semilla que controla el remuestreo con reemplazo de cada árbol del ensamble."
+                label={content.bootstrapSeedLabel}
+                description={content.bootstrapSeedDescription}
                 value={params.ensembleSeed}
                 min={ENSEMBLE_SEED_MIN}
                 max={ENSEMBLE_SEED_MAX}
@@ -638,11 +623,11 @@ export function DecisionTreePlayground({ initialParams, initialTraining }: Decis
 
         <div className="border-t border-border pt-4">
           <h3 className="mb-2 font-mono text-xs uppercase tracking-wide text-muted-foreground">
-            Punto de consulta
+            {content.queryPointHeading}
           </h3>
           <div className="flex gap-3">
             <NumberField
-              label="x"
+              label={content.xLabel}
               value={params.queryX}
               min={QUERY_MIN}
               max={QUERY_MAX}
@@ -650,7 +635,7 @@ export function DecisionTreePlayground({ initialParams, initialTraining }: Decis
               onChange={(value) => handleParamChange({ queryX: clamp(value, QUERY_MIN, QUERY_MAX) })}
             />
             <NumberField
-              label="y"
+              label={content.yLabel}
               value={params.queryY}
               min={QUERY_MIN}
               max={QUERY_MAX}
@@ -663,13 +648,13 @@ export function DecisionTreePlayground({ initialParams, initialTraining }: Decis
             onClick={handleResetQuery}
             className="mt-3 border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent"
           >
-            Restablecer punto de consulta
+            {content.resetQueryButton}
           </button>
         </div>
 
         <div className="border-t border-border pt-4">
           <h3 className="mb-2 font-mono text-xs uppercase tracking-wide text-muted-foreground">
-            Casos educativos
+            {content.educationalCasesHeading}
           </h3>
           <ul className="flex flex-col gap-2">
             {EDUCATIONAL_CASES.map((educationalCase) => (

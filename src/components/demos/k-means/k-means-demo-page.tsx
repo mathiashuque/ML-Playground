@@ -11,6 +11,7 @@ import { parseKMeansParams } from "@/lib/params/k-means-params";
 import { buildKMeansDataset } from "@/lib/ml/k-means-dataset";
 import { KMeansPlayground } from "./k-means-playground";
 import { RelatedConceptsList } from "@/components/demos/related-concepts-list";
+import { getKMeansContent } from "./content";
 
 export function KMeansDemoPage({
   demo,
@@ -22,6 +23,7 @@ export function KMeansDemoPage({
   lang: Locale;
 }) {
   const dictionary = getDictionary(lang);
+  const content = getKMeansContent(lang);
   const initialParams = parseKMeansParams(searchParams);
   const initialTraining = buildKMeansDataset(initialParams);
 
@@ -32,86 +34,64 @@ export function KMeansDemoPage({
       dictionary={dictionary}
       description={
         <Fragment>
-        <AlgorithmSummary
-          what="Reparte un conjunto de puntos en k grupos, buscando que los puntos de cada grupo queden lo más cerca posible entre sí."
-          useCase="Descubrir estructura o segmentos en datos sin etiquetas (clientes, documentos, imágenes) cuando no se sabe de antemano a qué grupo pertenece cada elemento."
-        />
-        <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
-          Agrupa puntos en <code>k</code> clusters alternando asignación y actualización de centroides.
-          Dataset <strong>sintético</strong>; el algoritmo solo ve coordenadas, nunca las etiquetas originales.
-        </p>
+        <AlgorithmSummary what={content.algorithmSummary.what} useCase={content.algorithmSummary.useCase} />
+        <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">{content.intro}</p>
 
-        <TopicSection index={1} title="Asignación, actualización e inercia">
+        <TopicSection index={1} title={content.section1Title}>
           <ConceptGrid>
             <ConceptCard
               term={
                 <span className="flex items-center gap-1.5">
-                  Asignación
+                  {content.assignment.term}
                   <HelpTooltip
-                    label="Por qué puede quedar un cluster vacío"
-                    text="Si ningún punto queda más cerca de un centroide que de los demás, ese cluster se queda sin puntos y la media no está definida. Esta demo resuelve ese caso explícitamente: reubica el centroide vacío en el punto peor representado por su propio centroide, en vez de dividir por cero."
+                    label={content.assignmentTooltipLabel}
+                    text={content.assignmentTooltipText}
                   />
                 </span>
               }
             >
-              Cada punto se une al centroide más cercano por distancia euclídea.
+              {content.assignment.body}
             </ConceptCard>
-            <ConceptCard term="Actualización">
-              Cada centroide se mueve al promedio de los puntos que le tocaron. Esto es Lloyd&apos;s algorithm.
-            </ConceptCard>
+            <ConceptCard term={content.update.term}>{content.update.body}</ConceptCard>
             <ConceptCard
               term={
                 <span className="flex items-center gap-1.5">
-                  Inercia
-                  <HelpTooltip
-                    label="Convergencia no es óptimo global"
-                    text="Que ningún centroide se siga moviendo solo significa que el algoritmo llegó a un mínimo local para esta inicialización concreta. Otra inicialización puede converger a una partición distinta — nunca hay garantía de encontrar la mejor partición posible."
-                  />
+                  {content.inertia.term}
+                  <HelpTooltip label={content.inertiaTooltipLabel} text={content.inertiaTooltipText} />
                 </span>
               }
-              formula="Σ ‖punto − su centroide‖²"
+              formula={content.inertia.formula}
             >
-              Mide qué tan compactos son los clusters. Nunca sube de una asignación a la siguiente.
+              {content.inertia.body}
             </ConceptCard>
-            <ConceptCard term="Elegir k">
-              Es una decisión externa: el «Método del codo» barre <code>k</code> comparando inercia.
-            </ConceptCard>
+            <ConceptCard term={content.choosingK.term}>{content.choosingK.body}</ConceptCard>
           </ConceptGrid>
         </TopicSection>
 
-        <TopicSection index={2} title="Qué muestra el gráfico">
+        <TopicSection index={2} title={content.section2Title}>
           <ConceptGrid>
-            <ConceptCard term="Fase / iteración">
-              En qué punto de la alternancia asignación-actualización está la ejecución, y cuántas ya
-              ocurrieron.
-            </ConceptCard>
-            <ConceptCard term="Centroides">
-              Marcados más grandes, con anillo y número (<code>C0</code>, <code>C1</code>...). La línea
-              discontinua muestra su último desplazamiento.
-            </ConceptCard>
+            <ConceptCard term={content.phaseIteration.term}>{content.phaseIteration.body}</ConceptCard>
+            <ConceptCard term={content.centroids.term}>{content.centroids.body}</ConceptCard>
           </ConceptGrid>
         </TopicSection>
 
-        <TopicSection index={3} title="Ventajas y límites">
+        <TopicSection index={3} title={content.section3Title}>
           <ConceptGrid>
-            <ConceptCard term="Simple y rápido" formula="O(k · n) por iteración">
-              Cada punto pertenece a un solo cluster. Funciona bien con grupos esféricos de tamaño similar.
+            <ConceptCard term={content.simpleAndFast.term} formula={content.simpleAndFast.formula}>
+              {content.simpleAndFast.body}
             </ConceptCard>
-            <ConceptCard term="Solo regiones convexas">
-              No separa estructuras como anillos concéntricos — ver caso «Mala correspondencia».
+            <ConceptCard term={content.onlyConvexRegions.term}>{content.onlyConvexRegions.body}</ConceptCard>
+            <ConceptCard term={content.sensitiveToOutliers.term}>
+              {content.sensitiveToOutliers.body}
             </ConceptCard>
-            <ConceptCard term="Sensible a outliers">
-              La media se ve arrastrada por valores extremos — ver caso «Sensibilidad a outliers».
-            </ConceptCard>
-            <ConceptCard term="Sensible a la inicialización">
-              El mismo dataset puede converger distinto según la seed. <code>k-means++</code> reduce el
-              riesgo, sin eliminarlo.
-            </ConceptCard>
+            <ConceptCard term={content.sensitiveToInit.term}>{content.sensitiveToInit.body}</ConceptCard>
           </ConceptGrid>
         </TopicSection>
         </Fragment>
       }
-      playground={<KMeansPlayground initialParams={initialParams} initialTraining={initialTraining} />}
+      playground={
+        <KMeansPlayground initialParams={initialParams} initialTraining={initialTraining} lang={lang} />
+      }
       relatedConcepts={
         <RelatedConceptsList concepts={demo.relatedConcepts} lang={lang} />
       }
@@ -124,7 +104,7 @@ export function KMeansDemoPage({
               target="_blank"
               rel="noopener noreferrer"
             >
-              K-means clustering — Wikipedia
+              {content.wikipediaLink}
             </a>
           </li>
           <li>
@@ -134,7 +114,7 @@ export function KMeansDemoPage({
               target="_blank"
               rel="noopener noreferrer"
             >
-              scikit-learn — K-Means user guide
+              {content.scikitLearnLink}
             </a>
           </li>
         </ul>

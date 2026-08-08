@@ -8,6 +8,8 @@ import { getClassStyle } from "@/lib/ml/palette";
 import type { LeafRegion, TreeNode } from "@/lib/ml/decision-tree";
 import type { LabeledPoint2D, Point2D } from "@/lib/ml/point";
 import { computeDomain } from "@/lib/viz/scale";
+import type { Locale } from "@/i18n/config";
+import { getDecisionTreeContent } from "./content";
 
 interface DecisionTreeChartProps {
   title?: string;
@@ -16,6 +18,7 @@ interface DecisionTreeChartProps {
   regions: LeafRegion[];
   queryLeaf: TreeNode | null;
   predictedLabel: number;
+  lang: Locale;
 }
 
 const QUERY_COLOR = "var(--signal)";
@@ -27,28 +30,35 @@ const QUERY_COLOR = "var(--signal)";
  * where CART cut the space, so no separate "split line" layer is needed.
  */
 export function DecisionTreeChart({
-  title = "Puntos de entrenamiento y regiones del árbol",
+  title,
   training,
   query,
   regions,
   queryLeaf,
   predictedLabel,
+  lang,
 }: DecisionTreeChartProps) {
+  const content = getDecisionTreeContent(lang);
+  const resolvedTitle = title ?? content.chartTitleDefault;
   const classLabels = [...new Set(training.map((p) => p.label))].sort((a, b) => a - b);
   const domainX = computeDomain([...training.map((p) => p.x), query.x]);
   const domainY = computeDomain([...training.map((p) => p.y), query.y]);
 
   const summary =
     training.length === 0
-      ? "Sin puntos de entrenamiento todavía."
-      : `${training.length} puntos de entrenamiento en ${classLabels.length} clases, divididos en ${regions.length} regiones. El punto de consulta (${formatNumber(
-          query.x,
-          2,
-        )}, ${formatNumber(query.y, 2)}) cae en la región de clase ${predictedLabel}.`;
+      ? content.chartSummaryEmpty
+      : content.chartSummary(
+          training.length,
+          classLabels.length,
+          regions.length,
+          formatNumber(query.x, 2),
+          formatNumber(query.y, 2),
+          predictedLabel,
+        );
 
   return (
     <div className="flex flex-col gap-3">
-      <ChartFrame title={title} summary={summary} domainX={domainX} domainY={domainY} xLabel="x" yLabel="y">
+      <ChartFrame title={resolvedTitle} summary={summary} domainX={domainX} domainY={domainY} xLabel="x" yLabel="y">
         {({ x, y }) => (
           <>
             {regions.map((region, index) => {
@@ -83,17 +93,13 @@ export function DecisionTreeChart({
             (label): LegendItem => ({
               color: getClassStyle(label).color,
               shape: getClassStyle(label).shape,
-              label: `Clase ${label}`,
+              label: content.classLabel(label),
             }),
           ),
-          { color: QUERY_COLOR, shape: "cross", label: "Punto de consulta" },
+          { color: QUERY_COLOR, shape: "cross", label: content.queryPointLabel },
         ]}
       />
-      <p className="text-xs text-muted-foreground">
-        Cada rectángulo es una hoja real del árbol, no una aproximación muestreada: sus bordes son exactamente
-        las divisiones que CART eligió. La región que contiene al punto de consulta se resalta con un borde de
-        acento.
-      </p>
+      <p className="text-xs text-muted-foreground">{content.chartCaption}</p>
     </div>
   );
 }

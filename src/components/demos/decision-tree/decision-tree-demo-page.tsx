@@ -12,6 +12,7 @@ import { parseDecisionTreeParams } from "@/lib/params/decision-tree-params";
 import { buildDecisionTreeDataset } from "@/lib/ml/decision-tree-dataset";
 import { DecisionTreePlayground } from "./decision-tree-playground";
 import { RelatedConceptsList } from "@/components/demos/related-concepts-list";
+import { getDecisionTreeContent } from "./content";
 
 export function DecisionTreeDemoPage({
   demo,
@@ -23,6 +24,7 @@ export function DecisionTreeDemoPage({
   lang: Locale;
 }) {
   const dictionary = getDictionary(lang);
+  const content = getDecisionTreeContent(lang);
   const initialParams = parseDecisionTreeParams(searchParams);
   const initialTraining = buildDecisionTreeDataset(initialParams);
 
@@ -33,97 +35,65 @@ export function DecisionTreeDemoPage({
       dictionary={dictionary}
       description={
         <Fragment>
-        <AlgorithmSummary
-          what="Clasifica haciendo una serie de preguntas simples de sí/no sobre los datos (¿esta variable es mayor que X?), como un diagrama de flujo aprendido automáticamente."
-          useCase="Cuando el modelo necesita ser interpretable — poder explicar la decisión como una secuencia de reglas legibles — y los datos tienen fronteras entre clases que no son líneas rectas."
-        />
-        <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
-          Divide el espacio de features en rectángulos mediante preguntas del tipo <code>¿x ≤ umbral?</code>.
-          Dataset <strong>sintético</strong>.
-        </p>
+        <AlgorithmSummary what={content.algorithmSummary.what} useCase={content.algorithmSummary.useCase} />
+        <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">{content.intro}</p>
 
-        <TopicSection index={1} title="Cómo crece el árbol">
+        <TopicSection index={1} title={content.section1Title}>
           <ConceptGrid>
             <ConceptCard
               term={
                 <span className="flex items-center gap-1.5">
-                  Impureza Gini
-                  <HelpTooltip
-                    label="Por qué Gini y no entropía"
-                    text="Gini y entropía casi siempre eligen el mismo split en la práctica; Gini evita el logaritmo y es más barato de calcular, así que esta implementación educativa usa solo Gini."
-                  />
+                  {content.giniImpurity.term}
+                  <HelpTooltip label={content.giniTooltipLabel} text={content.giniTooltipText} />
                 </span>
               }
-              formula="1 − Σ pᵢ²"
+              formula={content.giniImpurity.formula}
             >
-              Qué tan mezcladas están las clases de un nodo. 0 es puro; cerca de 1 es equilibrio total.
+              {content.giniImpurity.body}
             </ConceptCard>
-            <ConceptCard term="Ganancia">
-              Impureza del padre menos el promedio ponderado de los hijos. Se elige el umbral con mayor
-              ganancia, probando cada feature.
-            </ConceptCard>
-            <ConceptCard term="Recursión y hojas">
-              Cada hijo repite el proceso. Un nodo se vuelve hoja al ser puro, llegar a la profundidad máxima, o
-              quedarse sin puntos suficientes.
-            </ConceptCard>
-            <ConceptCard term="Ensamble (bagging)">
-              La sección opcional combina varios árboles sobre muestras bootstrap, votando la clase mayoritaria
-              entre todos.
-            </ConceptCard>
+            <ConceptCard term={content.gain.term}>{content.gain.body}</ConceptCard>
+            <ConceptCard term={content.recursionAndLeaves.term}>{content.recursionAndLeaves.body}</ConceptCard>
+            <ConceptCard term={content.ensembleBagging.term}>{content.ensembleBagging.body}</ConceptCard>
           </ConceptGrid>
-          <NoteAside label="Fuera de esta demo">
-            La poda posterior a la construcción — recortar subárboles que no mejoran en validación — no está
-            implementada; solo se controla el tamaño con <code>maxDepth</code>.
-          </NoteAside>
+          <NoteAside label={content.outOfScopeNote.label}>{content.outOfScopeNote.body}</NoteAside>
         </TopicSection>
 
-        <TopicSection index={2} title="Qué muestra cada métrica">
+        <TopicSection index={2} title={content.section2Title}>
           <ConceptGrid>
-            <ConceptCard term="Predicción / profundidad usada">
-              La clase de la hoja donde cae la consulta, y la profundidad real construida (puede ser menor que
-              el máximo).
+            <ConceptCard term={content.predictionDepthUsed.term}>
+              {content.predictionDepthUsed.body}
             </ConceptCard>
             <ConceptCard
               term={
                 <span className="flex items-center gap-1.5">
-                  Hojas
-                  <HelpTooltip
-                    label="Regiones exactas, no una cuadrícula muestreada"
-                    text="A diferencia de la frontera de KNN (pintada sobre una cuadrícula acotada), las regiones de un árbol son rectángulos exactos, calculados recorriendo el árbol."
-                  />
+                  {content.leaves.term}
+                  <HelpTooltip label={content.leavesTooltipLabel} text={content.leavesTooltipText} />
                 </span>
               }
             >
-              El número de regiones rectangulares en las que quedó dividido el espacio.
+              {content.leaves.body}
             </ConceptCard>
           </ConceptGrid>
-          <NoteAside label="No es generalización">
-            La precisión de entrenamiento mide solo los puntos usados para construir el árbol — un árbol
-            profundo puede memorizarlos y llegar al 100% sin decir nada sobre datos nuevos (ver fundamentos).
+          <NoteAside label={content.notGeneralizationNote.label}>
+            {content.notGeneralizationNote.body}
           </NoteAside>
         </TopicSection>
 
-        <TopicSection index={3} title="Ventajas y límites">
+        <TopicSection index={3} title={content.section3Title}>
           <ConceptGrid>
-            <ConceptCard term="Interpretable">
-              Cada predicción se explica como una secuencia corta de preguntas, sin necesitar escalar features.
-            </ConceptCard>
-            <ConceptCard term="Overfitting">
-              Sin límites, puede aislar cada punto en su propia hoja — ver caso «Profundidad excesiva».
-            </ConceptCard>
-            <ConceptCard term="Inestable">
-              Un cambio pequeño en los datos puede cambiar toda la estructura — ver «Inestabilidad ante un
-              cambio pequeño».
-            </ConceptCard>
-            <ConceptCard term="Fronteras en ángulo recto">
-              Separar límites diagonales o circulares requiere muchas divisiones — ver «Círculos
-              concéntricos».
+            <ConceptCard term={content.interpretable.term}>{content.interpretable.body}</ConceptCard>
+            <ConceptCard term={content.overfitting.term}>{content.overfitting.body}</ConceptCard>
+            <ConceptCard term={content.unstable.term}>{content.unstable.body}</ConceptCard>
+            <ConceptCard term={content.rightAngleBoundaries.term}>
+              {content.rightAngleBoundaries.body}
             </ConceptCard>
           </ConceptGrid>
         </TopicSection>
         </Fragment>
       }
-      playground={<DecisionTreePlayground initialParams={initialParams} initialTraining={initialTraining} />}
+      playground={
+        <DecisionTreePlayground initialParams={initialParams} initialTraining={initialTraining} lang={lang} />
+      }
       relatedConcepts={
         <RelatedConceptsList concepts={demo.relatedConcepts} lang={lang} />
       }
@@ -136,7 +106,7 @@ export function DecisionTreeDemoPage({
               target="_blank"
               rel="noopener noreferrer"
             >
-              Decision tree learning — Wikipedia
+              {content.wikipediaLink}
             </a>
           </li>
           <li>
@@ -146,7 +116,7 @@ export function DecisionTreeDemoPage({
               target="_blank"
               rel="noopener noreferrer"
             >
-              scikit-learn — Decision Trees user guide
+              {content.scikitLearnLink}
             </a>
           </li>
         </ul>

@@ -8,7 +8,7 @@ const params = Promise.resolve({ lang: "es" as const });
 
 describe("GlossaryPage", () => {
   it("renders one heading per glossary term with a matching anchor id", async () => {
-    render(await GlossaryPage({ params }));
+    render(await GlossaryPage({ params, searchParams: Promise.resolve({}) }));
     for (const entry of glossary) {
       expect(screen.getByText(entry.term)).toBeInTheDocument();
       expect(document.getElementById(entry.slug)).not.toBeNull();
@@ -16,7 +16,7 @@ describe("GlossaryPage", () => {
   });
 
   it("links each entry to the demos that reference it", async () => {
-    render(await GlossaryPage({ params }));
+    render(await GlossaryPage({ params, searchParams: Promise.resolve({}) }));
     const overfittingHeading = screen.getByText("overfitting");
     const container = overfittingHeading.closest("div");
     expect(container).not.toBeNull();
