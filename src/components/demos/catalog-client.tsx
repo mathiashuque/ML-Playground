@@ -15,14 +15,6 @@ import { FilterGroup } from "@/components/ui/filter-group";
 import { DemoCard } from "@/components/ui/demo-card";
 import { EmptyState } from "@/components/ui/empty-state";
 
-const categoryOptions = [
-  { value: ALL_CATEGORIES, label: "Todas" },
-  ...categoryOrder.map((category) => ({
-    value: category,
-    label: categoryLabels[category],
-  })),
-];
-
 const difficultyOptions = [
   { value: ALL_DIFFICULTIES, label: "Todos" },
   ...difficultyOrder.map((difficulty) => ({
@@ -33,6 +25,19 @@ const difficultyOptions = [
 
 export function CatalogClient({ demos }: { demos: Demo[] }) {
   const [filters, setFilters] = useState<DemoFilters>(defaultDemoFilters);
+
+  const categoryOptions = useMemo(
+    () => [
+      { value: ALL_CATEGORIES, label: "Todas" },
+      ...categoryOrder
+        .filter((category) => demos.some((demo) => demo.category === category))
+        .map((category) => ({
+          value: category,
+          label: categoryLabels[category],
+        })),
+    ],
+    [demos],
+  );
 
   const filteredDemos = useMemo(() => filterDemos(demos, filters), [demos, filters]);
   const hasCustomFilters = !isDefaultFilters(filters);

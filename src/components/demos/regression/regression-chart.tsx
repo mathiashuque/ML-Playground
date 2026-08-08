@@ -3,7 +3,7 @@
 import { ChartFrame } from "@/components/viz/chart-frame";
 import { Legend } from "@/components/viz/legend";
 import { Marker } from "@/components/viz/marker";
-import { formatNumber } from "@/lib/ml/format";
+import { formatBoundedNumber } from "@/lib/ml/format";
 import type { LineModel } from "@/lib/ml/linear-regression";
 import { predict } from "@/lib/ml/linear-regression";
 import { computeDomain } from "@/lib/viz/scale";
@@ -38,10 +38,10 @@ export function RegressionChart({ points, gdModel, olsModel, olsDefined }: Regre
     points.length === 0
       ? "Sin puntos en el dataset todavía."
       : (gdIsFinite
-          ? `${points.length} puntos. Línea de descenso de gradiente: pendiente ${formatNumber(gdModel.slope, 2)}, intercepto ${formatNumber(gdModel.intercept, 2)}.`
+          ? `${points.length} puntos. Línea de descenso de gradiente: pendiente ${formatBoundedNumber(gdModel.slope)}, intercepto ${formatBoundedNumber(gdModel.intercept)}.`
           : `${points.length} puntos. La línea de descenso de gradiente no se dibuja: diverge con este learning rate (valores no finitos).`) +
         (olsIsFinite
-          ? ` Línea óptima (mínimos cuadrados): pendiente ${formatNumber(olsModel.slope, 2)}, intercepto ${formatNumber(olsModel.intercept, 2)}.`
+          ? ` Línea óptima (mínimos cuadrados): pendiente ${formatBoundedNumber(olsModel.slope)}, intercepto ${formatBoundedNumber(olsModel.intercept)}.`
           : olsDefined
             ? " La línea de mínimos cuadrados no se dibuja porque sus extremos no son finitos en este dominio."
             : " La solución de mínimos cuadrados no está definida porque todos los puntos comparten la misma x.");

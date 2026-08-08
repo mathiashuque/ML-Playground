@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { demos, getDemoBySlug } from "@/data/demos";
 import { statusLabels } from "@/data/taxonomy";
 import { DemoShell } from "@/components/demos/demo-shell";
@@ -42,6 +42,11 @@ function PendingSection({ demoName, section }: { demoName: string; section: stri
 
 export default async function DemoDetailPage({ params, searchParams }: DemoPageProps) {
   const { slug } = await params;
+
+  if (slug === "fundamentos") {
+    redirect("/fundamentos");
+  }
+
   const demo = getDemoBySlug(slug);
 
   if (!demo) {

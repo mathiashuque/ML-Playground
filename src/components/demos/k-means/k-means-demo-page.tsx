@@ -1,8 +1,11 @@
 import { Fragment } from "react";
 import type { Demo } from "@/types/demo";
 import { DemoShell } from "@/components/demos/demo-shell";
+import { AlgorithmSummary } from "@/components/ui/algorithm-summary";
+import { ConceptCard, ConceptGrid } from "@/components/ui/concept-card";
 import { ExplainerBlock } from "@/components/ui/explainer-block";
 import { HelpTooltip } from "@/components/ui/help-tooltip";
+import { TopicSection } from "@/components/ui/topic-section";
 import { parseKMeansParams } from "@/lib/params/k-means-params";
 import { buildKMeansDataset } from "@/lib/ml/k-means-dataset";
 import { KMeansPlayground } from "./k-means-playground";
@@ -23,80 +26,83 @@ export function KMeansDemoPage({
       demo={demo}
       description={
         <Fragment>
+        <AlgorithmSummary
+          what="Reparte un conjunto de puntos en k grupos, buscando que los puntos de cada grupo queden lo más cerca posible entre sí."
+          useCase="Descubrir estructura o segmentos en datos sin etiquetas (clientes, documentos, imágenes) cuando no se sabe de antemano a qué grupo pertenece cada elemento."
+        />
         <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
-          K-Means agrupa puntos en <code>k</code> clusters alternando dos pasos: asignar cada punto a su
-          centroide más cercano y mover cada centroide a la media de los puntos que le tocaron. Esta demo
-          muestra ambas fases por separado — asignación y actualización — en vez de saltar directo de una
-          iteración a la siguiente. El dataset es <strong>sintético</strong>, generado con una semilla
-          determinista, y K-Means nunca ve las etiquetas originales del generador: solo ve coordenadas.
+          Agrupa puntos en <code>k</code> clusters alternando asignación y actualización de centroides.
+          Dataset <strong>sintético</strong>; el algoritmo solo ve coordenadas, nunca las etiquetas originales.
         </p>
-        <ExplainerBlock title="Asignación, actualización e inercia">
-          <p>
-            En la fase de <strong>asignación</strong>, cada punto se asigna al centroide más cercano por
-            distancia euclídea. En la fase de <strong>actualización</strong>, cada centroide se mueve al
-            promedio (la media) de los puntos que quedaron asignados a él. El algoritmo alterna estas dos
-            fases — esto es Lloyd&apos;s algorithm, la forma clásica de K-Means — hasta que ningún centroide se
-            mueve más de un umbral pequeño entre una actualización y la siguiente, o hasta un límite de
-            iteraciones.
-            <HelpTooltip
-              label="Por qué puede quedar un cluster vacío"
-              text="Si ningún punto queda más cerca de un centroide que de los demás, ese cluster se queda sin puntos y la media no está definida. Esta demo resuelve ese caso explícitamente: reubica el centroide vacío en el punto peor representado por su propio centroide (el de mayor distancia), en vez de dividir por cero o dejarlo huérfano para siempre."
-            />
-          </p>
-          <p>
-            La <strong>inercia</strong> (suma de distancias al cuadrado de cada punto a su centroide) mide qué
-            tan compactos son los clusters. Nunca aumenta de una asignación a la siguiente: cada paso de
-            asignación solo puede mover puntos a un centroide igual o más cercano, y cada actualización solo
-            puede acercar el centroide al promedio de sus puntos — por eso su gráfico siempre es plano o
-            descendente, nunca sube.
-          </p>
-          <p>
-            <strong>Elegir k</strong> es una decisión externa al algoritmo: K-Means no puede determinarlo por
-            sí mismo. En la práctica se prueban varios valores y se compara la inercia resultante — el
-            gráfico «Método del codo» de esta demo hace justo eso, barriendo <code>k</code> sobre el mismo
-            dataset — o se usan métricas como el índice de silueta, que esta demo no implementa (ver
-            «Fuera de alcance»).
-          </p>
-        </ExplainerBlock>
-        <ExplainerBlock title="Qué muestra cada métrica">
-          <p>
-            <strong>Fase:</strong> en qué punto de la alternancia asignación/actualización está la ejecución
-            ahora mismo. <strong>Iteración:</strong> cuántas actualizaciones completas ya ocurrieron, sobre el
-            límite máximo.
-          </p>
-          <p className="flex flex-wrap items-center gap-2">
-            <strong>Inercia actual</strong> es la suma de distancias al cuadrado tras la asignación más
-            reciente.
-            <HelpTooltip
-              label="Convergencia no es óptimo global"
-              text="Que ningún centroide se siga moviendo (convergencia) solo significa que el algoritmo llegó a un mínimo local de inercia para esta inicialización concreta. Otra inicialización sobre el mismo dataset puede converger a una partición distinta con inercia distinta — nunca hay garantía de encontrar la mejor partición posible."
-            />
-          </p>
-          <p>
-            Cada punto del gráfico toma el color y la forma del cluster de su centroide asignado; los
-            centroides se marcan más grandes, con un anillo y su número (<code>C0</code>, <code>C1</code>...).
-            La línea discontinua muestra cuánto se movió cada centroide en la actualización más reciente.
-          </p>
-        </ExplainerBlock>
-        <ExplainerBlock title="Ventajas y limitaciones">
-          <p>
-            K-Means es simple, rápido y fácil de interpretar: cada punto pertenece a exactamente un cluster, y
-            cada iteración cuesta <code>O(k · n)</code> distancias. Funciona bien cuando los grupos reales son
-            aproximadamente esféricos y de tamaño similar — el caso educativo «Buen ajuste» lo muestra sobre
-            blobs gaussianos.
-          </p>
-          <p>
-            A cambio, K-Means solo puede formar regiones convexas (fronteras rectas entre clusters vecinos):
-            no puede separar estructuras no convexas como anillos concéntricos, como muestra el caso «Mala
-            correspondencia». Es sensible a <strong>outliers</strong>, porque la media se ve arrastrada por
-            valores extremos — el caso «Sensibilidad a outliers» lo hace visible. Y es sensible a la{" "}
-            <strong>inicialización</strong>: con centroides iniciales elegidos al azar, el mismo dataset puede
-            converger a particiones de calidad muy distinta según qué puntos salieron sorteados — el caso
-            «Sensibilidad a inicialización» lo reproduce cambiando la seed. <code>k-means++</code> (la
-            inicialización alternativa de esta demo) reduce ese riesgo al preferir puntos alejados de los
-            centroides ya elegidos, pero no lo elimina del todo.
-          </p>
-        </ExplainerBlock>
+
+        <TopicSection index={1} title="Asignación, actualización e inercia">
+          <ConceptGrid>
+            <ConceptCard
+              term={
+                <span className="flex items-center gap-1.5">
+                  Asignación
+                  <HelpTooltip
+                    label="Por qué puede quedar un cluster vacío"
+                    text="Si ningún punto queda más cerca de un centroide que de los demás, ese cluster se queda sin puntos y la media no está definida. Esta demo resuelve ese caso explícitamente: reubica el centroide vacío en el punto peor representado por su propio centroide, en vez de dividir por cero."
+                  />
+                </span>
+              }
+            >
+              Cada punto se une al centroide más cercano por distancia euclídea.
+            </ConceptCard>
+            <ConceptCard term="Actualización">
+              Cada centroide se mueve al promedio de los puntos que le tocaron. Esto es Lloyd&apos;s algorithm.
+            </ConceptCard>
+            <ConceptCard
+              term={
+                <span className="flex items-center gap-1.5">
+                  Inercia
+                  <HelpTooltip
+                    label="Convergencia no es óptimo global"
+                    text="Que ningún centroide se siga moviendo solo significa que el algoritmo llegó a un mínimo local para esta inicialización concreta. Otra inicialización puede converger a una partición distinta — nunca hay garantía de encontrar la mejor partición posible."
+                  />
+                </span>
+              }
+              formula="Σ ‖punto − su centroide‖²"
+            >
+              Mide qué tan compactos son los clusters. Nunca sube de una asignación a la siguiente.
+            </ConceptCard>
+            <ConceptCard term="Elegir k">
+              Es una decisión externa: el «Método del codo» barre <code>k</code> comparando inercia.
+            </ConceptCard>
+          </ConceptGrid>
+        </TopicSection>
+
+        <TopicSection index={2} title="Qué muestra el gráfico">
+          <ConceptGrid>
+            <ConceptCard term="Fase / iteración">
+              En qué punto de la alternancia asignación-actualización está la ejecución, y cuántas ya
+              ocurrieron.
+            </ConceptCard>
+            <ConceptCard term="Centroides">
+              Marcados más grandes, con anillo y número (<code>C0</code>, <code>C1</code>...). La línea
+              discontinua muestra su último desplazamiento.
+            </ConceptCard>
+          </ConceptGrid>
+        </TopicSection>
+
+        <TopicSection index={3} title="Ventajas y límites">
+          <ConceptGrid>
+            <ConceptCard term="Simple y rápido" formula="O(k · n) por iteración">
+              Cada punto pertenece a un solo cluster. Funciona bien con grupos esféricos de tamaño similar.
+            </ConceptCard>
+            <ConceptCard term="Solo regiones convexas">
+              No separa estructuras como anillos concéntricos — ver caso «Mala correspondencia».
+            </ConceptCard>
+            <ConceptCard term="Sensible a outliers">
+              La media se ve arrastrada por valores extremos — ver caso «Sensibilidad a outliers».
+            </ConceptCard>
+            <ConceptCard term="Sensible a la inicialización">
+              El mismo dataset puede converger distinto según la seed. <code>k-means++</code> reduce el
+              riesgo, sin eliminarlo.
+            </ConceptCard>
+          </ConceptGrid>
+        </TopicSection>
         </Fragment>
       }
       playground={<KMeansPlayground initialParams={initialParams} initialTraining={initialTraining} />}

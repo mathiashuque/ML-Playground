@@ -1,8 +1,12 @@
 import { Fragment } from "react";
 import type { Demo } from "@/types/demo";
 import { DemoShell } from "@/components/demos/demo-shell";
+import { AlgorithmSummary } from "@/components/ui/algorithm-summary";
+import { ConceptCard, ConceptGrid } from "@/components/ui/concept-card";
 import { ExplainerBlock } from "@/components/ui/explainer-block";
 import { HelpTooltip } from "@/components/ui/help-tooltip";
+import { NoteAside } from "@/components/ui/note-aside";
+import { TopicSection } from "@/components/ui/topic-section";
 import { parseTfidfParams } from "@/lib/params/tfidf-params";
 import { TFIDF_EXAMPLES } from "@/lib/ml/tfidf-examples";
 import { TfidfPlayground } from "./tfidf-playground";
@@ -23,80 +27,73 @@ export function TfidfDemoPage({
       demo={demo}
       description={
         <Fragment>
+        <AlgorithmSummary
+          what="Convierte cada texto en una lista de números que le da más peso a las palabras frecuentes en ese texto pero raras en el resto de los documentos."
+          useCase="Comparar o buscar documentos por similitud de contenido (buscadores, deduplicación, recomendaciones de artículos) sin necesitar un modelo de lenguaje entrenado."
+        />
         <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
-          TF-IDF representa cada texto como un vector: una coordenada por cada palabra distinta del corpus, con un
-          peso que combina qué tan frecuente es esa palabra <em>en ese texto</em> y qué tan rara es{" "}
-          <em>en el resto del corpus</em>. Comparar dos vectores con similitud del coseno mide cuánto vocabulario
-          comparten, ponderado por relevancia. Esta demo es un pipeline{" "}
-          <strong>puramente léxico y determinista</strong>: no usa modelos, embeddings ni búsqueda semántica, y
-          todo el cálculo ocurre en tu navegador.
+          Representa cada texto como un vector de pesos por palabra y compara vectores por similitud del coseno.
+          Pipeline <strong>léxico, determinista</strong>, sin modelos ni embeddings.
         </p>
-        <ExplainerBlock title="Tokenización, TF, IDF y similitud del coseno">
-          <p>
-            El texto se normaliza (Unicode NFC y minúsculas) y se <strong>tokeniza</strong> extrayendo secuencias
-            de letras y números; la puntuación y los espacios siempre separan tokens.
-            <HelpTooltip
-              label="Por qué NFC antes de tokenizar"
-              text="Un acento puede representarse como un solo carácter compuesto o como una letra base más un acento combinante (dos códigos Unicode distintos con la misma apariencia). Normalizar a NFC los unifica en el carácter compuesto antes de tokenizar, para que 'árbol' tokenice igual sin importar cómo se escribió."
-            />
-          </p>
-          <p>
-            <strong>TF</strong> (term frequency) de un término en un documento es su conteo dividido por la
-            cantidad de tokens del documento: qué proporción del documento es esa palabra.{" "}
-            <strong>IDF</strong> (inverse document frequency) usa la variante suavizada{" "}
-            <code>ln((1 + N) / (1 + df)) + 1</code>, donde <code>N</code> es la cantidad de documentos y{" "}
-            <code>df</code> cuántos de ellos contienen el término — la misma fórmula que usa scikit-learn por
-            defecto. El <code>+1</code> dentro del logaritmo evita dividir por cero y garantiza que IDF nunca
-            llegue a 0 ni a infinito, incluso si un término aparece en todos los documentos.
-          </p>
-          <p>
-            El peso TF-IDF de cada término es <code>TF × IDF</code>: alto cuando una palabra es frecuente en ese
-            documento pero rara en el corpus. La <strong>similitud del coseno</strong> entre dos vectores mide el
-            ángulo entre ellos — 1 si apuntan igual, 0 si no comparten ningún término con peso. Un vector con norma
-            cero (texto vacío o solo con signos de puntuación) se define con similitud 0 frente a cualquier otro,
-            en vez de producir una división 0/0.
-          </p>
-          <p>
-            No se aplica stemming, lematización ni eliminación de stopwords: cada token cuenta exactamente como se
-            escribió. Eso es intencional — ver «Trade-offs» y el ejemplo «Coincidencia léxica frente a
-            significado».
-          </p>
-        </ExplainerBlock>
-        <ExplainerBlock title="Qué muestra cada tabla">
-          <p>
-            El <strong>vector de la consulta</strong> lista solo los términos de la consulta que existen en el
-            vocabulario del corpus, con su conteo, TF, IDF y peso, ordenados de mayor a menor peso.
-          </p>
-          <p>
-            El <strong>ranking</strong> ordena los documentos por similitud del coseno descendente, con desempate
-            determinista por índice original cuando dos documentos empatan (por ejemplo, con una consulta vacía,
-            donde todos empatan en similitud 0). Los{" "}
-            <strong>términos compartidos</strong> son las palabras con peso positivo tanto en la consulta como en
-            ese documento — lo que la puntuación de similitud está midiendo, no solo el número final.
-          </p>
-        </ExplainerBlock>
-        <ExplainerBlock title="Coincidencia léxica frente a significado">
-          <p>
-            TF-IDF solo compara palabras exactas: dos textos que hablan de lo mismo con sinónimos distintos
-            obtienen una similitud baja, y dos textos que comparten palabras comunes pero tratan temas distintos
-            pueden obtener una similitud mayor de la esperada. El ejemplo{" "}
-            <strong>«Coincidencia léxica frente a significado»</strong> lo muestra: la consulta y su reescritura
-            con sinónimos («médico» → «doctora», «recetó» → «prescribió», «medicamento» → «fármacos») no comparten
-            ningún término, así que ese documento no puntúa mejor que uno completamente ajeno al tema, aunque una
-            persona reconocería de inmediato que describen el mismo hecho.
-          </p>
-          <p>
-            Esa es la diferencia con los <strong>embeddings</strong> (representaciones densas entrenadas para
-            capturar significado, no solo vocabulario): un modelo de embeddings sí podría acercar «médico» y
-            «doctora». Esta demo no implementa embeddings — queda fuera de su alcance.
-          </p>
-          <p>
-            La ventaja de TF-IDF es que es completamente transparente: cada número de la tabla es trazable a un
-            conteo de palabras, no a pesos aprendidos dentro de una red neuronal. Es barato de calcular y funciona
-            bien para búsqueda por palabras clave, pero no reconoce sinónimos, paráfrasis, orden de las palabras
-            más allá de la coocurrencia, ni relaciones entre conceptos.
-          </p>
-        </ExplainerBlock>
+
+        <TopicSection index={1} title="Tokenización, TF, IDF y similitud">
+          <ConceptGrid>
+            <ConceptCard
+              term={
+                <span className="flex items-center gap-1.5">
+                  Tokenización
+                  <HelpTooltip
+                    label="Por qué NFC antes de tokenizar"
+                    text="Un acento puede representarse como un carácter compuesto o como letra + acento combinante. Normalizar a NFC los unifica antes de tokenizar, para que 'árbol' tokenice igual sin importar cómo se escribió."
+                  />
+                </span>
+              }
+            >
+              Normaliza (Unicode NFC, minúsculas) y extrae secuencias de letras y números.
+            </ConceptCard>
+            <ConceptCard term="TF" formula="conteo / tokens del documento">
+              Qué proporción del documento es esa palabra.
+            </ConceptCard>
+            <ConceptCard term="IDF" formula="ln((1+N) / (1+df)) + 1">
+              Cuán rara es la palabra en el corpus. Nunca llega a 0 ni a infinito.
+            </ConceptCard>
+            <ConceptCard term="Similitud del coseno" formula="TF-IDF · TF-IDF / (‖a‖ ‖b‖)">
+              Ángulo entre vectores: 1 si son iguales, 0 si no comparten términos.
+            </ConceptCard>
+          </ConceptGrid>
+          <NoteAside label="Intencional">
+            No hay stemming, lematización ni stopwords: cada token cuenta como se escribió (ver «Coincidencia
+            léxica frente a significado»).
+          </NoteAside>
+        </TopicSection>
+
+        <TopicSection index={2} title="Qué muestra cada tabla">
+          <ConceptGrid>
+            <ConceptCard term="Vector de la consulta">
+              Términos de la consulta presentes en el vocabulario, con conteo, TF, IDF y peso.
+            </ConceptCard>
+            <ConceptCard term="Ranking y términos compartidos">
+              Documentos ordenados por similitud descendente; los términos compartidos explican qué mide ese
+              número.
+            </ConceptCard>
+          </ConceptGrid>
+        </TopicSection>
+
+        <TopicSection index={3} title="Léxico frente a significado">
+          <ConceptGrid>
+            <ConceptCard term="Solo compara palabras exactas">
+              Sinónimos («médico» → «doctora») no comparten término, aunque describan lo mismo — ver el ejemplo
+              dedicado.
+            </ConceptCard>
+            <ConceptCard term="Sin embeddings">
+              Un modelo de embeddings sí acercaría esos sinónimos; esta demo no los implementa.
+            </ConceptCard>
+            <ConceptCard term="A cambio: transparencia">
+              Cada número es trazable a un conteo de palabras, barato de calcular, ideal para búsqueda por
+              palabra clave.
+            </ConceptCard>
+          </ConceptGrid>
+        </TopicSection>
         </Fragment>
       }
       playground={<TfidfPlayground initialParams={initialParams} initialDocuments={initialDocuments} />}

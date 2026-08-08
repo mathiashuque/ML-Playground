@@ -1,8 +1,12 @@
 import { Fragment } from "react";
 import type { Demo } from "@/types/demo";
 import { DemoShell } from "@/components/demos/demo-shell";
+import { AlgorithmSummary } from "@/components/ui/algorithm-summary";
+import { ConceptCard, ConceptGrid } from "@/components/ui/concept-card";
 import { ExplainerBlock } from "@/components/ui/explainer-block";
 import { HelpTooltip } from "@/components/ui/help-tooltip";
+import { NoteAside } from "@/components/ui/note-aside";
+import { TopicSection } from "@/components/ui/topic-section";
 import { parseLogisticRegressionParams } from "@/lib/params/logistic-regression-params";
 import { buildLogisticRegressionDataset } from "@/lib/ml/logistic-regression-dataset";
 import { LogisticRegressionPlayground } from "./logistic-regression-playground";
@@ -23,90 +27,72 @@ export function LogisticRegressionDemoPage({
       demo={demo}
       description={
         <Fragment>
+        <AlgorithmSummary
+          what="Traza una línea que separa dos clases y calcula, para cualquier punto, la probabilidad de pertenecer a cada lado de esa línea."
+          useCase="Clasificar en dos categorías (spam/no spam, aprueba/rechaza, clic/no clic) cuando además de la etiqueta interesa saber con cuánta confianza se predice."
+        />
         <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
-          La regresión logística ajusta una <strong>frontera lineal</strong> —una recta en dos
-          dimensiones— que separa dos clases, prediciendo una probabilidad con la función
-          sigmoide en vez de un valor continuo. Es un tercer enfoque de clasificación en este
-          sitio junto a KNN (no paramétrico, basado en distancias) y el árbol de decisión (basado
-          en reglas): aquí el modelo completo son tres números (dos pesos y un intercepto). El
-          dataset es <strong>sintético</strong>, generado con una semilla determinista.
+          Traza una <strong>frontera lineal</strong> que separa dos clases y predice la probabilidad de
+          pertenecer a cada una. Dataset <strong>sintético</strong>, con semilla determinista.
         </p>
-        <ExplainerBlock title="De una recta a una probabilidad">
-          <p>
-            El modelo calcula una combinación lineal <code>z = w₁·x + w₂·y + b</code> y la pasa
-            por la función sigmoide <code>σ(z) = 1 / (1 + e⁻ᶻ)</code>, que la comprime al
-            intervalo (0, 1) para leerla como una probabilidad de pertenecer a la clase 1.
-            Cuando <code>z = 0</code> exactamente, <code>σ(z) = 0.5</code>: ese es el borde entre
-            clases, y es precisamente la recta <code>w₁·x + w₂·y + b = 0</code> que se dibuja en
-            el playground.
-          </p>
-          <p>
-            El entrenamiento usa <strong>descenso de gradiente sobre la log-loss</strong> (entropía
-            cruzada binaria), <code>-[y·log(p) + (1-y)·log(1-p)]</code> promediada sobre los
-            puntos, en vez de la solución cerrada de mínimos cuadrados: la log-loss no tiene una
-            fórmula cerrada tan simple como el MSE de la regresión lineal. El gradiente de esta
-            pérdida respecto a los pesos tiene, no por casualidad, la misma forma que el de la
-            regresión lineal: <code>(predicción − real) · feature</code>. Solo cambia qué es
-            &quot;predicción&quot;: ahí una recta, aquí una probabilidad ya comprimida por la
-            sigmoide.
-          </p>
-          <p>
-            Igual que en la demo de regresión lineal, el entrenamiento se detiene cuando la
-            pérdida deja de mejorar más de 1e-7 entre iteraciones, o al llegar a 500 iteraciones —
-            lo que ocurra primero.
-          </p>
-        </ExplainerBlock>
-        <ExplainerBlock title="Definición de las métricas">
-          <p>
-            <strong>Log-loss</strong>: penaliza con más fuerza una predicción confiada y
-            equivocada que una insegura y equivocada. No tiene cota superior; 0 es un ajuste
-            perfecto.
-          </p>
-          <p className="flex flex-wrap items-center gap-2">
-            <strong>Accuracy, precisión, recall y F1</strong> se calculan con umbral de decisión
-            0.5 sobre la matriz de confusión de <em>todo el dataset visible</em>.
-            <HelpTooltip
-              label="Cuándo precisión o recall quedan indefinidos"
-              text="Si el modelo no predice ningún positivo, la precisión no tiene denominador; si no hay positivos reales, el recall tampoco. Esta demo lo muestra como «indefinido», nunca como 0."
-            />{" "}
-            Ver la demo de <em>fundamentos</em> para su definición completa y el caso de clases
-            desbalanceadas.
-          </p>
-        </ExplainerBlock>
-        <ExplainerBlock title="Regresión logística frente a KNN y árbol de decisión">
-          <p>
-            La regresión logística asume que las clases son <strong>separables (o casi) por una
-            línea recta</strong>. Sube la dispersión de las manchas en el playground: cuando se
-            solapan mucho, ninguna recta clasifica bien todos los puntos y la log-loss se
-            estabiliza en un valor alto en vez de acercarse a cero — a diferencia de KNN o el
-            árbol, que pueden trazar fronteras curvas o escalonadas para separar regiones que se
-            entrelazan.
-          </p>
-          <p>
-            A cambio, el modelo entrenado son <strong>tres números</strong> (dos pesos y un
-            intercepto): mucho más interpretable y barato de evaluar en inferencia que guardar
-            todo el dataset de entrenamiento (KNN) o un árbol completo. El signo y la magnitud de
-            cada peso indican directamente cuánto y en qué dirección empuja esa feature hacia la
-            clase 1.
-          </p>
-          <p>
-            Es <strong>sensible al escalado de features</strong>: activa &quot;Escalar features
-            (z-score)&quot; en el playground y compara cuántas iteraciones tarda en converger con
-            el mismo learning rate. Sin escalar, una feature con rango mucho mayor que la otra
-            domina el gradiente y obliga a usar un learning rate más pequeño (más iteraciones)
-            para no divergir; con z-score, ambas features contribuyen en una escala comparable.
-            La frontera final es la misma recta en el espacio original — solo cambia qué tan
-            rápido se llega a ella.
-          </p>
-          <p>
-            Sobre datos casi perfectamente separables (dispersión baja), los pesos de una
-            regresión logística sin regularizar pueden crecer indefinidamente iteración a
-            iteración, ya que la log-loss sigue bajando (sin llegar nunca a 0) cuanto más
-            confiadas son las predicciones. Esta demo detiene el entrenamiento si los pesos dejan
-            de ser finitos, y lo muestra explícitamente como divergencia — el mismo criterio que
-            usa la demo de regresión lineal ante un learning rate demasiado alto.
-          </p>
-        </ExplainerBlock>
+
+        <TopicSection index={1} title="De una recta a una probabilidad">
+          <ConceptGrid>
+            <ConceptCard term="Combinación lineal" formula="z = w₁·x + w₂·y + b">
+              La misma frontera que dibuja el playground cuando <code>z = 0</code>.
+            </ConceptCard>
+            <ConceptCard term="Sigmoide" formula="σ(z) = 1 / (1 + e⁻ᶻ)">
+              Comprime <code>z</code> a una probabilidad en (0, 1). En <code>z = 0</code>, σ(z) = 0.5.
+            </ConceptCard>
+          </ConceptGrid>
+          <NoteAside label="Entrenamiento">
+            Descenso de gradiente sobre la <strong>log-loss</strong> (entropía cruzada binaria); el gradiente
+            tiene la misma forma que en regresión lineal: <code>(predicción − real) · feature</code>. Se
+            detiene tras 500 iteraciones o mejora {"<"} 1e-7.
+          </NoteAside>
+        </TopicSection>
+
+        <TopicSection index={2} title="Cómo se mide el ajuste">
+          <ConceptGrid>
+            <ConceptCard term="Log-loss" formula="-[y·log(p) + (1-y)·log(1-p)]">
+              Penaliza con más fuerza una predicción confiada y equivocada. 0 es ajuste perfecto.
+            </ConceptCard>
+            <ConceptCard
+              term={
+                <span className="flex items-center gap-1.5">
+                  Accuracy, precisión, recall, F1
+                  <HelpTooltip
+                    label="Cuándo precisión o recall quedan indefinidos"
+                    text="Si el modelo no predice ningún positivo, la precisión no tiene denominador; si no hay positivos reales, el recall tampoco. Esta demo lo muestra como «indefinido», nunca como 0."
+                  />
+                </span>
+              }
+            >
+              Con umbral 0.5 sobre la matriz de confusión de todo el dataset visible (detalle en fundamentos).
+            </ConceptCard>
+          </ConceptGrid>
+        </TopicSection>
+
+        <TopicSection index={3} title="Frente a KNN y árbol de decisión">
+          <ConceptGrid>
+            <ConceptCard term="Asume separabilidad lineal">
+              Sube la dispersión de las manchas: cuando se solapan, la log-loss se estanca en vez de bajar — a
+              diferencia de KNN o el árbol, que trazan fronteras curvas.
+            </ConceptCard>
+            <ConceptCard term="Modelo compacto">
+              Solo <strong>tres números</strong> (dos pesos, un intercepto): más barato de evaluar que guardar
+              el dataset entero (KNN) o un árbol.
+            </ConceptCard>
+            <ConceptCard term="Sensible al escalado">
+              Activa &quot;Escalar features (z-score)&quot; y compara iteraciones hasta converger con el mismo
+              learning rate.
+            </ConceptCard>
+            <ConceptCard term="Datos casi separables">
+              Sin regularizar, los pesos pueden crecer sin límite. La demo detiene el entrenamiento si dejan de
+              ser finitos y lo marca como divergencia.
+            </ConceptCard>
+          </ConceptGrid>
+        </TopicSection>
         </Fragment>
       }
       playground={

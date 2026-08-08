@@ -144,13 +144,32 @@ describe("runGradientDescent", () => {
   });
 
   it("stops within the iteration cap even with a poor learning rate", () => {
-    const result = runGradientDescent(perfectLine, { slope: 0, intercept: 0 }, 0.5, 500);
-    expect(result.iterations).toBeLessThanOrEqual(500);
+    const result = runGradientDescent(
+      perfectLine,
+      { slope: 0, intercept: 0 },
+      0.5,
+      GRADIENT_DESCENT_MAX_ITERATIONS,
+    );
+    expect(result.iterations).toBeLessThanOrEqual(GRADIENT_DESCENT_MAX_ITERATIONS);
   });
 
   it("reports convergence once loss stops improving", () => {
     const result = runGradientDescent(perfectLine, { slope: 1.9, intercept: 0.9 }, 0.1);
     expect(result.converged).toBe(true);
+  });
+
+  it("keeps running when a finite step increases the loss", () => {
+    const model = { slope: 0, intercept: 0 };
+    const initialLoss = meanSquaredError(perfectLine, model);
+    const step = evaluateGradientDescentStep(perfectLine, model, initialLoss, 0.5);
+
+    expect(Number.isFinite(step.loss)).toBe(true);
+    expect(step.loss).toBeGreaterThan(initialLoss);
+    expect(step.diverged).toBe(false);
+
+    const result = runGradientDescent(perfectLine, model, 0.5);
+    expect(result.diverged).toBe(false);
+    expect(result.iterations).toBe(GRADIENT_DESCENT_MAX_ITERATIONS);
   });
 
   it("detects divergence from a non-finite model or loss", () => {
@@ -177,7 +196,7 @@ describe("runGradientDescent", () => {
     expect(result.iterations).toBeLessThan(GRADIENT_DESCENT_MAX_ITERATIONS);
   });
 
-  it("returns without training an empty dataset and enforces the 500-step cap", () => {
+  it("returns without training an empty dataset and enforces the iteration cap", () => {
     const empty = runGradientDescent([], { slope: 0, intercept: 0 }, 0.1);
     expect(empty.iterations).toBe(0);
     expect(empty.converged).toBe(false);

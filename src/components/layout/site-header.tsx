@@ -8,6 +8,7 @@ import { ThemeToggle } from "./theme-toggle";
 
 const navLinks = [
   { href: "/", label: "Inicio" },
+  { href: "/fundamentos", label: "Fundamentos" },
   { href: "/demos", label: "Catálogo" },
   { href: "/comparar", label: "Comparar" },
   { href: "/glosario", label: "Glosario" },

@@ -98,7 +98,7 @@ export function GlossaryClient({
                     return (
                       <li key={demo.slug}>
                         <Link
-                          href={`/demos/${demo.slug}`}
+                          href={demo.slug === "fundamentos" ? "/fundamentos" : `/demos/${demo.slug}`}
                           className="block border border-border px-3 py-1 text-xs text-muted-foreground hover:border-accent hover:text-foreground"
                         >
                           {demo.name}

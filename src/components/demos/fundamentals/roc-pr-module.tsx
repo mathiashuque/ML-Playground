@@ -56,15 +56,23 @@ export function RocPrModule({ presetId, positiveInverted, seed }: RocPrModulePro
   const prSummary = `Curva precisión-recall sobre las mismas muestras. Área bajo la curva (precisión promedio) = ${metricText(averagePrecision, 3)}.`;
 
   return (
-    <div className="flex flex-col gap-4">
-      <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
-        Ambas curvas recorren todos los umbrales de decisión posibles sobre {samples.length} puntuaciones
-        sintéticas construidas a partir de la matriz de arriba: cada celda ({counts.truePositive} VP,{" "}
-        {counts.falsePositive} FP, {counts.falseNegative} FN, {counts.trueNegative} VN) se convierte en esa
-        cantidad de muestras con una puntuación al lado de 0.5 que corresponde, de modo que umbralizar en
-        exactamente 0.5 reproduce la misma matriz. Mover el umbral hacia otros valores muestra el
-        compromiso entre falsos positivos/negativos que la matriz fija no revela.
-      </p>
+    <div className="mt-4 flex flex-col gap-5">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="rounded-sm border border-border bg-background p-4">
+          <p className="text-sm font-semibold text-foreground">¿Qué es el umbral?</p>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+            Es el puntaje mínimo para predecir “positivo”. Al bajarlo aparecen más positivos: sube el recall,
+            pero también pueden aumentar las falsas alarmas.
+          </p>
+        </div>
+        <div className="rounded-sm border border-border bg-background p-4">
+          <p className="text-sm font-semibold text-foreground">¿Qué muestra cada curva?</p>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+            ROC compara recall con falsas alarmas. Precisión-recall muestra cuánto recall se obtiene sin perder
+            precisión y suele ser más informativa con clases desbalanceadas.
+          </p>
+        </div>
+      </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <RocChart points={roc} summary={rocSummary} />
@@ -90,6 +98,12 @@ export function RocPrModule({ presetId, positiveInverted, seed }: RocPrModulePro
           },
         ]}
       />
+
+      <p className="text-xs leading-relaxed text-muted-foreground">
+        Nota: las curvas usan {samples.length} puntuaciones sintéticas reproducibles derivadas del preset
+        ({counts.truePositive} VP, {counts.falsePositive} FP, {counts.falseNegative} FN y {counts.trueNegative}{" "}
+        VN). Con un umbral de 0.5 reproducen la matriz mostrada arriba.
+      </p>
     </div>
   );
 }

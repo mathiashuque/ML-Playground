@@ -122,8 +122,8 @@ export function gradientDescentStep(
   };
 }
 
-export const GRADIENT_DESCENT_MAX_ITERATIONS = 500;
-export const GRADIENT_DESCENT_CONVERGENCE_EPSILON = 1e-7;
+export const GRADIENT_DESCENT_MAX_ITERATIONS = 100;
+export const GRADIENT_DESCENT_CONVERGENCE_EPSILON = 1e-4;
 
 export interface GradientDescentStepResult {
   model: LineModel;
@@ -170,9 +170,10 @@ export interface GradientDescentRunResult {
 
 /**
  * Runs gradient descent from `initialModel` until the MSE improvement
- * between consecutive iterations drops below the convergence epsilon, or
- * `maxIterations` is reached — whichever comes first, so a bad learning rate
- * can never spin the browser forever.
+ * between consecutive iterations drops below the convergence epsilon, a
+ * result becomes non-finite, or `maxIterations` is reached — whichever comes
+ * first. A finite increase in loss is kept visible so the demo can show the
+ * oscillation produced by an overly large learning rate.
  */
 export function runGradientDescent(
   points: readonly Point2D[],

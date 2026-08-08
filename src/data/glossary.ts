@@ -1,4 +1,6 @@
 import { demos } from "./demos";
+import { fundamentals } from "./fundamentals";
+import type { Demo } from "@/types/demo";
 
 export interface GlossaryEntry {
   term: string;
@@ -71,12 +73,14 @@ const DEFINITIONS: Record<string, string> = {
     "Entropía cruzada binaria: función de pérdida para clasificación que penaliza con más fuerza una predicción confiada y equivocada que una insegura y equivocada. La regresión logística la minimiza por descenso de gradiente.",
 };
 
-const uniqueTerms = Array.from(new Set(demos.flatMap((demo) => demo.relatedConcepts))).sort((a, b) =>
-  a.localeCompare(b, "es"),
-);
+const glossarySources = [...demos, fundamentals];
 
-export function demosForTerm(term: string): typeof demos {
-  return demos.filter((demo) => demo.relatedConcepts.includes(term));
+const uniqueTerms = Array.from(
+  new Set(glossarySources.flatMap((source) => source.relatedConcepts)),
+).sort((a, b) => a.localeCompare(b, "es"));
+
+export function demosForTerm(term: string): Demo[] {
+  return glossarySources.filter((source) => source.relatedConcepts.includes(term));
 }
 
 export const glossary: GlossaryEntry[] = uniqueTerms.map((term) => {

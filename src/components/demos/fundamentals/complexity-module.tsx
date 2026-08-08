@@ -50,15 +50,17 @@ export function ComplexityModule({ train, validation, degree, onDegreeChange }: 
 
   return (
     <div className="flex flex-col gap-4">
-      <SliderControl
-        label="Complejidad (grado del polinomio)"
-        description="Grado 1 es una recta; grados altos pueden seguir cada fluctuación del ruido."
-        value={degree}
-        min={DEGREE_MIN}
-        max={DEGREE_MAX}
-        step={1}
-        onChange={(value) => onDegreeChange(Math.round(value))}
-      />
+      <div className="rounded-sm border border-border bg-background p-4">
+        <SliderControl
+          label="Complejidad (grado del polinomio)"
+          description="Grado 1 dibuja una recta. Al aumentar el grado, la curva puede adaptarse a patrones más complejos y también al ruido."
+          value={degree}
+          min={DEGREE_MIN}
+          max={DEGREE_MAX}
+          step={1}
+          onChange={(value) => onDegreeChange(Math.round(value))}
+        />
+      </div>
 
       <ComplexityChart train={train} validation={validation} model={fit.defined ? fit.model : null} degree={degree} />
 
@@ -78,10 +80,11 @@ export function ComplexityModule({ train, validation, degree, onDegreeChange }: 
         ]}
       />
 
-      <p role="status" className="border border-border bg-surface-raised p-3 text-sm text-foreground">
-        Diagnóstico: <strong>{DIAGNOSIS_LABEL[diagnosis]}</strong>.{" "}
-        <span className="text-muted-foreground">{DIAGNOSIS_DESCRIPTION[diagnosis]}</span>
-      </p>
+      <div role="status" className="border-l-2 border-accent bg-background p-4 text-sm text-foreground">
+        <p className="font-mono text-[11px] font-semibold tracking-wide text-accent uppercase">Diagnóstico</p>
+        <p className="mt-1 font-semibold">{DIAGNOSIS_LABEL[diagnosis]}</p>
+        <p className="mt-1 leading-relaxed text-muted-foreground">{DIAGNOSIS_DESCRIPTION[diagnosis]}</p>
+      </div>
 
       <p className="text-xs leading-relaxed text-muted-foreground">
         El conjunto de test (separado en el módulo de partición) no participa aquí: se reserva para una

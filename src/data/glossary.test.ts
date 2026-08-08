@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { demos } from "./demos";
+import { fundamentals } from "./fundamentals";
 import { demosForTerm, glossary, glossarySlug } from "./glossary";
+
+const glossarySources = [...demos, fundamentals];
 
 describe("glossary", () => {
   it("has an entry for every term used in relatedConcepts across the catalog", () => {
-    const usedTerms = new Set(demos.flatMap((demo) => demo.relatedConcepts));
+    const usedTerms = new Set(glossarySources.flatMap((source) => source.relatedConcepts));
     const glossaryTerms = new Set(glossary.map((entry) => entry.term));
     for (const term of usedTerms) {
       expect(glossaryTerms.has(term), `missing glossary entry for "${term}"`).toBe(true);
@@ -12,7 +15,7 @@ describe("glossary", () => {
   });
 
   it("does not define terms nobody uses", () => {
-    const usedTerms = new Set(demos.flatMap((demo) => demo.relatedConcepts));
+    const usedTerms = new Set(glossarySources.flatMap((source) => source.relatedConcepts));
     for (const entry of glossary) {
       expect(usedTerms.has(entry.term), `glossary defines unused term "${entry.term}"`).toBe(true);
     }

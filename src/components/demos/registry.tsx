@@ -5,7 +5,6 @@ import { DecisionTreeDemoPage } from "./decision-tree/decision-tree-demo-page";
 import { LogisticRegressionDemoPage } from "./regresion-logistica/logistic-regression-demo-page";
 import { KMeansDemoPage } from "./k-means/k-means-demo-page";
 import { TfidfDemoPage } from "./tfidf/tfidf-demo-page";
-import { FundamentalsDemoPage } from "./fundamentals/fundamentals-demo-page";
 
 export type DemoPageComponent = (props: { demo: Demo; searchParams: URLSearchParams }) => React.ReactNode;
 
@@ -22,5 +21,4 @@ export const demoPageRegistry: Record<string, DemoPageComponent> = {
   "regresion-logistica": LogisticRegressionDemoPage,
   "k-means": KMeansDemoPage,
   "tfidf-similitud": TfidfDemoPage,
-  fundamentos: FundamentalsDemoPage,
 };

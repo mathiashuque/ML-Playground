@@ -143,28 +143,58 @@ export function ConfusionMatrixModule({
         Invertir clase positiva
       </label>
 
-      <div>
-        <table className="w-full max-w-xl border-separate border-spacing-1 text-left text-sm">
-          <caption className="mb-2 text-left text-xs text-muted-foreground">
-            Matriz de confusión editable. Cada celda indica si la predicción fue un acierto o un error,
-            además del recuento — la distinción no depende del color.
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_16rem]">
+        <div className="min-w-0">
+        <table className="w-full table-fixed border-separate border-spacing-1 text-left text-sm">
+          <caption className="mb-3 text-left text-xs leading-relaxed text-muted-foreground">
+            Las filas son las predicciones del modelo y las columnas son los valores reales. Las celdas de
+            la diagonal son aciertos; las otras dos son errores.
           </caption>
+          <thead>
+            <tr>
+              <th scope="col" className="w-[34%] p-2 font-mono text-[10px] tracking-wide text-muted-foreground uppercase sm:text-[11px]">
+                Predicción ↓ / Real →
+              </th>
+              <th scope="col" className="p-2 text-center text-xs font-semibold text-foreground">
+                Positivo
+              </th>
+              <th scope="col" className="p-2 text-center text-xs font-semibold text-foreground">
+                Negativo
+              </th>
+            </tr>
+          </thead>
           <tbody>
             {[0, 1].map((rowIndex) => (
               <tr key={rowIndex}>
+                <th scope="row" className="p-2 text-[11px] font-semibold text-foreground sm:text-xs">
+                  Predicho {rowIndex === 0 ? "positivo" : "negativo"}
+                </th>
                 {[0, 1].map((colIndex) => {
                   const cell = CELLS[rowIndex * 2 + colIndex];
                   const inputId = `${idPrefix}-${cell.key}`;
                   return (
-                    <td key={cell.key} className="border border-border p-2 align-top">
-                      <label htmlFor={inputId} className="block text-xs text-muted-foreground">
-                        {cell.rowLabel} · {cell.columnLabel}{" "}
-                        <span className="font-medium text-foreground">
-                          ({cell.agreement === "acierto" ? "acierto" : "error"})
+                    <td
+                      key={cell.key}
+                      className={`border p-3 align-top ${
+                        cell.agreement === "acierto"
+                          ? "border-accent bg-background"
+                          : "border-border bg-surface-raised"
+                      }`}
+                    >
+                      <label htmlFor={inputId} className="flex items-center justify-between gap-2 text-xs">
+                        <span className="font-mono font-semibold text-foreground">
+                          {cell.key === "truePositive" && "VP"}
+                          {cell.key === "falsePositive" && "FP"}
+                          {cell.key === "falseNegative" && "FN"}
+                          {cell.key === "trueNegative" && "VN"}
+                        </span>
+                        <span className={cell.agreement === "acierto" ? "text-success" : "text-signal"}>
+                          {cell.agreement}
                         </span>
                       </label>
                       <input
                         id={inputId}
+                        aria-label={`${cell.rowLabel} · ${cell.columnLabel} (${cell.agreement})`}
                         type="number"
                         inputMode="numeric"
                         min={0}
@@ -172,7 +202,7 @@ export function ConfusionMatrixModule({
                         value={counts[cell.key]}
                         onChange={(event) => updateCount(cell.key, event.target.valueAsNumber)}
                         onBlur={commitCount}
-                        className="mt-1 w-24 border border-border-strong bg-surface px-2 py-1 font-mono text-sm text-foreground"
+                        className="mt-2 min-w-0 w-full border border-border-strong bg-surface px-2 py-1.5 font-mono text-base font-semibold text-foreground"
                       />
                     </td>
                   );
@@ -181,7 +211,19 @@ export function ConfusionMatrixModule({
             ))}
           </tbody>
         </table>
-        <p className="mt-2 text-xs text-muted-foreground">Total de muestras: {total}.</p>
+        </div>
+        <aside className="rounded-sm border border-border bg-background p-4">
+          <p className="font-mono text-[11px] font-semibold tracking-wide text-accent uppercase">Cómo leerla</p>
+          <p className="mt-2 text-sm leading-relaxed text-foreground">
+            <strong>VP y VN</strong> son aciertos. <strong>FP</strong> es una falsa alarma y <strong>FN</strong>
+            es un positivo que el modelo no detectó.
+          </p>
+          <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+            Total: {total} muestras. Edita cualquier recuento y observa qué métricas cambian.
+          </p>
+        </aside>
+      </div>
+      <div>
         <div className="mt-2 flex flex-wrap gap-2">
           <UndoButton onUndo={handleUndo} canUndo={countsUndo.canUndo} />
           {isCustom && (
@@ -199,7 +241,7 @@ export function ConfusionMatrixModule({
         </p>
       </div>
 
-      <div>
+      <div className="border-t border-border pt-5">
         <div className="mb-2 flex items-center justify-end">
           <ExportCsvButton
             filename={`fundamentos-metricas-${presetId}-${new Date().toISOString().slice(0, 10)}.csv`}

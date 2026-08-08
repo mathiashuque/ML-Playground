@@ -83,23 +83,6 @@ export const demos: Demo[] = [
     relatedConcepts: ["tokenización", "TF-IDF", "similitud del coseno"],
     featured: false,
   },
-  {
-    slug: "fundamentos",
-    name: "Fundamentos: métricas, overfitting y partición de datos",
-    shortDescription:
-      "Divide manualmente un dataset en entrenamiento y test para observar la capacidad de generalización.",
-    category: "fundamentos",
-    difficulty: "principiante",
-    learningType: "transversal",
-    status: "disponible",
-    relatedConcepts: [
-      "overfitting",
-      "underfitting",
-      "validación cruzada",
-      "métricas",
-    ],
-    featured: false,
-  },
 ];
 
 export function getDemoBySlug(slug: string): Demo | undefined {

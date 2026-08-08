@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { NumberField } from "@/components/ui/number-field";
 import { buildFundamentalsDataset, type FundamentalsDataset } from "@/lib/ml/fundamentals-dataset";
 import {
@@ -23,6 +23,31 @@ import { ComplexityModule } from "./complexity-module";
 interface FundamentalsPlaygroundProps {
   initialParams: FundamentalsParams;
   initialDataset: FundamentalsDataset;
+}
+
+function ModuleHeader({
+  number,
+  title,
+  eyebrow,
+  children,
+}: {
+  number: string;
+  title: string;
+  eyebrow: string;
+  children: ReactNode;
+}) {
+  return (
+    <header className="grid gap-4 border-b border-border bg-background p-5 sm:grid-cols-[3rem_1fr] sm:p-6">
+      <span className="flex h-10 w-10 items-center justify-center rounded-full border border-accent font-mono text-xs font-semibold text-accent">
+        {number}
+      </span>
+      <div>
+        <p className="font-mono text-[11px] font-semibold tracking-wide text-accent uppercase">{eyebrow}</p>
+        <h3 className="mt-1 text-xl font-semibold tracking-tight text-foreground">{title}</h3>
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">{children}</p>
+      </div>
+    </header>
+  );
 }
 
 export function FundamentalsPlayground({ initialParams, initialDataset }: FundamentalsPlaygroundProps) {
@@ -100,21 +125,33 @@ export function FundamentalsPlayground({ initialParams, initialDataset }: Fundam
     : `La suma actual es ${splitSum}%. Debe ser exactamente 100% para recalcular la partición.`;
 
   return (
-    <div className="flex flex-col gap-10">
-      <section aria-labelledby="fundamentals-module-1">
-        <h3 id="fundamentals-module-1" className="mb-1 text-lg font-semibold text-foreground">
-          Módulo 1 · Partición de datos
-        </h3>
-        <p className="mb-4 max-w-prose text-sm leading-relaxed text-muted-foreground">
-          Un dataset sintético determinista ({dataset.samples.length} muestras, semilla {params.seed}) se
-          mezcla de forma reproducible y se divide en entrenamiento, validación y test. El{" "}
-          <strong>test nunca debe influir en la elección de modelo o hiperparámetros</strong> (eso incluye el
-          grado del módulo 3): si se usa para decidir, deja de medir generalización real y se convierte en
-          una segunda validación disfrazada.
-        </p>
+    <div className="flex flex-col gap-6">
+      <nav aria-label="Módulos interactivos" className="grid grid-cols-1 gap-px overflow-hidden rounded-sm border border-border bg-border sm:grid-cols-3">
+        {[
+          ["#fundamentos-particion", "01", "Partición"],
+          ["#fundamentos-metricas", "02", "Métricas"],
+          ["#fundamentos-complejidad", "03", "Complejidad"],
+        ].map(([href, number, label]) => (
+          <a key={href} href={href} className="flex items-center gap-3 bg-surface px-4 py-3 text-sm text-foreground hover:text-accent">
+            <span className="font-mono text-xs font-semibold text-accent">{number}</span>
+            {label}
+          </a>
+        ))}
+      </nav>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[280px_1fr]">
-          <div className="flex flex-col gap-4">
+      <section id="fundamentos-particion" aria-labelledby="fundamentals-module-1" className="scroll-mt-24 overflow-hidden rounded-sm border border-border bg-surface">
+        <div id="fundamentals-module-1">
+          <ModuleHeader number="01" eyebrow="Separar" title="Partición de datos">
+            Divide el dataset en tres grupos con responsabilidades distintas. El test queda reservado para
+            la evaluación final y no participa en ninguna decisión previa.
+          </ModuleHeader>
+        </div>
+
+        <div className="grid grid-cols-1 gap-6 p-5 sm:p-6 lg:grid-cols-[280px_1fr]">
+          <aside className="flex flex-col gap-4 rounded-sm border border-border bg-background p-4">
+            <p className="font-mono text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+              Configuración
+            </p>
             <NumberField
               label="Seed"
               description="Semilla del generador determinista y de la mezcla."
@@ -175,24 +212,38 @@ export function FundamentalsPlayground({ initialParams, initialDataset }: Fundam
             </div>
 
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Política de redondeo: entrenamiento y validación se redondean al entero más cercano; test recibe
-              siempre el resto, así ningún dato se pierde ni se duplica entre particiones.
+              Los recuentos se redondean a muestras completas. Test recibe el resto para que ninguna muestra
+              se pierda o aparezca dos veces.
             </p>
-          </div>
+          </aside>
 
           <div className="flex flex-col gap-3">
-            <dl className="grid grid-cols-3 gap-4 border border-border bg-surface p-4 text-sm">
+            <div>
+              <p className="font-mono text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                Resultado de la partición
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {dataset.samples.length} muestras sintéticas · seed {params.seed}
+              </p>
+            </div>
+            <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-sm border border-border bg-border text-sm">
               <div>
-                <dt className="text-muted-foreground">Entrenamiento</dt>
-                <dd className="font-mono text-xl text-foreground">{dataset.split.train.length}</dd>
+                <div className="h-full bg-background p-4">
+                  <dt className="text-xs text-muted-foreground">Entrenamiento</dt>
+                  <dd className="mt-1 font-mono text-2xl font-semibold text-foreground">{dataset.split.train.length}</dd>
+                </div>
               </div>
               <div>
-                <dt className="text-muted-foreground">Validación</dt>
-                <dd className="font-mono text-xl text-foreground">{dataset.split.validation.length}</dd>
+                <div className="h-full bg-background p-4">
+                  <dt className="text-xs text-muted-foreground">Validación</dt>
+                  <dd className="mt-1 font-mono text-2xl font-semibold text-foreground">{dataset.split.validation.length}</dd>
+                </div>
               </div>
               <div>
-                <dt className="text-muted-foreground">Test</dt>
-                <dd className="font-mono text-xl text-foreground">{dataset.split.test.length}</dd>
+                <div className="h-full bg-background p-4">
+                  <dt className="text-xs text-muted-foreground">Test</dt>
+                  <dd className="mt-1 font-mono text-2xl font-semibold text-foreground">{dataset.split.test.length}</dd>
+                </div>
               </div>
             </dl>
             <SplitTable train={dataset.split.train} validation={dataset.split.validation} test={dataset.split.test} />
@@ -200,41 +251,44 @@ export function FundamentalsPlayground({ initialParams, initialDataset }: Fundam
         </div>
       </section>
 
-      <section aria-labelledby="fundamentals-module-2" className="border-t border-border pt-8">
-        <h3 id="fundamentals-module-2" className="mb-1 text-lg font-semibold text-foreground">
-          Módulo 2 · Métricas de clasificación
-        </h3>
-        <p className="mb-4 max-w-prose text-sm leading-relaxed text-muted-foreground">
-          Edita la matriz de confusión o carga el preset desbalanceado para ver cómo una accuracy alta puede
-          esconder un recall pésimo en la clase minoritaria.
-        </p>
-        <ConfusionMatrixModule
-          presetId={params.confusionPreset}
-          positiveInverted={params.positiveInverted}
-          onPresetChange={(id) => applyParamChange({ confusionPreset: id })}
-          onPositiveInvertedChange={(inverted) => applyParamChange({ positiveInverted: inverted })}
-        />
+      <section id="fundamentos-metricas" aria-labelledby="fundamentals-module-2" className="scroll-mt-24 overflow-hidden rounded-sm border border-border bg-surface">
+        <div id="fundamentals-module-2">
+          <ModuleHeader number="02" eyebrow="Medir" title="Métricas de clasificación">
+            Cambia la matriz y observa qué pregunta responde cada métrica. El preset desbalanceado demuestra
+            por qué una accuracy alta no siempre significa que el modelo sea útil.
+          </ModuleHeader>
+        </div>
+        <div className="p-5 sm:p-6">
+          <ConfusionMatrixModule
+            presetId={params.confusionPreset}
+            positiveInverted={params.positiveInverted}
+            onPresetChange={(id) => applyParamChange({ confusionPreset: id })}
+            onPositiveInvertedChange={(inverted) => applyParamChange({ positiveInverted: inverted })}
+          />
 
-        <div className="mt-8 border-t border-border pt-6">
-          <h4 className="mb-1 text-base font-semibold text-foreground">Curvas ROC y precisión-recall</h4>
-          <RocPrModule presetId={params.confusionPreset} positiveInverted={params.positiveInverted} seed={params.seed} />
+          <div className="mt-8 border-t border-border pt-8">
+            <p className="font-mono text-[11px] font-semibold tracking-wide text-accent uppercase">Cambiar el umbral</p>
+            <h4 className="mt-1 text-lg font-semibold text-foreground">Curvas ROC y precisión-recall</h4>
+            <RocPrModule presetId={params.confusionPreset} positiveInverted={params.positiveInverted} seed={params.seed} />
+          </div>
         </div>
       </section>
 
-      <section aria-labelledby="fundamentals-module-3" className="border-t border-border pt-8">
-        <h3 id="fundamentals-module-3" className="mb-1 text-lg font-semibold text-foreground">
-          Módulo 3 · Underfitting y overfitting
-        </h3>
-        <p className="mb-4 max-w-prose text-sm leading-relaxed text-muted-foreground">
-          El mismo dataset y partición del módulo 1 alimenta un ajuste polinómico: el entrenamiento usa solo
-          la partición de entrenamiento, el error de validación usa solo la partición de validación.
-        </p>
-        <ComplexityModule
-          train={trainPoints}
-          validation={validationPoints}
-          degree={params.degree}
-          onDegreeChange={handleDegreeChange}
-        />
+      <section id="fundamentos-complejidad" aria-labelledby="fundamentals-module-3" className="scroll-mt-24 overflow-hidden rounded-sm border border-border bg-surface">
+        <div id="fundamentals-module-3">
+          <ModuleHeader number="03" eyebrow="Diagnosticar" title="Underfitting y overfitting">
+            Aumenta el grado del polinomio y compara entrenamiento con validación. La meta no es minimizar el
+            error de entrenamiento a cualquier precio, sino conservar un buen resultado con datos no vistos.
+          </ModuleHeader>
+        </div>
+        <div className="p-5 sm:p-6">
+          <ComplexityModule
+            train={trainPoints}
+            validation={validationPoints}
+            degree={params.degree}
+            onDegreeChange={handleDegreeChange}
+          />
+        </div>
       </section>
 
       <div className="flex flex-col gap-2 border-t border-border pt-6">

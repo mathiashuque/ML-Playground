@@ -2,8 +2,11 @@ import { Fragment } from "react";
 import Link from "next/link";
 import type { Demo } from "@/types/demo";
 import { DemoShell } from "@/components/demos/demo-shell";
+import { AlgorithmSummary } from "@/components/ui/algorithm-summary";
+import { ConceptCard, ConceptGrid } from "@/components/ui/concept-card";
 import { ExplainerBlock } from "@/components/ui/explainer-block";
-import { HelpTooltip } from "@/components/ui/help-tooltip";
+import { NoteAside } from "@/components/ui/note-aside";
+import { TopicSection } from "@/components/ui/topic-section";
 import { parseFundamentalsParams } from "@/lib/params/fundamentals-params";
 import { buildFundamentalsDataset } from "@/lib/ml/fundamentals-dataset";
 import { FundamentalsPlayground } from "./fundamentals-playground";
@@ -24,75 +27,119 @@ export function FundamentalsDemoPage({
       demo={demo}
       description={
         <Fragment>
-        <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
-          Antes de comparar modelos hace falta un vocabulario común: cómo se parte un dataset, qué mide
-          realmente cada métrica de clasificación y cómo se ve un modelo que no ha aprendido lo suficiente
-          frente a uno que memorizó de más. Esta demo combina los tres en un mismo dataset{" "}
-          <strong>sintético y determinista</strong>, no datos reales.
-        </p>
-        <ExplainerBlock title="Train, validation y test">
-          <p>
-            <strong>Entrenamiento</strong> ajusta los parámetros del modelo. <strong>Validación</strong> guía
-            decisiones humanas sobre el modelo — qué hiperparámetro, qué grado de complejidad, cuándo parar —
-            comparando el error en datos que el entrenamiento no vio. <strong>Test</strong> se toca una sola
-            vez, al final, para estimar cómo se comportará el modelo con datos nuevos.
-          </p>
-          <p className="flex flex-wrap items-center gap-2">
-            Si el test se usa para elegir entre configuraciones — aunque sea &quot;solo para mirar&quot; —, dejó de
-            medir generalización: sus resultados se filtran indirectamente en las decisiones, un problema
-            conocido como <strong>data leakage</strong>.
-            <HelpTooltip
-              label="Qué es data leakage"
-              text="Cualquier información del conjunto de evaluación (test) que influye, directa o indirectamente, en el entrenamiento o en la selección del modelo. El síntoma es que el modelo rinde mejor en el reporte que en producción."
-            />
-          </p>
-          <p>
-            El módulo 3 reutiliza la misma partición: entrena con el conjunto de entrenamiento, decide el
-            grado del polinomio mirando el error de validación, y nunca calcula el error de test durante ese
-            proceso.
-          </p>
-        </ExplainerBlock>
-        <ExplainerBlock title="Métricas de clasificación">
-          <p>
-            <strong>Accuracy</strong> = (VP + VN) / total: proporción de predicciones correctas. Es intuitiva
-            pero engañosa con clases desbalanceadas — un modelo que siempre predice la clase mayoritaria
-            puede tener accuracy alta sin ser útil.
-          </p>
-          <p>
-            <strong>Precision</strong> = VP / (VP + FP): de lo que el modelo marcó como positivo, cuánto era
-            realmente positivo. <strong>Recall</strong> = VP / (VP + FN): de todo lo que era realmente
-            positivo, cuánto encontró el modelo. <strong>Specificity</strong> = VN / (VN + FP): el equivalente
-            de recall para la clase negativa.
-          </p>
-          <p>
-            <strong>F1</strong> es la media armónica de precision y recall — penaliza más que la media
-            aritmética cuando una de las dos es baja. El preset desbalanceado del módulo 2 muestra el caso
-            central: accuracy del 99.1% con recall del 20% en la clase positiva minoritaria.
-          </p>
-          <p>
-            Cuando un denominador es cero (por ejemplo, el modelo nunca predijo la clase positiva) la métrica
-            no tiene un valor bien definido y esta demo lo muestra como &quot;indefinido&quot;, nunca como 0% o NaN.
-          </p>
-        </ExplainerBlock>
-        <ExplainerBlock title="Class imbalance, bias-variance y los límites de una sola partición">
-          <p>
-            Con clases desbalanceadas, optimizar solo accuracy empuja al modelo hacia predecir siempre la
-            clase mayoritaria. Precision, recall y F1 por clase — junto con la matriz de confusión completa —
-            son necesarios para ver ese sesgo.
-          </p>
-          <p>
-            El <strong>trade-off sesgo-varianza</strong> es la tensión detrás del módulo 3: un modelo de baja
-            complejidad tiene alto sesgo (underfitting, no captura el patrón ni en entrenamiento) y un modelo
-            de alta complejidad tiene alta varianza (overfitting, se ajusta al ruido específico de la muestra
-            de entrenamiento y no generaliza).
-          </p>
-          <p>
-            Una única partición train/validation/test depende de qué muestras cayeron en cada lado por azar
-            — con datasets pequeños, el resultado puede variar notablemente si se repite con otra semilla.
-            Validación cruzada (fuera del alcance de esta demo) promedia varias particiones para reducir esa
-            varianza en la estimación.
-          </p>
-        </ExplainerBlock>
+          <AlgorithmSummary
+            what="Presenta las herramientas que se usan para saber si un modelo funciona: partición de datos, métricas y control de la complejidad."
+            useCase="Distinguir un modelo que generaliza de uno que solo parece bueno porque fue evaluado con los datos equivocados o memorizó el entrenamiento."
+          />
+
+          <div className="rounded-sm border border-border bg-surface p-5 sm:p-6">
+            <p className="font-mono text-xs font-semibold tracking-wide text-accent uppercase">
+              La idea central
+            </p>
+            <p className="mt-2 max-w-3xl text-base leading-relaxed text-foreground">
+              Un modelo no se evalúa preguntando cuánto recuerda, sino <strong>qué tan bien responde ante
+              datos que nunca vio</strong>. Para comprobarlo hay que separar los datos, elegir una métrica
+              adecuada y vigilar que la complejidad no convierta aprendizaje en memorización.
+            </p>
+          </div>
+
+          <nav aria-label="Recorrido de fundamentos" className="grid gap-3 md:grid-cols-3">
+            {[
+              {
+                href: "#fundamentos-particion",
+                number: "01",
+                title: "Separar",
+                text: "Entrenar, elegir y evaluar con datos distintos.",
+              },
+              {
+                href: "#fundamentos-metricas",
+                number: "02",
+                title: "Medir",
+                text: "Leer los aciertos y errores de una clasificación.",
+              },
+              {
+                href: "#fundamentos-complejidad",
+                number: "03",
+                title: "Diagnosticar",
+                text: "Reconocer underfitting y overfitting.",
+              },
+            ].map((step) => (
+              <a
+                key={step.number}
+                href={step.href}
+                className="group rounded-sm border border-border bg-background p-4 transition-colors hover:border-accent"
+              >
+                <span className="font-mono text-xs font-semibold text-accent">{step.number}</span>
+                <span className="mt-3 block text-sm font-semibold text-foreground group-hover:text-accent">
+                  {step.title}
+                </span>
+                <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">{step.text}</span>
+              </a>
+            ))}
+          </nav>
+
+        <TopicSection index={1} title="Train, validation y test">
+          <ConceptGrid>
+            <ConceptCard term="Entrenamiento (train)">
+              El modelo usa estos ejemplos para ajustar sus parámetros.
+            </ConceptCard>
+            <ConceptCard term="Validación">
+              Permite elegir hiperparámetros y complejidad sin mirar el resultado final.
+            </ConceptCard>
+            <ConceptCard term="Test">
+              Se usa una sola vez, al final, para estimar cómo funcionará el modelo con datos nuevos.
+            </ConceptCard>
+            <ConceptCard term="Data leakage">
+              Ocurre cuando información de validación o test influye en el entrenamiento. El resultado parece
+              mejor de lo que realmente es.
+            </ConceptCard>
+          </ConceptGrid>
+          <NoteAside label="En esta demo">
+            El módulo 3 decide el grado del polinomio mirando solo el error de validación, nunca el de test.
+          </NoteAside>
+        </TopicSection>
+
+        <TopicSection index={2} title="Cómo leer una clasificación">
+          <ConceptGrid>
+            <ConceptCard term="Accuracy" formula="(VP+VN) / total">
+              Proporción total de predicciones correctas. Puede engañar si una clase es mucho más frecuente.
+            </ConceptCard>
+            <ConceptCard term="Precision" formula="VP / (VP+FP)">
+              De todo lo que el modelo marcó como positivo, qué proporción realmente lo era.
+            </ConceptCard>
+            <ConceptCard term="Recall" formula="VP / (VP+FN)">
+              De todos los positivos reales, qué proporción logró encontrar el modelo.
+            </ConceptCard>
+            <ConceptCard term="F1" formula="2 × (precision × recall) / (precision + recall)">
+              Resume precision y recall en un valor; será bajo si cualquiera de los dos es bajo.
+            </ConceptCard>
+          </ConceptGrid>
+          <NoteAside label="Indefinido, no cero">
+            Con un denominador en cero (p. ej. el modelo nunca predijo la clase positiva), la métrica se
+            muestra como «indefinido», nunca como 0% o NaN.
+          </NoteAside>
+        </TopicSection>
+
+        <TopicSection index={3} title="Complejidad y generalización">
+          <ConceptGrid>
+            <ConceptCard term="Underfitting · demasiado simple">
+              El modelo no alcanza a representar el patrón. Comete errores tanto en entrenamiento como en
+              validación.
+            </ConceptCard>
+            <ConceptCard term="Buen equilibrio">
+              El error es bajo y parecido en entrenamiento y validación: lo aprendido se transfiere a datos
+              nuevos.
+            </ConceptCard>
+            <ConceptCard term="Overfitting · demasiado complejo">
+              El modelo memoriza detalles y ruido. Rinde muy bien al entrenar, pero empeora con datos de
+              validación.
+            </ConceptCard>
+          </ConceptGrid>
+          <NoteAside label="Una partición no cuenta toda la historia">
+            El resultado puede cambiar según qué muestras caigan en cada grupo. La validación cruzada repite
+            este proceso con varias particiones para obtener una estimación más estable.
+          </NoteAside>
+        </TopicSection>
         </Fragment>
       }
       playground={<FundamentalsPlayground initialParams={initialParams} initialDataset={initialDataset} />}

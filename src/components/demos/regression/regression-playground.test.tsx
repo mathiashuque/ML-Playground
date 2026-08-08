@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { parseRegressionParams } from "@/lib/params/regression-params";
 import { buildRegressionDataset } from "@/lib/ml/regression-dataset";
+import { GRADIENT_DESCENT_MAX_ITERATIONS } from "@/lib/ml/linear-regression";
 import { RegressionPlayground } from "./regression-playground";
 import type { Point2D } from "@/lib/ml/point";
 
@@ -43,13 +44,13 @@ describe("RegressionPlayground", () => {
     const user = userEvent.setup();
     setup();
 
-    expect(screen.getByText("0 / 500")).toBeInTheDocument();
+    expect(screen.getByText(`0 / ${GRADIENT_DESCENT_MAX_ITERATIONS}`)).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Avanzar 1 iteración" }));
 
-    expect(screen.getByText("1 / 500")).toBeInTheDocument();
+    expect(screen.getByText(`1 / ${GRADIENT_DESCENT_MAX_ITERATIONS}`)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Reiniciar entrenamiento" }));
-    expect(screen.getByText("0 / 500")).toBeInTheDocument();
+    expect(screen.getByText(`0 / ${GRADIENT_DESCENT_MAX_ITERATIONS}`)).toBeInTheDocument();
   });
 
   it("changing a generation parameter regenerates the dataset and resets training", async () => {
@@ -57,12 +58,12 @@ describe("RegressionPlayground", () => {
     setup();
 
     await user.click(screen.getByRole("button", { name: "Avanzar 1 iteración" }));
-    expect(screen.getByText("1 / 500")).toBeInTheDocument();
+    expect(screen.getByText(`1 / ${GRADIENT_DESCENT_MAX_ITERATIONS}`)).toBeInTheDocument();
 
     const slider = screen.getByRole("slider", { name: "Cantidad de puntos" });
     fireEvent.change(slider, { target: { value: "20" } });
 
-    expect(screen.getByText("0 / 500")).toBeInTheDocument();
+    expect(screen.getByText(`0 / ${GRADIENT_DESCENT_MAX_ITERATIONS}`)).toBeInTheDocument();
   });
 
   it("resetting with the same seed reproduces the same dataset", async () => {
@@ -144,7 +145,7 @@ describe("RegressionPlayground", () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it("shows convergence, divergence, and iteration-limit outcomes", () => {
+  it("shows convergence, numeric-limit, and iteration-limit outcomes", () => {
     const convergedView = setupWithPoints([{ x: 0, y: 0 }], 0.1);
     fireEvent.click(screen.getByRole("button", { name: "Ejecutar hasta convergencia" }));
     expect(screen.getByText("Convergencia")).toBeVisible();
@@ -152,13 +153,32 @@ describe("RegressionPlayground", () => {
 
     const divergentView = setupWithPoints([{ x: 10, y: 10 }], 1);
     fireEvent.click(screen.getByRole("button", { name: "Ejecutar hasta convergencia" }));
-    expect(screen.getByText("Divergencia")).toBeVisible();
+    expect(screen.getByText("Límite numérico")).toBeVisible();
+    expect(screen.getAllByText("fuera de escala")).not.toHaveLength(0);
     divergentView.unmount();
 
     setupWithPoints([{ x: 1, y: 1 }], 0.001);
     fireEvent.click(screen.getByRole("button", { name: "Ejecutar hasta convergencia" }));
     expect(screen.getByText("Límite")).toBeVisible();
-    expect(screen.getByText("500 / 500")).toBeVisible();
+    expect(
+      screen.getByText(
+        `${GRADIENT_DESCENT_MAX_ITERATIONS} / ${GRADIENT_DESCENT_MAX_ITERATIONS}`,
+      ),
+    ).toBeVisible();
+  });
+
+  it("clamps a 0.244 learning rate and lets its finite loss run to the iteration limit", () => {
+    setup("seed=42&pointCount=24&noise=1.5&learningRate=0.244");
+
+    fireEvent.click(screen.getByRole("button", { name: "Ejecutar hasta convergencia" }));
+
+    expect(screen.getByRole("slider", { name: "Learning rate" })).toHaveValue("0.05");
+    expect(screen.getByText("Límite")).toBeVisible();
+    expect(
+      screen.getByText(
+        `${GRADIENT_DESCENT_MAX_ITERATIONS} / ${GRADIENT_DESCENT_MAX_ITERATIONS}`,
+      ),
+    ).toBeVisible();
   });
 
   it("honors prefers-reduced-motion and communicates why playback is disabled", () => {

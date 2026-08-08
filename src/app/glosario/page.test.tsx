@@ -18,6 +18,6 @@ describe("GlossaryPage", () => {
     const container = overfittingHeading.closest("div");
     expect(container).not.toBeNull();
     expect(container!.querySelector('a[href="/demos/arbol-decision"]')).not.toBeNull();
-    expect(container!.querySelector('a[href="/demos/fundamentos"]')).not.toBeNull();
+    expect(container!.querySelector('a[href="/fundamentos"]')).not.toBeNull();
   });
 });

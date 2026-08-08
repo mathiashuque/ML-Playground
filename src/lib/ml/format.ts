@@ -19,6 +19,21 @@ export function formatNumber(value: number, decimals = 3): string {
   return value.toFixed(decimals);
 }
 
+export function formatBoundedNumber(
+  value: number,
+  decimals = 2,
+  maxAbsoluteValue = 1_000_000,
+): string {
+  if (Math.abs(value) >= maxAbsoluteValue) {
+    return "fuera de escala";
+  }
+  return formatNumber(value, decimals);
+}
+
+export function formatMse(value: number): string {
+  return formatBoundedNumber(value, 2);
+}
+
 export function formatPercent(value: number, decimals = 1): string {
   assertDecimals(decimals);
   if (Number.isNaN(value)) {

@@ -11,7 +11,7 @@ export const SEED_MAX = 9999;
 export const DEFAULT_SEED = 42;
 
 export const LEARNING_RATE_MIN = 0.001;
-export const LEARNING_RATE_MAX = 1;
+export const LEARNING_RATE_MAX = 0.05;
 export const DEFAULT_LEARNING_RATE = 0.02;
 
 export const POINT_COUNT_MIN = 8;

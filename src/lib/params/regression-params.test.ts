@@ -5,6 +5,7 @@ import {
   DEFAULT_OUTLIERS,
   DEFAULT_POINT_COUNT,
   DEFAULT_SEED,
+  LEARNING_RATE_MAX,
   NOISE_MAX,
   POINT_COUNT_MAX,
   POINT_COUNT_MIN,
@@ -22,6 +23,10 @@ describe("parseSeed / parseLearningRate", () => {
     expect(parseSeed("abc")).toBe(DEFAULT_SEED);
     expect(parseLearningRate(null)).toBe(DEFAULT_LEARNING_RATE);
     expect(parseLearningRate("abc")).toBe(DEFAULT_LEARNING_RATE);
+  });
+
+  it("clamps the learning rate to the range exposed by the demo", () => {
+    expect(parseLearningRate("1")).toBe(LEARNING_RATE_MAX);
   });
 });
 
@@ -64,12 +69,12 @@ describe("parseOutliers", () => {
 describe("parseRegressionParams", () => {
   it("parses a full set of params from the URL", () => {
     const current = new URLSearchParams(
-      "seed=7&learningRate=0.2&pointCount=15&noise=2&outliers=1",
+      "seed=7&learningRate=0.04&pointCount=15&noise=2&outliers=1",
     );
     const parsed = parseRegressionParams(current);
     expect(parsed).toEqual({
       seed: 7,
-      learningRate: 0.2,
+      learningRate: 0.04,
       pointCount: 15,
       noise: 2,
       outliers: true,

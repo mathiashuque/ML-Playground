@@ -21,6 +21,7 @@ interface ChartFrameProps {
   domainY: Domain;
   xLabel?: string;
   yLabel?: string;
+  xTickDecimals?: number;
   children: (scales: ChartScales) => ReactNode;
 }
 
@@ -30,7 +31,16 @@ interface ChartFrameProps {
  * non-visual equivalent. Demos supply their marks via `children`, receiving
  * ready-made pixel scales instead of each reimplementing axis/grid layout.
  */
-export function ChartFrame({ title, summary, domainX, domainY, xLabel, yLabel, children }: ChartFrameProps) {
+export function ChartFrame({
+  title,
+  summary,
+  domainX,
+  domainY,
+  xLabel,
+  yLabel,
+  xTickDecimals = 1,
+  children,
+}: ChartFrameProps) {
   const innerWidth = VIEW_WIDTH - PADDING.left - PADDING.right;
   const innerHeight = VIEW_HEIGHT - PADDING.top - PADDING.bottom;
 
@@ -97,7 +107,7 @@ export function ChartFrame({ title, summary, domainX, domainY, xLabel, yLabel, c
             textAnchor="middle"
             className="fill-muted-foreground font-mono text-[9px]"
           >
-            {formatNumber(tick, 1)}
+            {formatNumber(tick, xTickDecimals)}
           </text>
         ))}
         {ticksY.map((tick) => (

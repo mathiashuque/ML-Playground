@@ -53,7 +53,8 @@ describe("CatalogClient", () => {
     const user = userEvent.setup();
     render(<CatalogClient demos={demos} />);
 
-    await user.click(screen.getByRole("radio", { name: "NLP" }));
+    await user.click(screen.getByRole("radio", { name: "Regresión" }));
+    await user.click(screen.getByRole("radio", { name: "Intermedio" }));
 
     expect(
       screen.getByText("No hay demos con esta combinación de filtros"),

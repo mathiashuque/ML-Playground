@@ -41,20 +41,25 @@ export function PointsTable({ points, onChange, onCommit, onCommittedChange, max
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="max-h-64 overflow-y-auto border border-border">
-        <table className="w-full text-left text-sm">
+      <div className="max-h-64 overflow-x-hidden overflow-y-auto border border-border">
+        <table className="w-full table-fixed text-left text-sm">
           <caption className="sr-only">
             Tabla editable de puntos del dataset: coordenadas x e y, con opción de eliminar cada punto.
           </caption>
-          <thead className="sticky top-0 bg-surface-raised">
+          <colgroup>
+            <col className="w-[30%]" />
+            <col className="w-[30%]" />
+            <col className="w-[40%]" />
+          </colgroup>
+          <thead className="bg-surface-raised">
             <tr>
-              <th scope="col" className="px-3 py-2 font-mono text-xs uppercase text-muted-foreground">
+              <th scope="col" className="px-2 py-2 font-mono text-xs uppercase text-muted-foreground">
                 x
               </th>
-              <th scope="col" className="px-3 py-2 font-mono text-xs uppercase text-muted-foreground">
+              <th scope="col" className="px-2 py-2 font-mono text-xs uppercase text-muted-foreground">
                 y
               </th>
-              <th scope="col" className="px-3 py-2 font-mono text-xs uppercase text-muted-foreground">
+              <th scope="col" className="px-2 py-2 font-mono text-xs uppercase text-muted-foreground">
                 <span className="sr-only">Acciones</span>
               </th>
             </tr>
@@ -62,7 +67,7 @@ export function PointsTable({ points, onChange, onCommit, onCommittedChange, max
           <tbody>
             {points.map((point, index) => (
               <tr key={index} className="border-t border-border">
-                <td className="px-3 py-1.5">
+                <td className="px-2 py-1.5">
                   <label className="sr-only" htmlFor={`point-x-${index}`}>
                     Coordenada x del punto {index + 1}
                   </label>
@@ -80,10 +85,10 @@ export function PointsTable({ points, onChange, onCommit, onCommittedChange, max
                       }
                     }}
                     onBlur={onCommit}
-                    className="w-24 border border-border-strong bg-surface px-2 py-1 font-mono text-xs text-foreground"
+                    className="min-w-0 w-full border border-border-strong bg-surface px-1.5 py-1 font-mono text-xs text-foreground"
                   />
                 </td>
-                <td className="px-3 py-1.5">
+                <td className="px-2 py-1.5">
                   <label className="sr-only" htmlFor={`point-y-${index}`}>
                     Coordenada y del punto {index + 1}
                   </label>
@@ -100,15 +105,15 @@ export function PointsTable({ points, onChange, onCommit, onCommittedChange, max
                       }
                     }}
                     onBlur={onCommit}
-                    className="w-24 border border-border-strong bg-surface px-2 py-1 font-mono text-xs text-foreground"
+                    className="min-w-0 w-full border border-border-strong bg-surface px-1.5 py-1 font-mono text-xs text-foreground"
                   />
                 </td>
-                <td className="px-3 py-1.5">
+                <td className="px-2 py-1.5">
                   <button
                     type="button"
                     onClick={() => removePoint(index)}
                     aria-label={`Eliminar punto ${index + 1}`}
-                    className="border border-border-strong px-2 py-1 text-xs text-foreground hover:border-danger hover:text-danger"
+                    className="w-full border border-border-strong px-1 py-1 text-xs text-foreground hover:border-danger hover:text-danger"
                   >
                     Eliminar
                   </button>

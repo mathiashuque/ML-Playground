@@ -83,7 +83,7 @@ describe("k-means elbow curve (360 points, k=1..6, n_init=10)", () => {
   });
 });
 
-describe("regression gradient descent (60 points, 500 iterations)", () => {
+describe("regression gradient descent (60 points, capped iterations)", () => {
   bench("runGradientDescent", () => {
     runGradientDescent(
       regressionFixture.dataset.points,

@@ -24,7 +24,7 @@ import {
  *   - K-means full run (360 pts, k=6, ≤100 iters):  ≈2 ms
  *   - K-means n_init=10 (360 pts, k=6, ≤100 iters each): ≈9 ms
  *   - K-means elbow curve (360 pts, k=1..6, n_init=10):   ≈28 ms
- *   - Gradient descent (60 pts, 500 iters):         <1 ms
+ *   - Gradient descent (60 pts, capped iterations): <1 ms
  *   - TF-IDF corpus + ranking (6 docs, 240 chars):  ≈5 ms
  *
  * Thresholds below are ~5-10x those numbers, not a tight bound: CI runners

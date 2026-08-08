@@ -17,7 +17,7 @@ import {
   rSquared,
   type LineModel,
 } from "@/lib/ml/linear-regression";
-import { formatNumber } from "@/lib/ml/format";
+import { formatBoundedNumber, formatMse } from "@/lib/ml/format";
 import type { Point2D } from "@/lib/ml/point";
 import {
   LEARNING_RATE_MAX,
@@ -110,16 +110,25 @@ function trainingStatus(
     return { label: "Listo", detail: "Añade al menos un punto para entrenar." };
   }
   if (state.diverged) {
-    return { label: "Divergencia", detail: "El modelo o la pérdida dejó de ser finito." };
+    return {
+      label: "Límite numérico",
+      detail: "El cálculo dejó de ser representable con un número finito.",
+    };
   }
   if (state.converged) {
     return { label: "Convergencia", detail: `Alcanzada en la iteración ${state.iteration}.` };
   }
   if (state.iteration >= GRADIENT_DESCENT_MAX_ITERATIONS) {
-    return { label: "Límite", detail: "Se alcanzaron 500 iteraciones sin convergencia." };
+    return {
+      label: "Límite",
+      detail: `Se alcanzaron ${GRADIENT_DESCENT_MAX_ITERATIONS} iteraciones sin convergencia.`,
+    };
   }
   if (playing) {
-    return { label: "Ejecutando", detail: `Iteración ${state.iteration} de 500.` };
+    return {
+      label: "Ejecutando",
+      detail: `Iteración ${state.iteration} de ${GRADIENT_DESCENT_MAX_ITERATIONS}.`,
+    };
   }
   if (state.iteration > 0) {
     return { label: "En pausa", detail: `Detenido en la iteración ${state.iteration}.` };
@@ -234,7 +243,7 @@ export function RegressionPlayground({ initialParams, initialDataset }: Regressi
 
   function announceIfFinished(state: GradientDescentState) {
     if (state.diverged) {
-      setAnnouncement("El descenso de gradiente diverge con este learning rate. Bájalo y reinicia el entrenamiento.");
+      setAnnouncement("El entrenamiento se detuvo porque el cálculo dejó de ser representable con un número finito.");
     } else if (state.converged) {
       setAnnouncement(`Convergencia alcanzada en la iteración ${state.iteration}.`);
     } else if (state.iteration >= GRADIENT_DESCENT_MAX_ITERATIONS) {
@@ -369,23 +378,26 @@ export function RegressionPlayground({ initialParams, initialDataset }: Regressi
           <MetricsPanel
             title="Métricas del modelo actual (descenso de gradiente)"
             metrics={[
-              { label: "Pendiente", value: formatNumber(gd.model.slope, 3) },
-              { label: "Intercepto", value: formatNumber(gd.model.intercept, 3) },
-              { label: "MSE", value: formatNumber(mse, 4) },
+              { label: "Pendiente", value: formatBoundedNumber(gd.model.slope) },
+              { label: "Intercepto", value: formatBoundedNumber(gd.model.intercept) },
+              {
+                label: "MSE",
+                value: formatMse(mse),
+              },
               {
                 label: "R²",
-                value: formatNumber(r2, 4),
+                value: formatBoundedNumber(r2),
                 description: Number.isNaN(r2) ? "Indefinido: la varianza de y es cero." : undefined,
               },
               { label: "Iteración", value: `${gd.iteration} / ${GRADIENT_DESCENT_MAX_ITERATIONS}` },
               {
                 label: "Δ pendiente vs. óptima",
-                value: formatNumber(slopeDelta, 3),
+                value: formatBoundedNumber(slopeDelta),
                 description: "Diferencia absoluta respecto a la solución cerrada (mínimos cuadrados).",
               },
               {
                 label: "Δ intercepto vs. óptima",
-                value: formatNumber(interceptDelta, 3),
+                value: formatBoundedNumber(interceptDelta),
               },
             ]}
           />
@@ -507,7 +519,8 @@ export function RegressionPlayground({ initialParams, initialDataset }: Regressi
               Not a live region on purpose: during auto-play this updates every
               STEP_INTERVAL_MS (one per iteration), and role="status" would
               have a screen reader narrate every single iteration count
-              non-stop for up to 500 iterations. The meaningful, infrequent
+              non-stop for up to GRADIENT_DESCENT_MAX_ITERATIONS iterations.
+              The meaningful, infrequent
               transitions (start, pause, converge, diverge, iteration limit)
               are already announced once each via the aria-live region below.
             */}

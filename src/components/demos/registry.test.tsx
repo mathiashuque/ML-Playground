@@ -5,6 +5,11 @@ import { TfidfDemoPage } from "./tfidf/tfidf-demo-page";
 import { demoPageRegistry } from "./registry";
 
 describe("demoPageRegistry", () => {
+  it("keeps fundamentos outside the demo catalog and registry", () => {
+    expect(demos.some((demo) => demo.slug === "fundamentos")).toBe(false);
+    expect(demoPageRegistry.fundamentos).toBeUndefined();
+  });
+
   it("registers the real regression page", () => {
     expect(demoPageRegistry["regresion-lineal"]).toBe(RegressionDemoPage);
   });

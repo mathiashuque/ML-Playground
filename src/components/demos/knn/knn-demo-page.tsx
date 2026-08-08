@@ -1,8 +1,12 @@
 import { Fragment } from "react";
 import type { Demo } from "@/types/demo";
 import { DemoShell } from "@/components/demos/demo-shell";
+import { AlgorithmSummary } from "@/components/ui/algorithm-summary";
+import { ConceptCard, ConceptGrid } from "@/components/ui/concept-card";
 import { ExplainerBlock } from "@/components/ui/explainer-block";
 import { HelpTooltip } from "@/components/ui/help-tooltip";
+import { NoteAside } from "@/components/ui/note-aside";
+import { TopicSection } from "@/components/ui/topic-section";
 import { parseKnnParams } from "@/lib/params/knn-params";
 import { buildKnnDataset } from "@/lib/ml/knn-dataset";
 import { KnnPlayground } from "./knn-playground";
@@ -23,85 +27,87 @@ export function KnnDemoPage({
       demo={demo}
       description={
         <Fragment>
+        <AlgorithmSummary
+          what="Clasifica un punto nuevo copiando la clase mayoritaria entre sus k vecinos más parecidos, sin ajustar ningún parámetro de antemano."
+          useCase="Clasificación rápida de implementar cuando hay suficientes datos de ejemplo a mano y la relación entre features y clase es demasiado irregular para modelarla con una fórmula."
+        />
         <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
-          K-Nearest Neighbors clasifica un punto nuevo mirando a sus <code>k</code> vecinos más
-          cercanos en el conjunto de entrenamiento y votando por la clase mayoritaria entre ellos.
-          El dataset de esta demo es <strong>sintético</strong>: se genera con una semilla
-          determinista, no proviene de datos reales.{" "}
+          Clasifica un punto nuevo votando la clase mayoritaria entre sus <code>k</code> vecinos más cercanos.
+          Dataset <strong>sintético</strong>.{" "}
           <a className="text-accent" href="/comparar">
-            Comparar KNN contra el árbol de decisión sobre el mismo dataset →
+            Comparar contra el árbol →
           </a>
         </p>
-        <ExplainerBlock title="Votación entre vecinos">
-          <p>
-            Para clasificar un punto de consulta <code>q</code>, KNN calcula la distancia de{" "}
-            <code>q</code> a cada punto de entrenamiento, ordena esas distancias de menor a mayor,
-            se queda con los <code>k</code> más cercanos y predice la clase con más votos entre
-            ellos. No hay una fase de entrenamiento que ajuste parámetros: el «modelo» es
-            literalmente el conjunto de entrenamiento completo, y todo el trabajo ocurre en el
-            momento de clasificar (aprendizaje perezoso o <em>lazy learning</em>).
-          </p>
-          <p>
-            <strong>Coste de inferencia:</strong> clasificar un único punto cuesta{" "}
-            <code>O(n)</code> para calcular las <code>n</code> distancias más{" "}
-            <code>O(n log n)</code> para ordenarlas, con <code>n</code> el tamaño del dataset. La
-            frontera de decisión que se ve coloreada en el gráfico no es más que este mismo
-            cálculo repetido en una cuadrícula acotada de celdas — cada celda es una clasificación
-            completa, así que el coste de pintar la frontera crece con{" "}
-            <code>resolución² × n log n</code>.
-            <HelpTooltip
-              label="Por qué la frontera no recalcula el escalador por celda"
-              text="Fijar el escalador y el training set escalado una sola vez por configuración (no por celda) evita repetir un trabajo O(n) idéntico en cada una de las resolución² celdas; el resto del costo, ordenar las distancias, sigue siendo por celda porque cada celda es una clasificación distinta."
-            />
-          </p>
-          <p>
-            Cuando dos o más clases empatan en votos entre los <code>k</code> vecinos, esta demo
-            desempata a favor de la clase cuyo vecino individual esté más cerca del punto de
-            consulta — nunca depende del orden de iteración, solo de la distancia. El caso
-            educativo «Empate de votos» del playground reproduce ese desempate exacto.
-          </p>
-        </ExplainerBlock>
-        <ExplainerBlock title="Qué muestra cada métrica">
-          <p>
-            <strong>Predicción:</strong> la clase mayoritaria entre los <code>k</code> vecinos.{" "}
-            <strong>k efectivo:</strong> cuántos vecinos participaron realmente en la votación —
-            coincide con <code>k</code> salvo que el dataset tenga menos puntos, en cuyo caso se
-            usan todos los disponibles.
-          </p>
-          <p className="flex flex-wrap items-center gap-2">
-            <strong>Votos</strong> desglosa cuántos de los <code>k</code> vecinos pertenecen a
-            cada clase.
-            <HelpTooltip
-              label="Distancia mostrada vs. distancia usada"
-              text="La tabla de vecinos siempre muestra la misma distancia que la clasificación usó: si el escalado está activado, es la distancia entre puntos ya estandarizados, no la distancia entre las coordenadas originales."
-            />
-          </p>
-          <p>
-            <strong>Escalado</strong> indica si las features se estandarizaron (media 0, varianza
-            1) antes de medir distancias. Sin estandarizar, una feature con mayor rango numérico
-            domina la distancia aunque no sea más relevante — el caso educativo «Escalas
-            distintas» lo muestra activando y desactivando este control sobre el mismo dataset.
-          </p>
-        </ExplainerBlock>
-        <ExplainerBlock title="Ventajas y limitaciones">
-          <p>
-            KNN es simple, no paramétrico y puede aprender fronteras de decisión arbitrariamente
-            complejas sin asumir una forma funcional — el caso educativo «Círculos concéntricos»
-            muestra una frontera que un clasificador lineal no podría separar. A cambio, no tiene
-            entrenamiento que comprimir el conocimiento en parámetros: cada predicción recorre
-            todo el dataset, por lo que el coste de inferencia crece con <code>n</code> y el
-            dataset completo debe mantenerse en memoria.
-          </p>
-          <p>
-            Es sensible al valor de <code>k</code>: uno demasiado pequeño persigue el ruido de
-            puntos individuales (alta varianza), uno demasiado grande suaviza la frontera hasta
-            perder estructura local e ignorar el vecindario inmediato (alto sesgo). Los casos
-            educativos «k pequeño» y «k grande» comparan ambos extremos sobre el mismo dataset.
-            También es sensible a la escala de las features por depender de una distancia
-            geométrica: estandarizar antes de clasificar es casi siempre necesario cuando las
-            features no comparten unidades.
-          </p>
-        </ExplainerBlock>
+
+        <TopicSection index={1} title="Votación entre vecinos">
+          <ConceptGrid>
+            <ConceptCard term="Lazy learning">
+              No hay entrenamiento: el «modelo» es el dataset completo, y todo el trabajo ocurre al clasificar.
+            </ConceptCard>
+            <ConceptCard
+              term={
+                <span className="flex items-center gap-1.5">
+                  Coste de inferencia
+                  <HelpTooltip
+                    label="Por qué la frontera no recalcula el escalador por celda"
+                    text="Fijar el escalador una sola vez por configuración evita repetir un trabajo O(n) idéntico en cada celda de la cuadrícula; ordenar las distancias sigue siendo por celda porque cada celda es una clasificación distinta."
+                  />
+                </span>
+              }
+              formula="O(n) + O(n log n)"
+            >
+              Calcular y ordenar distancias contra los <code>n</code> puntos de entrenamiento, por consulta.
+            </ConceptCard>
+          </ConceptGrid>
+          <NoteAside label="Desempate">
+            Ante un empate de votos, gana la clase del vecino individual más cercano — nunca el orden de
+            iteración. Ver caso «Empate de votos».
+          </NoteAside>
+        </TopicSection>
+
+        <TopicSection index={2} title="Qué muestra cada métrica">
+          <ConceptGrid>
+            <ConceptCard term="Predicción / k efectivo">
+              La clase mayoritaria y cuántos vecinos participaron realmente (menos que <code>k</code> solo si
+              el dataset tiene menos puntos).
+            </ConceptCard>
+            <ConceptCard
+              term={
+                <span className="flex items-center gap-1.5">
+                  Votos
+                  <HelpTooltip
+                    label="Distancia mostrada vs. distancia usada"
+                    text="La tabla de vecinos siempre muestra la misma distancia que la clasificación usó: si el escalado está activado, es la distancia entre puntos ya estandarizados."
+                  />
+                </span>
+              }
+            >
+              Cuántos de los <code>k</code> vecinos pertenecen a cada clase.
+            </ConceptCard>
+          </ConceptGrid>
+          <NoteAside label="Escalado">
+            Sin estandarizar, la feature de mayor rango domina la distancia aunque no sea más relevante — ver
+            caso «Escalas distintas».
+          </NoteAside>
+        </TopicSection>
+
+        <TopicSection index={3} title="Ventajas y límites">
+          <ConceptGrid>
+            <ConceptCard term="Fronteras arbitrarias">
+              No paramétrico: aprende formas complejas sin asumir una función — ver «Círculos concéntricos».
+            </ConceptCard>
+            <ConceptCard term="Coste crece con n">
+              Cada predicción recorre todo el dataset, que debe mantenerse en memoria.
+            </ConceptCard>
+            <ConceptCard term="Sensible a k">
+              k pequeño persigue ruido (alta varianza); k grande suaviza de más (alto sesgo) — ver «k pequeño» /
+              «k grande».
+            </ConceptCard>
+            <ConceptCard term="Sensible a la escala">
+              Depende de una distancia geométrica: estandarizar es casi siempre necesario.
+            </ConceptCard>
+          </ConceptGrid>
+        </TopicSection>
         </Fragment>
       }
       playground={<KnnPlayground initialParams={initialParams} initialTraining={initialTraining} />}

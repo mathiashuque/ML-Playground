@@ -1,28 +1,35 @@
 "use client";
 
 import { ChartFrame } from "@/components/viz/chart-frame";
-import { formatNumber } from "@/lib/ml/format";
+import { formatMse } from "@/lib/ml/format";
 import { computeDomain } from "@/lib/viz/scale";
 
 export function LossChart({ lossHistory }: { lossHistory: number[] }) {
-  const domainX = computeDomain(lossHistory.map((_, i) => i), 0.05);
-  const domainY = computeDomain(lossHistory.filter(Number.isFinite), 0.15);
+  const lastIteration = Math.max(0, lossHistory.length - 1);
+  const domainX = {
+    min: 0,
+    max: Math.max(4, Math.ceil(lastIteration / 4) * 4),
+  };
+  const domainY = {
+    ...computeDomain(lossHistory.filter(Number.isFinite), 0.15),
+    min: 0,
+  };
   const lastLoss = lossHistory[lossHistory.length - 1];
 
   const summary =
     lossHistory.length < 2
       ? "Todavía no hay iteraciones registradas."
-      : `Pérdida (MSE) tras ${lossHistory.length - 1} iteraciones: ${formatNumber(lastLoss, 4)}, partiendo de ${formatNumber(lossHistory[0], 4)}.` +
+      : `Pérdida (MSE) tras ${lossHistory.length - 1} iteraciones: ${formatMse(lastLoss)}, partiendo de ${formatMse(lossHistory[0])}.` +
         (Number.isFinite(lastLoss)
           ? ""
-          : " El entrenamiento diverge: baja el learning rate y reinicia.");
+          : " El cálculo alcanzó el límite numérico de JavaScript.");
 
   const points = lossHistory
     .map((loss, i) => (Number.isFinite(loss) ? `${i},${loss}` : null))
     .filter((value): value is string => value !== null);
 
   return (
-    <ChartFrame title="Evolución de la pérdida (MSE) por iteración" summary={summary} domainX={domainX} domainY={domainY} xLabel="Iteración" yLabel="MSE">
+    <ChartFrame title="Evolución de la pérdida (MSE) por iteración" summary={summary} domainX={domainX} domainY={domainY} xLabel="Iteración" yLabel="MSE" xTickDecimals={0}>
       {({ x, y }) => (
         <polyline
           points={points.map((p) => {
