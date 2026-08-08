@@ -1,5 +1,7 @@
 import { Fragment } from "react";
 import type { Demo } from "@/types/demo";
+import type { Locale } from "@/i18n/config";
+import { getDictionary } from "@/i18n/dictionaries";
 import { DemoShell } from "@/components/demos/demo-shell";
 import { AlgorithmSummary } from "@/components/ui/algorithm-summary";
 import { ConceptCard, ConceptGrid } from "@/components/ui/concept-card";
@@ -13,16 +15,21 @@ import { RelatedConceptsList } from "@/components/demos/related-concepts-list";
 export function FundamentalsDemoPage({
   demo,
   searchParams,
+  lang,
 }: {
   demo: Demo;
   searchParams: URLSearchParams;
+  lang: Locale;
 }) {
+  const dictionary = getDictionary(lang);
   const initialParams = parseFundamentalsParams(searchParams);
   const initialDataset = buildFundamentalsDataset(initialParams);
 
   return (
     <DemoShell
       demo={demo}
+      lang={lang}
+      dictionary={dictionary}
       description={
         <Fragment>
           <AlgorithmSummary
@@ -142,7 +149,7 @@ export function FundamentalsDemoPage({
       }
       playground={<FundamentalsPlayground initialParams={initialParams} initialDataset={initialDataset} />}
       relatedConcepts={
-        <RelatedConceptsList concepts={demo.relatedConcepts} />
+        <RelatedConceptsList concepts={demo.relatedConcepts} lang={lang} />
       }
       references={
         <ul className="list-inside list-disc space-y-1 text-sm text-muted-foreground">

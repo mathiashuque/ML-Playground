@@ -20,7 +20,7 @@ describe("DecisionTreeDemoPage", () => {
     const searchParams = new URLSearchParams(
       "seed=7&preset=circles&pointsPerGroup=20&maxDepth=5&minSamplesSplit=6&queryX=1.5&queryY=-2.5",
     );
-    render(<DecisionTreeDemoPage demo={demo} searchParams={searchParams} />);
+    render(<DecisionTreeDemoPage demo={demo} searchParams={searchParams} lang="es" />);
 
     expect(screen.getByLabelText("Seed")).toHaveValue(7);
     expect(screen.getByLabelText("Dataset")).toHaveValue("circles");
@@ -31,7 +31,7 @@ describe("DecisionTreeDemoPage", () => {
   });
 
   it("falls back to safe defaults when the URL has no params", () => {
-    render(<DecisionTreeDemoPage demo={demo} searchParams={new URLSearchParams("")} />);
+    render(<DecisionTreeDemoPage demo={demo} searchParams={new URLSearchParams("")} lang="es" />);
 
     expect(screen.getByLabelText("Seed")).toHaveValue(42);
     expect(screen.getByLabelText("Dataset")).toHaveValue("blobs");

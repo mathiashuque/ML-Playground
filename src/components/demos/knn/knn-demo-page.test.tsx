@@ -20,7 +20,7 @@ describe("KnnDemoPage", () => {
     const searchParams = new URLSearchParams(
       "seed=7&preset=circles&pointsPerGroup=20&k=9&metric=manhattan&scaled=1&queryX=1.5&queryY=-2.5",
     );
-    render(<KnnDemoPage demo={demo} searchParams={searchParams} />);
+    render(<KnnDemoPage demo={demo} searchParams={searchParams} lang="es" />);
 
     expect(screen.getByLabelText("Seed")).toHaveValue(7);
     expect(screen.getByLabelText("Dataset")).toHaveValue("circles");
@@ -32,7 +32,7 @@ describe("KnnDemoPage", () => {
   });
 
   it("falls back to safe defaults when the URL has no params", () => {
-    render(<KnnDemoPage demo={demo} searchParams={new URLSearchParams("")} />);
+    render(<KnnDemoPage demo={demo} searchParams={new URLSearchParams("")} lang="es" />);
 
     expect(screen.getByLabelText("Seed")).toHaveValue(42);
     expect(screen.getByLabelText("Dataset")).toHaveValue("blobs");

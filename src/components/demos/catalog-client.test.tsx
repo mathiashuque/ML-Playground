@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { Demo } from "@/types/demo";
+import { getDictionary } from "@/i18n/dictionaries";
 import { CatalogClient } from "./catalog-client";
+
+const dictionary = getDictionary("es");
 
 const demos: Demo[] = [
   {
@@ -31,7 +34,7 @@ const demos: Demo[] = [
 
 describe("CatalogClient", () => {
   it("shows every demo by default", () => {
-    render(<CatalogClient demos={demos} />);
+    render(<CatalogClient demos={demos} lang="es" dictionary={dictionary} />);
 
     expect(screen.getByText("Regresión lineal")).toBeInTheDocument();
     expect(screen.getByText("K-Means")).toBeInTheDocument();
@@ -40,7 +43,7 @@ describe("CatalogClient", () => {
 
   it("filters the list when a category is selected", async () => {
     const user = userEvent.setup();
-    render(<CatalogClient demos={demos} />);
+    render(<CatalogClient demos={demos} lang="es" dictionary={dictionary} />);
 
     await user.click(screen.getByRole("radio", { name: "Regresión" }));
 
@@ -51,7 +54,7 @@ describe("CatalogClient", () => {
 
   it("shows an empty state when no demo matches the filters", async () => {
     const user = userEvent.setup();
-    render(<CatalogClient demos={demos} />);
+    render(<CatalogClient demos={demos} lang="es" dictionary={dictionary} />);
 
     await user.click(screen.getByRole("radio", { name: "Regresión" }));
     await user.click(screen.getByRole("radio", { name: "Intermedio" }));
@@ -64,7 +67,7 @@ describe("CatalogClient", () => {
 
   it("resets filters back to the full list", async () => {
     const user = userEvent.setup();
-    render(<CatalogClient demos={demos} />);
+    render(<CatalogClient demos={demos} lang="es" dictionary={dictionary} />);
 
     await user.click(screen.getByRole("radio", { name: "Regresión" }));
     await user.click(screen.getByRole("button", { name: "Restablecer filtros" }));

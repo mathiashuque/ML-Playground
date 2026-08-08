@@ -1,10 +1,13 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import FundamentalsPage, { metadata } from "./page";
+import FundamentalsPage, { generateMetadata } from "./page";
+
+const params = Promise.resolve({ lang: "es" as const });
 
 describe("FundamentalsPage", () => {
   it("renders fundamentos at its standalone route with URL configuration", async () => {
     const element = await FundamentalsPage({
+      params,
       searchParams: Promise.resolve({ seed: "9", degree: "5" }),
     });
 
@@ -22,7 +25,8 @@ describe("FundamentalsPage", () => {
     );
   });
 
-  it("exports standalone page metadata", () => {
+  it("exports standalone page metadata", async () => {
+    const metadata = await generateMetadata({ params });
     expect(metadata.title).toBe("Fundamentos: métricas, overfitting y partición de datos");
   });
 });

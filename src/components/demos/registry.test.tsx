@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { demos } from "@/data/demos";
+import { getDemos } from "@/data/demos";
 import { RegressionDemoPage } from "./regression/regression-demo-page";
 import { TfidfDemoPage } from "./tfidf/tfidf-demo-page";
 import { demoPageRegistry } from "./registry";
+
+const demos = getDemos("es");
 
 describe("demoPageRegistry", () => {
   it("keeps fundamentos outside the demo catalog and registry", () => {

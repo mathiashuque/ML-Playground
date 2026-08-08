@@ -1,38 +1,40 @@
 import type { MetadataRoute } from "next";
-import { demos } from "@/data/demos";
+import { getDemos } from "@/data/demos";
 import { siteConfig } from "@/lib/site-config";
+import { locales } from "@/i18n/config";
+
+function alternates(path: string) {
+  return {
+    languages: Object.fromEntries(
+      locales.map((locale) => [locale, `${siteConfig.url}/${locale}${path}`]),
+    ),
+  };
+}
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const staticRoutes: MetadataRoute.Sitemap = [
-    {
-      url: siteConfig.url,
-      changeFrequency: "monthly",
-      priority: 1,
-    },
-    {
-      url: `${siteConfig.url}/demos`,
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
-      url: `${siteConfig.url}/fundamentos`,
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: `${siteConfig.url}/glosario`,
-      changeFrequency: "monthly",
-      priority: 0.6,
-    },
+  const staticPaths: { path: string; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"]; priority: number }[] = [
+    { path: "", changeFrequency: "monthly", priority: 1 },
+    { path: "/demos", changeFrequency: "weekly", priority: 0.9 },
+    { path: "/fundamentos", changeFrequency: "monthly", priority: 0.7 },
+    { path: "/glosario", changeFrequency: "monthly", priority: 0.6 },
   ];
 
-  const demoRoutes: MetadataRoute.Sitemap = demos
+  const demoPaths = getDemos("es")
     .filter((demo) => demo.status === "disponible")
     .map((demo) => ({
-      url: `${siteConfig.url}/demos/${demo.slug}`,
-      changeFrequency: "monthly",
+      path: `/demos/${demo.slug}`,
+      changeFrequency: "monthly" as const,
       priority: demo.featured ? 0.9 : 0.8,
     }));
 
-  return [...staticRoutes, ...demoRoutes];
+  const allPaths = [...staticPaths, ...demoPaths];
+
+  return locales.flatMap((locale) =>
+    allPaths.map(({ path, changeFrequency, priority }) => ({
+      url: `${siteConfig.url}/${locale}${path}`,
+      changeFrequency,
+      priority,
+      alternates: alternates(path),
+    })),
+  );
 }

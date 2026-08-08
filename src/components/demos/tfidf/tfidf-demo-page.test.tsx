@@ -19,14 +19,14 @@ const demo: Demo = {
 describe("TfidfDemoPage", () => {
   it("restores the example and query encoded in the URL's search params", () => {
     const searchParams = new URLSearchParams("example=programacion&query=hola%20mundo");
-    render(<TfidfDemoPage demo={demo} searchParams={searchParams} />);
+    render(<TfidfDemoPage demo={demo} searchParams={searchParams} lang="es" />);
 
     expect(screen.getByLabelText("Consulta")).toHaveValue("hola mundo");
     expect(screen.getByDisplayValue(TFIDF_EXAMPLES.programacion.documents[0])).toBeInTheDocument();
   });
 
   it("falls back to the default example and its own default query when the URL has no params", () => {
-    render(<TfidfDemoPage demo={demo} searchParams={new URLSearchParams("")} />);
+    render(<TfidfDemoPage demo={demo} searchParams={new URLSearchParams("")} lang="es" />);
 
     expect(screen.getByLabelText("Consulta")).toHaveValue(TFIDF_EXAMPLES.cocina.query);
     expect(screen.getByDisplayValue(TFIDF_EXAMPLES.cocina.documents[0])).toBeInTheDocument();

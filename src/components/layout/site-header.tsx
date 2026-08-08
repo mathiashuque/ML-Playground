@@ -5,22 +5,29 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { siteConfig } from "@/lib/site-config";
 import { ThemeToggle } from "./theme-toggle";
+import type { Dictionary } from "@/i18n/dictionaries";
+import type { Locale } from "@/i18n/config";
+import { localeHref } from "@/i18n/href";
 
-const navLinks = [
-  { href: "/", label: "Inicio" },
-  { href: "/fundamentos", label: "Fundamentos" },
-  { href: "/demos", label: "Catálogo" },
-  { href: "/glosario", label: "Glosario" },
-];
-
-export function SiteHeader() {
+export function SiteHeader({ lang, dictionary }: { lang: Locale; dictionary: Dictionary }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
+  const navLinks = [
+    { href: localeHref(lang, "/"), label: dictionary.nav.home },
+    { href: localeHref(lang, "/fundamentos"), label: dictionary.nav.fundamentals },
+    { href: localeHref(lang, "/demos"), label: dictionary.nav.catalog },
+    { href: localeHref(lang, "/glosario"), label: dictionary.nav.glossary },
+  ];
+
+  const otherLocale: Locale = lang === "es" ? "en" : "es";
+  const currentPathWithoutLocale = pathname.replace(new RegExp(`^/${lang}(?=/|$)`), "") || "/";
+  const languageSwitchHref = localeHref(otherLocale, currentPathWithoutLocale);
+
   function isActive(href: string) {
-    if (href === "/") {
-      return pathname === "/";
+    if (href === localeHref(lang, "/")) {
+      return pathname === href;
     }
     return pathname === href || pathname.startsWith(`${href}/`);
   }
@@ -46,7 +53,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-border bg-surface">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
         <Link
-          href="/"
+          href={localeHref(lang, "/")}
           className="font-mono text-sm font-semibold tracking-tight text-foreground"
         >
           {siteConfig.name}
@@ -62,13 +69,13 @@ export function SiteHeader() {
         >
           <span aria-hidden="true">{menuOpen ? "✕" : "☰"}</span>
           <span className="sr-only">
-            {menuOpen ? "Cerrar menú" : "Abrir menú"}
+            {menuOpen ? dictionary.nav.closeMenu : dictionary.nav.openMenu}
           </span>
         </button>
 
         <nav
           id="primary-navigation"
-          aria-label="Navegación principal"
+          aria-label={dictionary.nav.ariaLabel}
           className={`${
             menuOpen ? "flex" : "hidden"
           } absolute inset-x-0 top-full flex-col gap-1 border-b border-border bg-surface px-6 py-4 sm:static sm:flex sm:flex-row sm:items-center sm:gap-6 sm:border-none sm:bg-transparent sm:p-0`}
@@ -88,6 +95,18 @@ export function SiteHeader() {
               {link.label}
             </Link>
           ))}
+          <Link
+            href={languageSwitchHref}
+            onClick={() => setMenuOpen(false)}
+            aria-label={
+              otherLocale === "en"
+                ? dictionary.languageSwitcher.toEn
+                : dictionary.languageSwitcher.toEs
+            }
+            className="py-2 font-mono text-xs uppercase tracking-wide text-foreground hover:text-accent sm:py-0"
+          >
+            {otherLocale}
+          </Link>
           <ThemeToggle />
         </nav>
       </div>

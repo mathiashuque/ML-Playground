@@ -3,7 +3,10 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { GlossaryEntry } from "@/data/glossary";
 import type { Demo } from "@/types/demo";
+import { getDictionary } from "@/i18n/dictionaries";
 import { GlossaryClient } from "./glossary-client";
+
+const dictionary = getDictionary("es");
 
 const demos: Demo[] = [
   {
@@ -47,7 +50,7 @@ const entries: GlossaryEntry[] = [
 
 describe("GlossaryClient", () => {
   it("shows every entry by default", () => {
-    render(<GlossaryClient entries={entries} demos={demos} />);
+    render(<GlossaryClient entries={entries} demos={demos} lang="es" dictionary={dictionary} />);
 
     expect(screen.getByText("función de pérdida")).toBeInTheDocument();
     expect(screen.getByText("Gini")).toBeInTheDocument();
@@ -56,7 +59,7 @@ describe("GlossaryClient", () => {
 
   it("filters by search text, including accent-insensitive matches", async () => {
     const user = userEvent.setup();
-    render(<GlossaryClient entries={entries} demos={demos} />);
+    render(<GlossaryClient entries={entries} demos={demos} lang="es" dictionary={dictionary} />);
 
     await user.type(screen.getByPlaceholderText("Término o definición…"), "funcion");
 
@@ -67,7 +70,7 @@ describe("GlossaryClient", () => {
 
   it("filters by algorithm", async () => {
     const user = userEvent.setup();
-    render(<GlossaryClient entries={entries} demos={demos} />);
+    render(<GlossaryClient entries={entries} demos={demos} lang="es" dictionary={dictionary} />);
 
     await user.selectOptions(screen.getByRole("combobox", { name: "Algoritmo" }), "Árbol de decisión");
 
@@ -78,7 +81,7 @@ describe("GlossaryClient", () => {
 
   it("shows an empty state when nothing matches", async () => {
     const user = userEvent.setup();
-    render(<GlossaryClient entries={entries} demos={demos} />);
+    render(<GlossaryClient entries={entries} demos={demos} lang="es" dictionary={dictionary} />);
 
     await user.type(screen.getByPlaceholderText("Término o definición…"), "xyz");
 
@@ -90,7 +93,7 @@ describe("GlossaryClient", () => {
 
   it("resets filters back to the full list", async () => {
     const user = userEvent.setup();
-    render(<GlossaryClient entries={entries} demos={demos} />);
+    render(<GlossaryClient entries={entries} demos={demos} lang="es" dictionary={dictionary} />);
 
     await user.selectOptions(screen.getByRole("combobox", { name: "Algoritmo" }), "Árbol de decisión");
     await user.click(screen.getByRole("button", { name: "Restablecer filtros" }));

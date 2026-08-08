@@ -12,22 +12,31 @@ import {
   type GlossaryFilters,
 } from "@/lib/glossary-filters";
 import { EmptyState } from "@/components/ui/empty-state";
+import type { Dictionary } from "@/i18n/dictionaries";
+import type { Locale } from "@/i18n/config";
+import { localeHref } from "@/i18n/href";
+import { pluralize } from "@/i18n/format";
 
 export function GlossaryClient({
   entries,
   demos,
+  lang,
+  dictionary,
 }: {
   entries: GlossaryEntry[];
   demos: Demo[];
+  lang: Locale;
+  dictionary: Dictionary;
 }) {
   const [filters, setFilters] = useState<GlossaryFilters>(defaultGlossaryFilters);
+  const { search, algorithm, reset, empty } = dictionary.glosario;
 
   const demoOptions = useMemo(
     () => [
-      { value: ALL_DEMOS, label: "Todos" },
+      { value: ALL_DEMOS, label: algorithm.all },
       ...demos.map((demo) => ({ value: demo.slug, label: demo.name })),
     ],
-    [demos],
+    [demos, algorithm.all],
   );
 
   const filteredEntries = useMemo(() => filterGlossary(entries, filters), [entries, filters]);
@@ -39,20 +48,20 @@ export function GlossaryClient({
       <div className="flex flex-col gap-6 border border-border bg-surface p-5 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
         <div className="flex flex-col gap-6 sm:flex-row sm:flex-wrap sm:items-end">
           <label className="flex flex-col gap-2 sm:max-w-xs sm:grow">
-            <span className="text-sm font-medium text-foreground">Buscar</span>
+            <span className="text-sm font-medium text-foreground">{search.label}</span>
             <input
               type="search"
               value={filters.search}
               onChange={(event) =>
                 setFilters((current) => ({ ...current, search: event.target.value }))
               }
-              placeholder="Término o definición…"
+              placeholder={search.placeholder}
               className="border border-border-strong bg-background px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
             />
           </label>
 
           <label className="flex flex-col gap-2">
-            <span className="text-sm font-medium text-foreground">Algoritmo</span>
+            <span className="text-sm font-medium text-foreground">{algorithm.label}</span>
             <select
               value={filters.demoSlug}
               onChange={(event) =>
@@ -75,13 +84,12 @@ export function GlossaryClient({
           disabled={!hasCustomFilters}
           className="self-start border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent disabled:cursor-not-allowed disabled:opacity-40 sm:self-end"
         >
-          Restablecer filtros
+          {reset}
         </button>
       </div>
 
       <p aria-live="polite" className="font-mono text-xs uppercase tracking-wide text-muted-foreground">
-        {filteredEntries.length}{" "}
-        {filteredEntries.length === 1 ? "término encontrado" : "términos encontrados"}
+        {pluralize(filteredEntries.length, dictionary.glosario.countLabel)}
       </p>
 
       {filteredEntries.length > 0 ? (
@@ -98,7 +106,11 @@ export function GlossaryClient({
                     return (
                       <li key={demo.slug}>
                         <Link
-                          href={demo.slug === "fundamentos" ? "/fundamentos" : `/demos/${demo.slug}`}
+                          href={
+                            demo.slug === "fundamentos"
+                              ? localeHref(lang, "/fundamentos")
+                              : localeHref(lang, `/demos/${demo.slug}`)
+                          }
                           className="block border border-border px-3 py-1 text-xs text-muted-foreground hover:border-accent hover:text-foreground"
                         >
                           {demo.name}
@@ -113,15 +125,16 @@ export function GlossaryClient({
         </dl>
       ) : (
         <EmptyState
-          title="No hay términos con esta combinación de filtros"
-          description="Prueba otra búsqueda o algoritmo, o restablece los filtros para ver el glosario completo."
+          eyebrow={empty.eyebrow}
+          title={empty.title}
+          description={empty.description}
           action={
             <button
               type="button"
               onClick={() => setFilters(defaultGlossaryFilters)}
               className="border border-accent bg-accent px-3 py-1.5 text-sm text-accent-foreground"
             >
-              Restablecer filtros
+              {reset}
             </button>
           }
         />

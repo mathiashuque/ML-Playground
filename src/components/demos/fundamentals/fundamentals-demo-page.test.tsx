@@ -20,7 +20,7 @@ describe("FundamentalsDemoPage", () => {
     const searchParams = new URLSearchParams(
       "seed=9&trainPercent=60&validationPercent=20&testPercent=20&confusionPreset=imbalanced&positiveInverted=1&degree=5",
     );
-    render(<FundamentalsDemoPage demo={demo} searchParams={searchParams} />);
+    render(<FundamentalsDemoPage demo={demo} searchParams={searchParams} lang="es" />);
 
     expect(screen.getByLabelText("Seed")).toHaveValue(9);
     expect(screen.getByRole("spinbutton", { name: "Entrenamiento %" })).toHaveValue(60);
@@ -30,7 +30,7 @@ describe("FundamentalsDemoPage", () => {
   });
 
   it("falls back to safe defaults when the URL has no params", () => {
-    render(<FundamentalsDemoPage demo={demo} searchParams={new URLSearchParams("")} />);
+    render(<FundamentalsDemoPage demo={demo} searchParams={new URLSearchParams("")} lang="es" />);
 
     expect(screen.getByLabelText("Seed")).toHaveValue(7);
     expect(screen.getByRole("spinbutton", { name: "Entrenamiento %" })).toHaveValue(70);
@@ -40,7 +40,7 @@ describe("FundamentalsDemoPage", () => {
 
   it("falls back the whole split to defaults when the URL percentages don't sum to 100", () => {
     const searchParams = new URLSearchParams("trainPercent=50&validationPercent=20&testPercent=10");
-    render(<FundamentalsDemoPage demo={demo} searchParams={searchParams} />);
+    render(<FundamentalsDemoPage demo={demo} searchParams={searchParams} lang="es" />);
 
     expect(screen.getByRole("spinbutton", { name: "Entrenamiento %" })).toHaveValue(70);
     expect(screen.getByRole("spinbutton", { name: "Validación %" })).toHaveValue(15);

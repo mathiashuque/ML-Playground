@@ -4,11 +4,14 @@ import { RelatedConceptsList } from "./related-concepts-list";
 
 describe("RelatedConceptsList", () => {
   it("links each concept to its glossary anchor", () => {
-    render(<RelatedConceptsList concepts={["TF-IDF", "función de pérdida"]} />);
-    expect(screen.getByRole("link", { name: "TF-IDF" })).toHaveAttribute("href", "/glosario#tf-idf");
+    render(<RelatedConceptsList concepts={["TF-IDF", "función de pérdida"]} lang="es" />);
+    expect(screen.getByRole("link", { name: "TF-IDF" })).toHaveAttribute(
+      "href",
+      "/es/glosario#tf-idf",
+    );
     expect(screen.getByRole("link", { name: "función de pérdida" })).toHaveAttribute(
       "href",
-      "/glosario#funcion-de-perdida",
+      "/es/glosario#funcion-de-perdida",
     );
   });
 });

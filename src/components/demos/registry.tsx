@@ -1,4 +1,5 @@
 import type { Demo } from "@/types/demo";
+import type { Locale } from "@/i18n/config";
 import { RegressionDemoPage } from "./regression/regression-demo-page";
 import { KnnDemoPage } from "./knn/knn-demo-page";
 import { DecisionTreeDemoPage } from "./decision-tree/decision-tree-demo-page";
@@ -6,7 +7,11 @@ import { LogisticRegressionDemoPage } from "./regresion-logistica/logistic-regre
 import { KMeansDemoPage } from "./k-means/k-means-demo-page";
 import { TfidfDemoPage } from "./tfidf/tfidf-demo-page";
 
-export type DemoPageComponent = (props: { demo: Demo; searchParams: URLSearchParams }) => React.ReactNode;
+export type DemoPageComponent = (props: {
+  demo: Demo;
+  searchParams: URLSearchParams;
+  lang: Locale;
+}) => React.ReactNode;
 
 /**
  * Maps a demo's slug to the Server Component that renders its real,
