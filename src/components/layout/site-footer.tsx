@@ -12,14 +12,6 @@ export function SiteFooter() {
           <Link href="/demos" className="hover:text-accent">
             Catálogo
           </Link>
-          <a
-            href={siteConfig.repositoryUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-accent"
-          >
-            Repositorio
-          </a>
         </nav>
       </div>
     </footer>

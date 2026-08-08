@@ -3,7 +3,6 @@ import type { Demo } from "@/types/demo";
 import { DemoShell } from "@/components/demos/demo-shell";
 import { AlgorithmSummary } from "@/components/ui/algorithm-summary";
 import { ConceptCard, ConceptGrid } from "@/components/ui/concept-card";
-import { ExplainerBlock } from "@/components/ui/explainer-block";
 import { HelpTooltip } from "@/components/ui/help-tooltip";
 import { NoteAside } from "@/components/ui/note-aside";
 import { TopicSection } from "@/components/ui/topic-section";
@@ -97,17 +96,6 @@ export function LogisticRegressionDemoPage({
       }
       playground={
         <LogisticRegressionPlayground initialParams={initialParams} initialDataset={initialDataset} />
-      }
-      production={
-        <ExplainerBlock title="De experimento a servicio">
-          <p>
-            En un sistema real, la regresión logística de producción casi siempre añade
-            <strong> regularización L1/L2</strong> (para evitar precisamente el crecimiento sin
-            límite de los pesos sobre datos separables) y se entrena con solvers numéricos
-            optimizados (p. ej. L-BFGS) en vez de descenso de gradiente por lotes puro. Con más de
-            dos features, la frontera deja de ser una recta 2D y pasa a ser un hiperplano.
-          </p>
-        </ExplainerBlock>
       }
       relatedConcepts={<RelatedConceptsList concepts={demo.relatedConcepts} />}
       references={

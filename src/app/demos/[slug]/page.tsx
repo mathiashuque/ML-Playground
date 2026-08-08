@@ -69,12 +69,6 @@ export default async function DemoDetailPage({ params, searchParams }: DemoPageP
           </>
         }
         playground={<PendingSection demoName={demo.name} section="Playground" />}
-        production={
-          <PendingSection
-            demoName={demo.name}
-            section="Consideraciones para producción"
-          />
-        }
         relatedConcepts={
           demo.relatedConcepts.length > 0 && (
             <ul className="flex flex-wrap gap-2">

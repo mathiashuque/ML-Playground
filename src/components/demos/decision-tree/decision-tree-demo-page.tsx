@@ -3,7 +3,6 @@ import type { Demo } from "@/types/demo";
 import { DemoShell } from "@/components/demos/demo-shell";
 import { AlgorithmSummary } from "@/components/ui/algorithm-summary";
 import { ConceptCard, ConceptGrid } from "@/components/ui/concept-card";
-import { ExplainerBlock } from "@/components/ui/explainer-block";
 import { HelpTooltip } from "@/components/ui/help-tooltip";
 import { NoteAside } from "@/components/ui/note-aside";
 import { TopicSection } from "@/components/ui/topic-section";
@@ -121,28 +120,6 @@ export function DecisionTreeDemoPage({
         </Fragment>
       }
       playground={<DecisionTreePlayground initialParams={initialParams} initialTraining={initialTraining} />}
-      production={
-        <ExplainerBlock title="De experimento a producción">
-          <p>
-            Un único árbol rara vez se usa solo en producción: <strong>Random Forest</strong> y{" "}
-            <strong>gradient boosting</strong> combinan muchos árboles para reducir la varianza que hace
-            inestable a un árbol individual, a costa de perder la interpretabilidad directa de un solo camino
-            de decisión. La sección <strong>Ensamble (bagging)</strong> de arriba implementa la parte de bagging
-            de esa idea — varios árboles sobre muestras bootstrap, combinados por voto mayoritario — sin
-            submuestreo de features (aquí solo hay dos, <code>x</code> e <code>y</code>) ni gradient boosting,
-            que sigue fuera de esta demo. También se usa poda con validación cruzada en vez de un{" "}
-            <code>maxDepth</code> fijo elegido a mano; esta implementación tampoco la incluye — ver «Fuera de
-            alcance» — porque el objetivo de esta demo es mostrar CART y bagging en su forma más simple, no
-            reemplazar una biblioteca de producción.
-          </p>
-          <p>
-            Esta implementación reconstruye el árbol completo en cada cambio de parámetro, en el hilo principal
-            del navegador. Con los límites de esta demo (unos cientos de puntos, profundidad acotada) el costo
-            aproximado es <code>O(profundidad × n log n)</code>: cada nodo ordena su propio subconjunto de
-            puntos por cada feature para buscar el mejor split.
-          </p>
-        </ExplainerBlock>
-      }
       relatedConcepts={
         <RelatedConceptsList concepts={demo.relatedConcepts} />
       }

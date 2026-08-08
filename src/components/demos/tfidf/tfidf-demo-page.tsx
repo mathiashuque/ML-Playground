@@ -3,7 +3,6 @@ import type { Demo } from "@/types/demo";
 import { DemoShell } from "@/components/demos/demo-shell";
 import { AlgorithmSummary } from "@/components/ui/algorithm-summary";
 import { ConceptCard, ConceptGrid } from "@/components/ui/concept-card";
-import { ExplainerBlock } from "@/components/ui/explainer-block";
 import { HelpTooltip } from "@/components/ui/help-tooltip";
 import { NoteAside } from "@/components/ui/note-aside";
 import { TopicSection } from "@/components/ui/topic-section";
@@ -97,24 +96,6 @@ export function TfidfDemoPage({
         </Fragment>
       }
       playground={<TfidfPlayground initialParams={initialParams} initialDocuments={initialDocuments} />}
-      production={
-        <ExplainerBlock title="De experimento a producción">
-          <p>
-            Construir el corpus cuesta <code>O(documentos × longitud)</code> para tokenizar más{" "}
-            <code>O(vocabulario × documentos)</code> para vectorizar; con los límites de esta demo (hasta{" "}
-            <code>MAX_DOCUMENTS</code> documentos cortos) el cálculo es instantáneo. Un buscador de producción
-            sobre miles o millones de documentos no recalcula esto en cada consulta: precalcula un índice invertido
-            (término → lista de documentos) para no comparar la consulta contra todo el corpus, y suele combinar
-            TF-IDF con ranking adicional (BM25, señales de popularidad o de negocio).
-          </p>
-          <p>
-            Para búsqueda semántica real — encontrar documentos relacionados en significado aunque no compartan
-            vocabulario, el límite que el ejemplo de esta demo hace visible — la alternativa habitual es un motor
-            de embeddings con un índice vectorial aproximado (HNSW, IVF), no una extensión de este pipeline
-            léxico.
-          </p>
-        </ExplainerBlock>
-      }
       relatedConcepts={
         <RelatedConceptsList concepts={demo.relatedConcepts} />
       }

@@ -3,7 +3,6 @@ import type { Demo } from "@/types/demo";
 import { DemoShell } from "@/components/demos/demo-shell";
 import { AlgorithmSummary } from "@/components/ui/algorithm-summary";
 import { ConceptCard, ConceptGrid } from "@/components/ui/concept-card";
-import { ExplainerBlock } from "@/components/ui/explainer-block";
 import { HelpTooltip } from "@/components/ui/help-tooltip";
 import { NoteAside } from "@/components/ui/note-aside";
 import { TopicSection } from "@/components/ui/topic-section";
@@ -118,18 +117,6 @@ export function RegressionDemoPage({
         </Fragment>
       }
       playground={<RegressionPlayground initialParams={initialParams} initialDataset={initialDataset} />}
-      production={
-        <ExplainerBlock title="De experimento a servicio">
-          <p>
-            En un sistema real este modelo se entrenaría sobre datos
-            versionados, se validaría con un conjunto de test independiente
-            (ver la demo de <em>fundamentos</em>) y se serviría detrás de un
-            contrato de API explícito. Con más de una feature, la solución
-            cerrada requiere invertir una matriz (o usar mínimos cuadrados
-            regularizados) en vez de la fórmula escalar usada aquí.
-          </p>
-        </ExplainerBlock>
-      }
       relatedConcepts={
         <RelatedConceptsList concepts={demo.relatedConcepts} />
       }

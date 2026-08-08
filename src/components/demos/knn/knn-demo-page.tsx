@@ -3,7 +3,6 @@ import type { Demo } from "@/types/demo";
 import { DemoShell } from "@/components/demos/demo-shell";
 import { AlgorithmSummary } from "@/components/ui/algorithm-summary";
 import { ConceptCard, ConceptGrid } from "@/components/ui/concept-card";
-import { ExplainerBlock } from "@/components/ui/explainer-block";
 import { HelpTooltip } from "@/components/ui/help-tooltip";
 import { NoteAside } from "@/components/ui/note-aside";
 import { TopicSection } from "@/components/ui/topic-section";
@@ -111,18 +110,6 @@ export function KnnDemoPage({
         </Fragment>
       }
       playground={<KnnPlayground initialParams={initialParams} initialTraining={initialTraining} />}
-      production={
-        <ExplainerBlock title="De experimento a servicio">
-          <p>
-            Servir KNN en producción con datasets grandes requiere una estructura de indexado
-            espacial (KD-tree, ball tree o índices aproximados como HNSW) para evitar comparar
-            cada consulta contra todo el dataset — esta demo lo hace por fuerza bruta a propósito,
-            porque su objetivo es mostrar la matemática, no escalar. También requiere fijar y
-            versionar el escalador de entrenamiento: aplicarlo de forma consistente en inferencia
-            es tan importante como el propio valor de <code>k</code>.
-          </p>
-        </ExplainerBlock>
-      }
       relatedConcepts={
         <RelatedConceptsList concepts={demo.relatedConcepts} />
       }

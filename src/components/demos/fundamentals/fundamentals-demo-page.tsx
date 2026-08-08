@@ -1,10 +1,8 @@
 import { Fragment } from "react";
-import Link from "next/link";
 import type { Demo } from "@/types/demo";
 import { DemoShell } from "@/components/demos/demo-shell";
 import { AlgorithmSummary } from "@/components/ui/algorithm-summary";
 import { ConceptCard, ConceptGrid } from "@/components/ui/concept-card";
-import { ExplainerBlock } from "@/components/ui/explainer-block";
 import { NoteAside } from "@/components/ui/note-aside";
 import { TopicSection } from "@/components/ui/topic-section";
 import { parseFundamentalsParams } from "@/lib/params/fundamentals-params";
@@ -143,27 +141,6 @@ export function FundamentalsDemoPage({
         </Fragment>
       }
       playground={<FundamentalsPlayground initialParams={initialParams} initialDataset={initialDataset} />}
-      production={
-        <ExplainerBlock title="De experimento a producción">
-          <p>
-            En producción, el conjunto de test debe evaluarse una única vez antes de decidir el despliegue, y
-            el rendimiento debe monitorearse después: la distribución de datos reales cambia con el tiempo
-            (data drift), y una métrica agregada como accuracy puede ocultar una caída del recall en un
-            segmento minoritario crítico para el negocio.
-          </p>
-          <p>
-            Ver la demo de{" "}
-            <Link className="text-accent" href="/demos/regresion-lineal">
-              regresión lineal
-            </Link>{" "}
-            y la de{" "}
-            <Link className="text-accent" href="/demos/arbol-decision">
-              árbol de decisión
-            </Link>{" "}
-            para ejemplos concretos de overfitting en un modelo real.
-          </p>
-        </ExplainerBlock>
-      }
       relatedConcepts={
         <RelatedConceptsList concepts={demo.relatedConcepts} />
       }

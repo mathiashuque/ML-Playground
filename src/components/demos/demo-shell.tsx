@@ -2,12 +2,12 @@ import type { ReactNode } from "react";
 import type { Demo } from "@/types/demo";
 import { categoryLabels, difficultyLabels, learningTypeLabels } from "@/data/taxonomy";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { LearningPathNavigation } from "@/components/demos/learning-path-navigation";
 
 interface DemoShellProps {
   demo: Demo;
   description: ReactNode;
   playground: ReactNode;
-  production: ReactNode;
   relatedConcepts?: ReactNode;
   references: ReactNode;
 }
@@ -35,7 +35,6 @@ export function DemoShell({
   demo,
   description,
   playground,
-  production,
   relatedConcepts,
   references,
 }: DemoShellProps) {
@@ -68,10 +67,6 @@ export function DemoShell({
         {playground}
       </Section>
 
-      <Section id="en-produccion" title="Consideraciones para producción">
-        {production}
-      </Section>
-
       {relatedConcepts && (
         <Section id="conceptos-relacionados" title="Conceptos relacionados">
           {relatedConcepts}
@@ -81,6 +76,8 @@ export function DemoShell({
       <Section id="referencias" title="Referencias">
         {references}
       </Section>
+
+      <LearningPathNavigation currentSlug={demo.slug} />
     </article>
   );
 }

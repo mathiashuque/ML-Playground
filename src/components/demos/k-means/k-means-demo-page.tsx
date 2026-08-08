@@ -3,7 +3,6 @@ import type { Demo } from "@/types/demo";
 import { DemoShell } from "@/components/demos/demo-shell";
 import { AlgorithmSummary } from "@/components/ui/algorithm-summary";
 import { ConceptCard, ConceptGrid } from "@/components/ui/concept-card";
-import { ExplainerBlock } from "@/components/ui/explainer-block";
 import { HelpTooltip } from "@/components/ui/help-tooltip";
 import { TopicSection } from "@/components/ui/topic-section";
 import { parseKMeansParams } from "@/lib/params/k-means-params";
@@ -106,26 +105,6 @@ export function KMeansDemoPage({
         </Fragment>
       }
       playground={<KMeansPlayground initialParams={initialParams} initialTraining={initialTraining} />}
-      production={
-        <ExplainerBlock title="De experimento a producción">
-          <p>
-            Un pipeline de producción normalmente ejecuta K-Means con varias inicializaciones distintas y se
-            queda con la de menor inercia — lo que scikit-learn llama <code>n_init</code> — en vez de una sola
-            corrida; esta demo lo ofrece como opción (acotado a 10 inicializaciones, con seeds derivadas
-            determinísticamente de la seed base, nunca aleatoriedad real). También suele elegir <code>k</code>{" "}
-            con el método del codo — también disponible aquí — o el índice de silueta, que esta demo no
-            implementa — ver «Fuera de alcance». Para datasets grandes, variantes como Mini-Batch K-Means
-            actualizan los centroides sobre muestras en vez del dataset completo, y para clusters no convexos
-            suele preferirse DBSCAN o clustering espectral en su lugar.
-          </p>
-          <p>
-            Esta implementación reconstruye la ejecución completa en el navegador, en el hilo principal. Con
-            los límites de esta demo (unos cientos de puntos, <code>k</code> acotado a las combinaciones de
-            color y forma de la paleta) el costo por iteración es <code>O(k · n)</code> distancias más{" "}
-            <code>O(n)</code> para recalcular las medias.
-          </p>
-        </ExplainerBlock>
-      }
       relatedConcepts={
         <RelatedConceptsList concepts={demo.relatedConcepts} />
       }
