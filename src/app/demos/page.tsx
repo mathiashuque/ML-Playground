@@ -2,10 +2,26 @@ import type { Metadata } from "next";
 import { demos } from "@/data/demos";
 import { CatalogClient } from "@/components/demos/catalog-client";
 
+const title = "Catálogo de demos";
+const description =
+  "Explora el catálogo de demos de ML Playground filtrando por categoría y nivel de dificultad.";
+
 export const metadata: Metadata = {
-  title: "Catálogo de demos",
-  description:
-    "Explora el catálogo de demos de ML Playground filtrando por categoría y nivel de dificultad.",
+  title,
+  description,
+  alternates: {
+    canonical: "/demos",
+  },
+  openGraph: {
+    title,
+    description,
+    url: "/demos",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+  },
 };
 
 export default function DemosCatalogPage() {
@@ -20,10 +36,7 @@ export default function DemosCatalogPage() {
           demo disponible ejecuta un algoritmo de ML real en el navegador,
           con su propio playground interactivo. Las demos marcadas como
           planificadas o próximamente todavía no implementan un algoritmo
-          real y se añadirán en fases posteriores.{" "}
-          <a className="text-accent" href="/comparar">
-            ¿Quieres ver dos algoritmos lado a lado sobre el mismo dataset? Prueba el modo comparación.
-          </a>
+          real y se añadirán en fases posteriores.
         </p>
       </header>
 

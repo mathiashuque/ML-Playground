@@ -32,10 +32,7 @@ export function KnnDemoPage({
         />
         <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
           Clasifica un punto nuevo votando la clase mayoritaria entre sus <code>k</code> vecinos más cercanos.
-          Dataset <strong>sintético</strong>.{" "}
-          <a className="text-accent" href="/comparar">
-            Comparar contra el árbol →
-          </a>
+          Dataset <strong>sintético</strong>.
         </p>
 
         <TopicSection index={1} title="Votación entre vecinos">

@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { demos, getDemoBySlug } from "@/data/demos";
-import { statusLabels } from "@/data/taxonomy";
+import { categoryLabels, difficultyLabels, statusLabels } from "@/data/taxonomy";
 import { DemoShell } from "@/components/demos/demo-shell";
 import { demoPageRegistry } from "@/components/demos/registry";
 import { EmptyState } from "@/components/ui/empty-state";
+import { absoluteUrl } from "@/lib/site-config";
+import type { Demo } from "@/types/demo";
 
 interface DemoPageProps {
   params: Promise<{ slug: string }>;
@@ -25,9 +27,45 @@ export async function generateMetadata({
     return { title: "Demo no encontrada" };
   }
 
+  const url = `/demos/${demo.slug}`;
+
   return {
     title: demo.name,
     description: demo.shortDescription,
+    keywords: [
+      ...demo.relatedConcepts,
+      categoryLabels[demo.category],
+      difficultyLabels[demo.difficulty],
+    ],
+    alternates: {
+      canonical: url,
+    },
+    openGraph: {
+      title: demo.name,
+      description: demo.shortDescription,
+      url,
+      type: "article",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: demo.name,
+      description: demo.shortDescription,
+    },
+  };
+}
+
+function demoJsonLd(demo: Demo) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "LearningResource",
+    name: demo.name,
+    description: demo.shortDescription,
+    url: absoluteUrl(`/demos/${demo.slug}`),
+    educationalLevel: difficultyLabels[demo.difficulty],
+    about: categoryLabels[demo.category],
+    teaches: demo.relatedConcepts,
+    isAccessibleForFree: true,
+    learningResourceType: "Interactive demo",
   };
 }
 
@@ -102,5 +140,13 @@ export default async function DemoDetailPage({ params, searchParams }: DemoPageP
     urlSearchParams.set(key, Array.isArray(value) ? value[0] : value);
   }
 
-  return <DemoPageComponent demo={demo} searchParams={urlSearchParams} />;
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(demoJsonLd(demo)) }}
+      />
+      <DemoPageComponent demo={demo} searchParams={urlSearchParams} />
+    </>
+  );
 }

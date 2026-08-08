@@ -32,10 +32,7 @@ export function DecisionTreeDemoPage({
         />
         <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
           Divide el espacio de features en rectángulos mediante preguntas del tipo <code>¿x ≤ umbral?</code>.
-          Dataset <strong>sintético</strong>.{" "}
-          <a className="text-accent" href="/comparar">
-            Comparar contra KNN →
-          </a>
+          Dataset <strong>sintético</strong>.
         </p>
 
         <TopicSection index={1} title="Cómo crece el árbol">

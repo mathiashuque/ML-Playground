@@ -4,9 +4,26 @@ import { demos } from "@/data/demos";
 import { fundamentals } from "@/data/fundamentals";
 import { GlossaryClient } from "@/components/glossary/glossary-client";
 
+const title = "Glosario";
+const description =
+  "Definiciones breves de los conceptos que aparecen en las demos de ML Playground.";
+
 export const metadata: Metadata = {
-  title: "Glosario",
-  description: "Definiciones breves de los conceptos que aparecen en las demos de ML Playground.",
+  title,
+  description,
+  alternates: {
+    canonical: "/glosario",
+  },
+  openGraph: {
+    title,
+    description,
+    url: "/glosario",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+  },
 };
 
 export default function GlossaryPage() {

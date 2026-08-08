@@ -1,6 +1,28 @@
+const DEFAULT_SITE_URL = "https://ml-playground.vercel.app";
+
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? DEFAULT_SITE_URL).replace(/\/+$/, "");
+
 export const siteConfig = {
   name: "ML Playground",
   tagline: "Explora, visualiza y entiende Machine Learning en acción.",
   description:
     "Un laboratorio visual e interactivo para explorar, visualizar y entender Machine Learning, desde los fundamentos hasta producción.",
+  url: siteUrl,
+  locale: "es_ES",
+  keywords: [
+    "machine learning",
+    "aprendizaje automático",
+    "demos interactivas",
+    "regresión lineal",
+    "KNN",
+    "árbol de decisión",
+    "K-Means",
+    "TF-IDF",
+    "regresión logística",
+    "visualización de algoritmos",
+  ],
 };
+
+export function absoluteUrl(path: string): string {
+  return new URL(path, siteUrl).toString();
+}
