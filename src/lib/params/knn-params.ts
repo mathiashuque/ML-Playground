@@ -1,14 +1,5 @@
 /**
- * Reproducible-URL parameters for the KNN demo.
- *
- * Schema version 1. Every field a visitor can change — dataset generation,
- * `k`, the distance metric, scaling, and the query point — is shareable via
- * the URL, following the same pattern as
- * `src/lib/params/regression-params.ts` (see
- * `docs/decisions/0001-reproducible-url-state.md`). Unlike regression, KNN
- * has no session-only manual dataset editing to exclude: the training set is
- * fully determined by `seed`, `preset`, `pointsPerGroup`, `spread`, and
- * `xScale`, so the whole experiment reproduces from the URL alone.
+ * URL query parameters for the KNN demo's initial state. Schema version 1.
  *
  * `preset: "iris"` is the odd one out: it loads a fixed real dataset (see
  * `src/lib/ml/iris-dataset.ts`) instead of generating one, so `seed`,
@@ -130,24 +121,4 @@ export function parseKnnParams(searchParams: URLSearchParams): KnnParams {
     queryX: parseQueryX(searchParams.get("queryX")),
     queryY: parseQueryY(searchParams.get("queryY")),
   };
-}
-
-export function serializeKnnParams(
-  current: URLSearchParams,
-  next: Partial<KnnParams>,
-): string {
-  const params = new URLSearchParams(current.toString());
-
-  if (next.seed !== undefined) params.set("seed", String(next.seed));
-  if (next.preset !== undefined) params.set("preset", next.preset);
-  if (next.pointsPerGroup !== undefined) params.set("pointsPerGroup", String(next.pointsPerGroup));
-  if (next.spread !== undefined) params.set("spread", String(next.spread));
-  if (next.xScale !== undefined) params.set("xScale", String(next.xScale));
-  if (next.k !== undefined) params.set("k", String(next.k));
-  if (next.metric !== undefined) params.set("metric", next.metric);
-  if (next.scaled !== undefined) params.set("scaled", next.scaled ? "1" : "0");
-  if (next.queryX !== undefined) params.set("queryX", String(next.queryX));
-  if (next.queryY !== undefined) params.set("queryY", String(next.queryY));
-
-  return `?${params.toString()}`;
 }

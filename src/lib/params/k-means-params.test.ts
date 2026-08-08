@@ -22,7 +22,6 @@ import {
   parsePreset,
   parseSeed,
   parseSpread,
-  serializeKMeansParams,
 } from "./k-means-params";
 
 describe("parseSeed", () => {
@@ -98,8 +97,8 @@ describe("parseNInit", () => {
   });
 });
 
-describe("parseKMeansParams / serializeKMeansParams", () => {
-  it("round-trips a full set of params through the URL", () => {
+describe("parseKMeansParams", () => {
+  it("parses a full set of params from the URL", () => {
     const current = new URLSearchParams(
       "seed=7&preset=outliers&pointsPerGroup=60&spread=2&k=4&init=kmeans%2B%2B&nInit=5",
     );
@@ -125,45 +124,5 @@ describe("parseKMeansParams / serializeKMeansParams", () => {
       init: DEFAULT_INIT,
       nInit: DEFAULT_N_INIT,
     });
-  });
-
-  it("preserves unrelated query params when serializing", () => {
-    const current = new URLSearchParams("foo=bar");
-    const result = serializeKMeansParams(current, { seed: 3 });
-    const parsed = new URLSearchParams(result.slice(1));
-    expect(parsed.get("foo")).toBe("bar");
-    expect(parsed.get("seed")).toBe("3");
-  });
-
-  it("round-trips every declared field while preserving an unrelated field", () => {
-    const serialized = serializeKMeansParams(new URLSearchParams("view=compact"), {
-      seed: 9,
-      preset: "circles",
-      pointsPerGroup: 25,
-      spread: 1.8,
-      k: 5,
-      init: "kmeans++",
-      nInit: 3,
-    });
-    const params = new URLSearchParams(serialized.slice(1));
-
-    expect(parseKMeansParams(params)).toEqual({
-      seed: 9,
-      preset: "circles",
-      pointsPerGroup: 25,
-      spread: 1.8,
-      k: 5,
-      init: "kmeans++",
-      nInit: 3,
-    });
-    expect(params.get("view")).toBe("compact");
-  });
-
-  it("never encodes run state such as phase, frame, or iteration", () => {
-    const serialized = serializeKMeansParams(new URLSearchParams(""), { seed: 1 });
-    const params = new URLSearchParams(serialized.slice(1));
-    expect(params.get("phase")).toBeNull();
-    expect(params.get("frame")).toBeNull();
-    expect(params.get("iteration")).toBeNull();
   });
 });

@@ -27,7 +27,6 @@ import {
   SEED_MIN,
   SPREAD_MAX,
   SPREAD_MIN,
-  serializeCompareParams,
   type CompareDatasetPreset,
   type CompareParams,
 } from "@/lib/params/compare-params";
@@ -47,15 +46,9 @@ export function ComparePlayground({ initialParams, initialTraining }: ComparePla
   const [training, setTraining] = useState<LabeledPoint2D[]>(initialTraining);
   const [announcement, setAnnouncement] = useState("");
 
-  function updateUrl(next: Partial<CompareParams>) {
-    const query = serializeCompareParams(new URLSearchParams(window.location.search), next);
-    window.history.replaceState(null, "", query);
-  }
-
   function handleParamChange(patch: Partial<CompareParams>, message?: string) {
     const next = { ...params, ...patch };
     setParams(next);
-    updateUrl(patch);
 
     const datasetKeys: (keyof CompareParams)[] = ["seed", "preset", "pointsPerGroup", "spread"];
     if (datasetKeys.some((key) => key in patch)) {
@@ -72,15 +65,6 @@ export function ComparePlayground({ initialParams, initialTraining }: ComparePla
   function handleResetQuery() {
     handleParamChange({ queryX: DEFAULT_QUERY_X, queryY: DEFAULT_QUERY_Y });
     setAnnouncement("Punto de consulta restablecido.");
-  }
-
-  async function handleCopyLink() {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setAnnouncement("Enlace copiado al portapapeles.");
-    } catch {
-      setAnnouncement("No se pudo copiar el enlace. Cópialo manualmente desde la barra de direcciones.");
-    }
   }
 
   const query = useMemo(() => ({ x: params.queryX, y: params.queryY }), [params.queryX, params.queryY]);
@@ -336,17 +320,6 @@ export function ComparePlayground({ initialParams, initialTraining }: ComparePla
             Restablecer punto de consulta
           </button>
         </div>
-
-        <button
-          type="button"
-          onClick={handleCopyLink}
-          className="border border-accent bg-accent px-3 py-1.5 text-sm text-accent-foreground"
-        >
-          Copiar enlace compartible
-        </button>
-        <p className="text-xs leading-relaxed text-muted-foreground">
-          El enlace reproduce exactamente el dataset compartido y los hiperparámetros de ambos algoritmos.
-        </p>
 
         <p aria-live="polite" className="text-xs text-muted-foreground">
           {announcement}

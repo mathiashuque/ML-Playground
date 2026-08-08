@@ -14,8 +14,8 @@ import {
 } from "./performance-fixtures";
 
 /**
- * Performance regression gate. `/engineering` records the numbers this is
- * based on, measured with `performance.now()` on the same "max config"
+ * Performance regression gate, based on numbers measured with
+ * `performance.now()` on the same "max config"
  * inputs (see `performance-fixtures.ts`), on an Intel Core i5-13600KF dev
  * machine:
  *
@@ -36,7 +36,7 @@ import {
  * second, unlike Playwright's `test:e2e`, which is the E2E job instead.
  */
 
-describe("performance thresholds (max-config inputs, see /engineering)", () => {
+describe("performance thresholds (max-config inputs)", () => {
   it("knn decision boundary stays within an order of magnitude of ~275ms", () => {
     const start = performance.now();
     computeDecisionBoundaryGrid(

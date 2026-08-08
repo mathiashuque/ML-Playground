@@ -19,7 +19,6 @@ import {
   parseScaled,
   parseSeed,
   parseSpread,
-  serializeLogisticRegressionParams,
 } from "./logistic-regression-params";
 
 describe("parseSeed", () => {
@@ -98,33 +97,5 @@ describe("parseLogisticRegressionParams", () => {
       learningRate: DEFAULT_LEARNING_RATE,
       scaled: DEFAULT_SCALED,
     });
-  });
-});
-
-describe("serializeLogisticRegressionParams", () => {
-  it("round-trips through parse to the same params", () => {
-    const query = serializeLogisticRegressionParams(new URLSearchParams(""), {
-      seed: 3,
-      pointsPerGroup: 12,
-      spread: 1,
-      learningRate: 0.05,
-      scaled: true,
-    });
-    const parsed = parseLogisticRegressionParams(new URLSearchParams(query));
-    expect(parsed).toEqual({
-      seed: 3,
-      pointsPerGroup: 12,
-      spread: 1,
-      learningRate: 0.05,
-      scaled: true,
-    });
-  });
-
-  it("only overwrites the fields provided, keeping the rest of the current query intact", () => {
-    const current = new URLSearchParams("seed=9&pointsPerGroup=15&spread=1&learningRate=0.1&scaled=0");
-    const query = serializeLogisticRegressionParams(current, { seed: 1 });
-    const parsed = new URLSearchParams(query);
-    expect(parsed.get("seed")).toBe("1");
-    expect(parsed.get("pointsPerGroup")).toBe("15");
   });
 });

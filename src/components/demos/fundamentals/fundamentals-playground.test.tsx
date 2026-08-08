@@ -27,7 +27,7 @@ describe("FundamentalsPlayground — module 1 (split)", () => {
     expect(screen.getAllByText(/La suma actual es 80%/).length).toBeGreaterThan(0);
   });
 
-  it("recalculates the split and updates the URL once percentages sum to 100 again", () => {
+  it("recalculates the split once percentages sum to 100 again", () => {
     setup();
 
     const trainField = screen.getByRole("spinbutton", { name: "Entrenamiento %" });
@@ -36,8 +36,6 @@ describe("FundamentalsPlayground — module 1 (split)", () => {
     fireEvent.change(validationField, { target: { value: "35" } });
 
     expect(screen.queryByText(/La suma actual es/)).not.toBeInTheDocument();
-    expect(new URLSearchParams(window.location.search).get("trainPercent")).toBe("50");
-    expect(new URLSearchParams(window.location.search).get("validationPercent")).toBe("35");
   });
 
   it("reset button restores 70/15/15", async () => {
@@ -146,15 +144,13 @@ describe("FundamentalsPlayground — module 2 (classification metrics)", () => {
 });
 
 describe("FundamentalsPlayground — module 3 (under/overfitting)", () => {
-  it("changing the degree updates the URL", () => {
+  it("changing the degree updates the slider value", () => {
     setup();
 
     const slider = screen.getByRole("slider", { name: "Complejidad (grado del polinomio)" });
-    expect(new URLSearchParams(window.location.search).get("degree")).toBeNull();
-
     fireEvent.change(slider, { target: { value: "6" } });
 
-    expect(new URLSearchParams(window.location.search).get("degree")).toBe("6");
+    expect(slider).toHaveValue("6");
   });
 });
 

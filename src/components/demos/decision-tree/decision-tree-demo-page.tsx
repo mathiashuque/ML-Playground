@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type { Demo } from "@/types/demo";
 import { DemoShell } from "@/components/demos/demo-shell";
 import { ExplainerBlock } from "@/components/ui/explainer-block";
@@ -20,7 +21,8 @@ export function DecisionTreeDemoPage({
   return (
     <DemoShell
       demo={demo}
-      introduction={
+      description={
+        <Fragment>
         <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
           Un árbol de decisión clasifica dividiendo el espacio de features en rectángulos, uno por cada
           pregunta del tipo <code>¿x ≤ umbral?</code> o <code>¿y ≤ umbral?</code>. Esta demo muestra el espacio
@@ -30,9 +32,6 @@ export function DecisionTreeDemoPage({
             Comparar el árbol contra KNN sobre el mismo dataset →
           </a>
         </p>
-      }
-      playground={<DecisionTreePlayground initialParams={initialParams} initialTraining={initialTraining} />}
-      howItWorks={
         <ExplainerBlock title="Impureza Gini, ganancia y recursión">
           <p>
             Cada nodo mide qué tan mezcladas están sus clases con la <strong>impureza Gini</strong>:{" "}
@@ -78,8 +77,6 @@ export function DecisionTreeDemoPage({
             individual.
           </p>
         </ExplainerBlock>
-      }
-      metrics={
         <ExplainerBlock title="Qué muestra cada métrica">
           <p>
             <strong>Predicción:</strong> la clase de la hoja donde cae el punto de consulta tras recorrer el
@@ -102,8 +99,6 @@ export function DecisionTreeDemoPage({
             test — esa evaluación es el tema de la demo de fundamentos.
           </p>
         </ExplainerBlock>
-      }
-      tradeoffs={
         <ExplainerBlock title="Ventajas y limitaciones">
           <p>
             Un árbol de decisión es fácil de interpretar: cada predicción se explica como una secuencia corta
@@ -122,7 +117,9 @@ export function DecisionTreeDemoPage({
             limpiamente requiere muchas divisiones pequeñas, como muestra el caso «Círculos concéntricos».
           </p>
         </ExplainerBlock>
+        </Fragment>
       }
+      playground={<DecisionTreePlayground initialParams={initialParams} initialTraining={initialTraining} />}
       production={
         <ExplainerBlock title="De experimento a producción">
           <p>
@@ -141,11 +138,7 @@ export function DecisionTreeDemoPage({
             Esta implementación reconstruye el árbol completo en cada cambio de parámetro, en el hilo principal
             del navegador. Con los límites de esta demo (unos cientos de puntos, profundidad acotada) el costo
             aproximado es <code>O(profundidad × n log n)</code>: cada nodo ordena su propio subconjunto de
-            puntos por cada feature para buscar el mejor split. Ver la página{" "}
-            <a className="text-accent" href="/engineering">
-              Engineering
-            </a>{" "}
-            para más detalle.
+            puntos por cada feature para buscar el mejor split.
           </p>
         </ExplainerBlock>
       }

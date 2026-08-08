@@ -11,8 +11,7 @@ import { MAX_DOCUMENTS, MAX_DOCUMENT_LENGTH, buildCorpus, vectorizeQuery } from 
 
 /**
  * Shared "max config reachable from the UI" fixtures — the same worst-case
- * inputs the minifase 2.8 ad hoc benchmark used (see `/engineering`,
- * sección "Rendimiento"). Both `performance.bench.ts` (informational,
+ * inputs the minifase 2.8 ad hoc benchmark used. Both `performance.bench.ts` (informational,
  * `npx vitest bench`) and `performance.test.ts` (the actual CI threshold
  * gate) build their inputs from here so the two never silently drift apart.
  */

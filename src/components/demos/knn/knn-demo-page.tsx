@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type { Demo } from "@/types/demo";
 import { DemoShell } from "@/components/demos/demo-shell";
 import { ExplainerBlock } from "@/components/ui/explainer-block";
@@ -20,7 +21,8 @@ export function KnnDemoPage({
   return (
     <DemoShell
       demo={demo}
-      introduction={
+      description={
+        <Fragment>
         <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
           K-Nearest Neighbors clasifica un punto nuevo mirando a sus <code>k</code> vecinos más
           cercanos en el conjunto de entrenamiento y votando por la clase mayoritaria entre ellos.
@@ -30,9 +32,6 @@ export function KnnDemoPage({
             Comparar KNN contra el árbol de decisión sobre el mismo dataset →
           </a>
         </p>
-      }
-      playground={<KnnPlayground initialParams={initialParams} initialTraining={initialTraining} />}
-      howItWorks={
         <ExplainerBlock title="Votación entre vecinos">
           <p>
             Para clasificar un punto de consulta <code>q</code>, KNN calcula la distancia de{" "}
@@ -62,8 +61,6 @@ export function KnnDemoPage({
             educativo «Empate de votos» del playground reproduce ese desempate exacto.
           </p>
         </ExplainerBlock>
-      }
-      metrics={
         <ExplainerBlock title="Qué muestra cada métrica">
           <p>
             <strong>Predicción:</strong> la clase mayoritaria entre los <code>k</code> vecinos.{" "}
@@ -86,8 +83,6 @@ export function KnnDemoPage({
             distintas» lo muestra activando y desactivando este control sobre el mismo dataset.
           </p>
         </ExplainerBlock>
-      }
-      tradeoffs={
         <ExplainerBlock title="Ventajas y limitaciones">
           <p>
             KNN es simple, no paramétrico y puede aprender fronteras de decisión arbitrariamente
@@ -107,7 +102,9 @@ export function KnnDemoPage({
             features no comparten unidades.
           </p>
         </ExplainerBlock>
+        </Fragment>
       }
+      playground={<KnnPlayground initialParams={initialParams} initialTraining={initialTraining} />}
       production={
         <ExplainerBlock title="De experimento a servicio">
           <p>
@@ -117,10 +114,6 @@ export function KnnDemoPage({
             porque su objetivo es mostrar la matemática, no escalar. También requiere fijar y
             versionar el escalador de entrenamiento: aplicarlo de forma consistente en inferencia
             es tan importante como el propio valor de <code>k</code>.
-          </p>
-          <p>
-            Ver la página <a className="text-accent" href="/engineering">Engineering</a> para qué
-            se ejecuta hoy en el navegador y qué se beneficiaría de un servicio separado.
           </p>
         </ExplainerBlock>
       }

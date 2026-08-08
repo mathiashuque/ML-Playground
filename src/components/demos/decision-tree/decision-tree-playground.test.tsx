@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { parseDecisionTreeParams } from "@/lib/params/decision-tree-params";
@@ -40,7 +40,6 @@ describe("DecisionTreePlayground", () => {
     await user.type(queryX, "3");
     await user.tab();
 
-    expect(window.location.search).toContain("queryX=3");
     expect(screen.queryByText("Dataset regenerado.")).not.toBeInTheDocument();
   });
 
@@ -51,10 +50,9 @@ describe("DecisionTreePlayground", () => {
     fireEvent.change(slider, { target: { value: "80" } });
 
     expect(screen.getByText("Dataset regenerado.")).toBeInTheDocument();
-    expect(window.location.search).toContain("pointsPerGroup=80");
   });
 
-  it("resetting the query point restores default coordinates and updates the URL", async () => {
+  it("resetting the query point restores default coordinates", async () => {
     const user = userEvent.setup();
     setup("queryX=8&queryY=-6");
 
@@ -63,7 +61,6 @@ describe("DecisionTreePlayground", () => {
 
     expect(screen.getByLabelText("x")).toHaveValue(0);
     expect(screen.getByLabelText("y")).toHaveValue(0);
-    expect(window.location.search).toContain("queryX=0");
   });
 
   it("applying the underfitting educational case sets maxDepth to 1 and announces it", async () => {
@@ -88,7 +85,6 @@ describe("DecisionTreePlayground", () => {
 
     expect(screen.getByRole("img", { name: /Árbol limitado \(profundidad 1\)/ })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: /Árbol profundo \(profundidad 10\)/ })).toBeInTheDocument();
-    expect(window.location.search).toContain("compare=1");
   });
 
   it("toggling the ensemble renders two bootstrap trees and the ensemble chart", async () => {
@@ -102,7 +98,6 @@ describe("DecisionTreePlayground", () => {
 
     expect(screen.getAllByRole("img", { name: /Árbol individual \(bootstrap/ }).length).toBe(2);
     expect(screen.getByRole("img", { name: /Ensamble \(\d+ árboles\)/ })).toBeInTheDocument();
-    expect(window.location.search).toContain("ensemble=1");
   });
 
   it("changing the number of trees updates the ensemble chart title", async () => {
@@ -114,7 +109,6 @@ describe("DecisionTreePlayground", () => {
     fireEvent.change(slider, { target: { value: "5" } });
 
     expect(screen.getByRole("img", { name: "Ensamble (5 árboles)" })).toBeInTheDocument();
-    expect(window.location.search).toContain("nTrees=5");
   });
 
   it("changing the bootstrap seed does not regenerate the dataset", async () => {
@@ -125,7 +119,6 @@ describe("DecisionTreePlayground", () => {
     const seedField = screen.getByLabelText("Seed de bootstrap");
     fireEvent.change(seedField, { target: { value: "9" } });
 
-    expect(window.location.search).toContain("ensembleSeed=9");
     expect(screen.queryByText("Dataset regenerado.")).not.toBeInTheDocument();
   });
 
@@ -137,28 +130,6 @@ describe("DecisionTreePlayground", () => {
 
     expect(await screen.findByRole("checkbox", { name: "Mostrar ensamble" })).toBeChecked();
     expect(screen.getByRole("img", { name: /Ensamble \(11 árboles\)/ })).toBeInTheDocument();
-  });
-
-  it("copies the current URL to the clipboard", async () => {
-    const user = userEvent.setup();
-    const writeText = vi.fn().mockResolvedValue(undefined);
-    Object.defineProperty(navigator, "clipboard", {
-      value: { writeText },
-      configurable: true,
-    });
-    setup();
-
-    await user.click(screen.getByRole("button", { name: "Copiar enlace compartible" }));
-
-    expect(writeText).toHaveBeenCalledWith(window.location.href);
-    expect(await screen.findByText("Enlace copiado al portapapeles.")).toBeInTheDocument();
-  });
-
-  it("explains that this demo has no session-only edits left out of the URL", () => {
-    setup();
-    expect(
-      screen.getByText(/esta demo no tiene edición manual de puntos que quede fuera de la URL/),
-    ).toBeVisible();
   });
 
   it("highlights the query's root-to-leaf path in the tree diagram", () => {

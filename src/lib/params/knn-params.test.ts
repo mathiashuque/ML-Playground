@@ -29,7 +29,6 @@ import {
   parseSeed,
   parseSpread,
   parseXScale,
-  serializeKnnParams,
 } from "./knn-params";
 
 describe("parseSeed", () => {
@@ -116,8 +115,8 @@ describe("parseQueryX / parseQueryY", () => {
   });
 });
 
-describe("parseKnnParams / serializeKnnParams", () => {
-  it("round-trips a full set of params through the URL", () => {
+describe("parseKnnParams", () => {
+  it("parses a full set of params from the URL", () => {
     const current = new URLSearchParams(
       "seed=7&preset=circles&pointsPerGroup=60&spread=2&xScale=4&k=9&metric=manhattan&scaled=1&queryX=1.5&queryY=-2.5",
     );
@@ -149,43 +148,5 @@ describe("parseKnnParams / serializeKnnParams", () => {
       queryX: DEFAULT_QUERY_X,
       queryY: DEFAULT_QUERY_Y,
     });
-  });
-
-  it("preserves unrelated query params when serializing", () => {
-    const current = new URLSearchParams("foo=bar");
-    const result = serializeKnnParams(current, { seed: 3 });
-    const parsed = new URLSearchParams(result.slice(1));
-    expect(parsed.get("foo")).toBe("bar");
-    expect(parsed.get("seed")).toBe("3");
-  });
-
-  it("round-trips every declared field while preserving an unrelated field", () => {
-    const serialized = serializeKnnParams(new URLSearchParams("view=compact"), {
-      seed: 9,
-      preset: "circles",
-      pointsPerGroup: 25,
-      spread: 1.8,
-      xScale: 3,
-      k: 4,
-      metric: "manhattan",
-      scaled: true,
-      queryX: -1,
-      queryY: 2,
-    });
-    const params = new URLSearchParams(serialized.slice(1));
-
-    expect(parseKnnParams(params)).toEqual({
-      seed: 9,
-      preset: "circles",
-      pointsPerGroup: 25,
-      spread: 1.8,
-      xScale: 3,
-      k: 4,
-      metric: "manhattan",
-      scaled: true,
-      queryX: -1,
-      queryY: 2,
-    });
-    expect(params.get("view")).toBe("compact");
   });
 });

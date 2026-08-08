@@ -76,17 +76,6 @@ describe("RegressionPlayground", () => {
     expect(after).toEqual(before);
   });
 
-  it("changing the learning rate updates the URL query", () => {
-    setup();
-    const pointsBefore = readTableXValues();
-
-    const slider = screen.getByRole("slider", { name: "Learning rate" });
-    fireEvent.change(slider, { target: { value: "0.5" } });
-
-    expect(window.location.search).toContain("learningRate=0.5");
-    expect(readTableXValues()).toEqual(pointsBefore);
-  });
-
   it("adding a point from the table increases the dataset size", async () => {
     const user = userEvent.setup();
     setup();
@@ -96,21 +85,6 @@ describe("RegressionPlayground", () => {
     const rowsAfter = screen.getAllByRole("row").length;
 
     expect(rowsAfter).toBe(rowsBefore + 1);
-  });
-
-  it("copies the current URL to the clipboard", async () => {
-    const user = userEvent.setup();
-    const writeText = vi.fn().mockResolvedValue(undefined);
-    Object.defineProperty(navigator, "clipboard", {
-      value: { writeText },
-      configurable: true,
-    });
-    setup();
-
-    await user.click(screen.getByRole("button", { name: "Copiar enlace compartible" }));
-
-    expect(writeText).toHaveBeenCalledWith(window.location.href);
-    expect(await screen.findByText("Enlace copiado al portapapeles.")).toBeInTheDocument();
   });
 
   it("starts and pauses training with the spacebar when focus is not on a form control", async () => {
@@ -139,13 +113,6 @@ describe("RegressionPlayground", () => {
     setup();
     expect(screen.getByRole("button", { name: "Iniciar" })).toHaveAttribute("aria-keyshortcuts", "Space");
     expect(screen.getByText(/barra espaciadora/)).toBeVisible();
-  });
-
-  it("explains that manual point edits are session-only", () => {
-    setup();
-    expect(
-      screen.getByText(/Los puntos añadidos, editados o eliminados manualmente solo duran en esta sesión/),
-    ).toBeVisible();
   });
 
   it("stores and displays the same quantized value without losing input focus", () => {
@@ -255,7 +222,7 @@ describe("RegressionPlayground", () => {
     // Adding a point auto-focuses its new x field — move focus to a
     // non-text control first, since Ctrl+Z is deliberately a no-op while
     // focus is on an editable field (native per-field undo takes priority).
-    await user.click(screen.getByRole("button", { name: "Copiar enlace compartible" }));
+    await user.click(screen.getByRole("button", { name: "Reiniciar entrenamiento" }));
     await user.keyboard("{Control>}z{/Control}");
 
     expect(screen.getAllByRole("row").length).toBe(rowsBefore);

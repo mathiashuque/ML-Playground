@@ -4,6 +4,7 @@ export interface GlossaryEntry {
   term: string;
   slug: string;
   definition: string;
+  demoSlugs: string[];
 }
 
 /**
@@ -74,14 +75,19 @@ const uniqueTerms = Array.from(new Set(demos.flatMap((demo) => demo.relatedConce
   a.localeCompare(b, "es"),
 );
 
+export function demosForTerm(term: string): typeof demos {
+  return demos.filter((demo) => demo.relatedConcepts.includes(term));
+}
+
 export const glossary: GlossaryEntry[] = uniqueTerms.map((term) => {
   const definition = DEFINITIONS[term];
   if (!definition) {
     throw new Error(`Missing glossary definition for term: "${term}"`);
   }
-  return { term, slug: glossarySlug(term), definition };
+  return {
+    term,
+    slug: glossarySlug(term),
+    definition,
+    demoSlugs: demosForTerm(term).map((demo) => demo.slug),
+  };
 });
-
-export function demosForTerm(term: string): typeof demos {
-  return demos.filter((demo) => demo.relatedConcepts.includes(term));
-}

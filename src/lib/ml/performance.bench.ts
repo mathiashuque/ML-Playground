@@ -14,8 +14,8 @@ import {
 } from "./performance-fixtures";
 
 /**
- * Converts the ad hoc `performance.now()` benchmark from minifase 2.8 (see
- * `/engineering`, sección "Rendimiento") into a `vitest bench` suite, run
+ * Converts the ad hoc `performance.now()` benchmark from minifase 2.8 into
+ * a `vitest bench` suite, run
  * locally via `npx vitest bench` to track real numbers over time. Each case
  * reproduces the worst realistic input reachable from the UI — the same
  * "max config" the original measurements used (see `performance-fixtures.ts`).

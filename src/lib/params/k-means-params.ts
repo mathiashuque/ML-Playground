@@ -1,17 +1,5 @@
 /**
- * Reproducible-URL parameters for the K-Means demo. Schema version 1,
- * following the same pattern as `src/lib/params/knn-params.ts` (see
- * `docs/decisions/0001-reproducible-url-state.md`).
- *
- * Only the dataset and algorithm *configuration* is shareable: `seed`,
- * `preset`, `pointsPerGroup`, `spread`, `k`, `init` (initialization method),
- * and `nInit` (how many distinct initializations to try, keeping the run
- * with lowest final inertia — see `runKMeansMultiStart` in
- * `src/lib/ml/k-means.ts`). The run itself — current phase, iteration, and animation frame —
- * is deliberately excluded: it isn't an input, it's the deterministic output
- * of replaying the same configuration, so a shared link always opens at
- * "listo" and lets the visitor watch it converge rather than encoding one
- * arbitrary mid-run snapshot.
+ * URL query parameters for the K-Means demo's initial state. Schema version 1.
  *
  * `k` is clamped to `[K_MIN, CATEGORY_STYLE_COUNT]` — `CATEGORY_STYLE_COUNT`
  * (from `src/lib/ml/palette.ts`) is the number of distinct color+shape
@@ -106,21 +94,4 @@ export function parseKMeansParams(searchParams: URLSearchParams): KMeansParams {
     init: parseInit(searchParams.get("init")),
     nInit: parseNInit(searchParams.get("nInit")),
   };
-}
-
-export function serializeKMeansParams(
-  current: URLSearchParams,
-  next: Partial<KMeansParams>,
-): string {
-  const params = new URLSearchParams(current.toString());
-
-  if (next.seed !== undefined) params.set("seed", String(next.seed));
-  if (next.preset !== undefined) params.set("preset", next.preset);
-  if (next.pointsPerGroup !== undefined) params.set("pointsPerGroup", String(next.pointsPerGroup));
-  if (next.spread !== undefined) params.set("spread", String(next.spread));
-  if (next.k !== undefined) params.set("k", String(next.k));
-  if (next.init !== undefined) params.set("init", next.init);
-  if (next.nInit !== undefined) params.set("nInit", String(next.nInit));
-
-  return `?${params.toString()}`;
 }

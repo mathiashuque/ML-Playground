@@ -47,7 +47,6 @@ import {
   SEED_MIN,
   SPREAD_MAX,
   SPREAD_MIN,
-  serializeDecisionTreeParams,
   type DatasetPreset,
   type DecisionTreeParams,
 } from "@/lib/params/decision-tree-params";
@@ -206,11 +205,6 @@ export function DecisionTreePlayground({ initialParams, initialTraining }: Decis
   const [training, setTraining] = useState<LabeledPoint2D[]>(initialTraining);
   const [announcement, setAnnouncement] = useState("");
 
-  function updateUrl(next: Partial<DecisionTreeParams>) {
-    const query = serializeDecisionTreeParams(new URLSearchParams(window.location.search), next);
-    window.history.replaceState(null, "", query);
-  }
-
   function regenerate(next: DecisionTreeParams, message: string) {
     setTraining(buildDecisionTreeDataset(next));
     setAnnouncement(message);
@@ -219,7 +213,6 @@ export function DecisionTreePlayground({ initialParams, initialTraining }: Decis
   function handleParamChange(patch: Partial<DecisionTreeParams>, message?: string) {
     const next = { ...params, ...patch };
     setParams(next);
-    updateUrl(patch);
 
     const datasetKeys: (keyof DecisionTreeParams)[] = ["seed", "preset", "pointsPerGroup", "spread"];
     if (datasetKeys.some((key) => key in patch)) {
@@ -239,15 +232,6 @@ export function DecisionTreePlayground({ initialParams, initialTraining }: Decis
 
   function applyEducationalCase(educationalCase: EducationalCase) {
     handleParamChange(educationalCase.params, `Configuración de ejemplo aplicada: ${educationalCase.label}.`);
-  }
-
-  async function handleCopyLink() {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setAnnouncement("Enlace copiado al portapapeles.");
-    } catch {
-      setAnnouncement("No se pudo copiar el enlace. Cópialo manualmente desde la barra de direcciones.");
-    }
   }
 
   const query = useMemo(() => ({ x: params.queryX, y: params.queryY }), [params.queryX, params.queryY]);
@@ -702,18 +686,6 @@ export function DecisionTreePlayground({ initialParams, initialTraining }: Decis
             ))}
           </ul>
         </div>
-
-        <button
-          type="button"
-          onClick={handleCopyLink}
-          className="border border-accent bg-accent px-3 py-1.5 text-sm text-accent-foreground"
-        >
-          Copiar enlace compartible
-        </button>
-        <p className="text-xs leading-relaxed text-muted-foreground">
-          El enlace reproduce exactamente el dataset generado, el árbol y el punto de consulta: esta demo no
-          tiene edición manual de puntos que quede fuera de la URL.
-        </p>
 
         <p aria-live="polite" className="text-xs text-muted-foreground">
           {announcement}

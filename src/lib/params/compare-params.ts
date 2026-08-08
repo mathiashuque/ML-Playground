@@ -1,6 +1,6 @@
 /**
- * Reproducible-URL parameters for the comparison mode (KNN vs. decision
- * tree, side by side). Schema version 1.
+ * URL query parameters for the comparison mode's initial state (KNN vs.
+ * decision tree, side by side). Schema version 1.
  *
  * Comparison mode only supports this one pair for now (see ADR 0014): both
  * are supervised classifiers over the same synthetic 2D dataset shape
@@ -132,26 +132,4 @@ export function parseCompareParams(searchParams: URLSearchParams): CompareParams
     treeMaxDepth: parseTreeMaxDepth(searchParams.get("treeMaxDepth")),
     treeMinSamplesSplit: parseTreeMinSamplesSplit(searchParams.get("treeMinSamplesSplit")),
   };
-}
-
-export function serializeCompareParams(
-  current: URLSearchParams,
-  next: Partial<CompareParams>,
-): string {
-  const params = new URLSearchParams(current.toString());
-
-  if (next.seed !== undefined) params.set("seed", String(next.seed));
-  if (next.preset !== undefined) params.set("preset", next.preset);
-  if (next.pointsPerGroup !== undefined) params.set("pointsPerGroup", String(next.pointsPerGroup));
-  if (next.spread !== undefined) params.set("spread", String(next.spread));
-  if (next.queryX !== undefined) params.set("queryX", String(next.queryX));
-  if (next.queryY !== undefined) params.set("queryY", String(next.queryY));
-  if (next.knnK !== undefined) params.set("knnK", String(next.knnK));
-  if (next.knnMetric !== undefined) params.set("knnMetric", next.knnMetric);
-  if (next.knnScaled !== undefined) params.set("knnScaled", next.knnScaled ? "1" : "0");
-  if (next.treeMaxDepth !== undefined) params.set("treeMaxDepth", String(next.treeMaxDepth));
-  if (next.treeMinSamplesSplit !== undefined)
-    params.set("treeMinSamplesSplit", String(next.treeMinSamplesSplit));
-
-  return `?${params.toString()}`;
 }

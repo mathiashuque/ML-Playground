@@ -8,7 +8,7 @@ import { useUndoShortcut } from "@/lib/hooks/use-undo-shortcut";
 import { buildCorpus, rankDocuments, termWeights, tokenize, vectorizeQuery } from "@/lib/ml/tfidf";
 import { EXAMPLE_IDS, TFIDF_EXAMPLES, type ExampleId } from "@/lib/ml/tfidf-examples";
 import { formatNumber } from "@/lib/ml/format";
-import { QUERY_MAX_LENGTH, serializeTfidfParams, type TfidfParams } from "@/lib/params/tfidf-params";
+import { QUERY_MAX_LENGTH, type TfidfParams } from "@/lib/params/tfidf-params";
 import { ExportCsvButton } from "@/components/ui/export-csv-button";
 import { TfidfDocumentsEditor } from "./tfidf-documents-editor";
 import { TfidfTermsTable } from "./tfidf-terms-table";
@@ -38,15 +38,9 @@ export function TfidfPlayground({ initialParams, initialDocuments }: TfidfPlaygr
   const ranking = useMemo(() => rankDocuments(queryVector, corpus), [queryVector, corpus]);
   const queryTermRows = useMemo(() => termWeights(queryVector, corpus), [queryVector, corpus]);
 
-  function updateUrl(next: Partial<TfidfParams>) {
-    const query = serializeTfidfParams(new URLSearchParams(window.location.search), next);
-    window.history.replaceState(null, "", query);
-  }
-
   function handleQueryChange(value: string) {
     const next = { ...params, query: value };
     setParams(next);
-    updateUrl({ query: value });
   }
 
   function loadExample(id: ExampleId, message: string) {
@@ -54,7 +48,6 @@ export function TfidfPlayground({ initialParams, initialDocuments }: TfidfPlaygr
     const next = { example: id, query: example.query };
     setParams(next);
     documentsUndo.reset([...example.documents]);
-    updateUrl(next);
     setAnnouncement(message);
   }
 
@@ -64,15 +57,6 @@ export function TfidfPlayground({ initialParams, initialDocuments }: TfidfPlaygr
 
   function handleResetExample() {
     loadExample(params.example, "Ejemplo restablecido a su consulta y documentos originales.");
-  }
-
-  async function handleCopyLink() {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setAnnouncement("Enlace copiado al portapapeles.");
-    } catch {
-      setAnnouncement("No se pudo copiar el enlace. Cópialo manualmente desde la barra de direcciones.");
-    }
   }
 
   const queryTokens = tokenize(params.query);
@@ -272,19 +256,6 @@ export function TfidfPlayground({ initialParams, initialDocuments }: TfidfPlaygr
             Atajo: Ctrl/Cmd+Z deshace la última edición confirmada (si el foco no está en un campo de texto).
           </p>
         </div>
-
-        <button
-          type="button"
-          onClick={handleCopyLink}
-          className="border border-accent bg-accent px-3 py-1.5 text-sm text-accent-foreground"
-        >
-          Copiar enlace compartible
-        </button>
-        <p className="text-xs leading-relaxed text-muted-foreground">
-          El enlace reproduce el ejemplo elegido y la consulta actual. Los documentos añadidos, editados o
-          eliminados manualmente solo duran en esta sesión: abrir el enlace vuelve a cargar los documentos
-          originales del ejemplo. No incluyas texto sensible en la consulta: viaja en la URL.
-        </p>
 
         <p aria-live="polite" className="text-xs text-muted-foreground">
           {announcement}

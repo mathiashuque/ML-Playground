@@ -12,9 +12,6 @@ export function SiteFooter() {
           <Link href="/demos" className="hover:text-accent">
             Catálogo
           </Link>
-          <Link href="/engineering" className="hover:text-accent">
-            Engineering
-          </Link>
           <a
             href={siteConfig.repositoryUrl}
             target="_blank"

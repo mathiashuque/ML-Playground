@@ -28,7 +28,6 @@ import {
   SEED_MIN,
   SPREAD_MAX,
   SPREAD_MIN,
-  serializeLogisticRegressionParams,
   type LogisticRegressionParams,
 } from "@/lib/params/logistic-regression-params";
 import { clamp } from "@/lib/strict-number";
@@ -162,15 +161,9 @@ export function LogisticRegressionPlayground({
     setAnnouncement("Dataset regenerado. Descenso de gradiente reiniciado.");
   }
 
-  function updateUrl(next: Partial<LogisticRegressionParams>) {
-    const query = serializeLogisticRegressionParams(new URLSearchParams(window.location.search), next);
-    window.history.replaceState(null, "", query);
-  }
-
   function handleParamChange(patch: Partial<LogisticRegressionParams>) {
     const next = { ...params, ...patch };
     setParams(next);
-    updateUrl(patch);
     if (patch.seed !== undefined || patch.pointsPerGroup !== undefined || patch.spread !== undefined) {
       regenerate(next);
     } else if (patch.scaled !== undefined) {
@@ -281,15 +274,6 @@ export function LogisticRegressionPlayground({
     setAnnouncement("Descenso de gradiente reiniciado.");
   }
 
-  async function handleCopyLink() {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setAnnouncement("Enlace copiado al portapapeles.");
-    } catch {
-      setAnnouncement("No se pudo copiar el enlace. Cópialo manualmente desde la barra de direcciones.");
-    }
-  }
-
   const loss = trainingPoints.length > 0 ? logLoss(trainingPoints, gd.model) : NaN;
   const modelAccuracy = accuracyOf(points, displayModel);
   const counts = confusionCountsOf(points, displayModel);
@@ -337,197 +321,197 @@ export function LogisticRegressionPlayground({
   });
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
-      <div className="flex flex-col gap-6">
-        <LogisticRegressionChart points={points} model={displayModel} threshold={DEFAULT_DECISION_THRESHOLD} />
-        <LossChart lossHistory={gd.lossHistory} />
-        <MetricsPanel
-          title="Métricas del modelo actual (descenso de gradiente)"
-          metrics={[
-            { label: "Peso x", value: formatNumber(displayModel.weightX, 3) },
-            { label: "Peso y", value: formatNumber(displayModel.weightY, 3) },
-            { label: "Intercepto", value: formatNumber(displayModel.bias, 3) },
-            { label: "Log-loss", value: formatNumber(loss, 4) },
-            { label: "Iteración", value: `${gd.iteration} / ${GRADIENT_DESCENT_MAX_ITERATIONS}` },
-            {
-              label: "Accuracy",
-              value: accuracyResult.defined ? formatPercent(accuracyResult.value) : "indefinido",
-              description: `Umbral de decisión: ${DEFAULT_DECISION_THRESHOLD}. Verificación cruzada: ${formatPercent(modelAccuracy)}.`,
-            },
-            {
-              label: "Precisión",
-              value: precisionResult.defined ? formatPercent(precisionResult.value) : "indefinido",
-              description: precisionResult.defined ? undefined : "Sin predicciones positivas.",
-            },
-            {
-              label: "Recall",
-              value: recallResult.defined ? formatPercent(recallResult.value) : "indefinido",
-              description: recallResult.defined ? undefined : "Sin positivos reales.",
-            },
-            {
-              label: "F1",
-              value: f1Result.defined ? formatPercent(f1Result.value) : "indefinido",
-            },
-          ]}
-        />
-      </div>
-
-      <div className="flex flex-col gap-6 border border-border bg-surface p-5">
-        <div>
-          <h3 className="font-mono text-xs uppercase tracking-wide text-muted-foreground">
-            Generación del dataset
-          </h3>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Dos manchas gaussianas (clase 0 y clase 1). Cambiar estos controles genera un
-            dataset nuevo y reinicia el descenso de gradiente. Los parámetros se sincronizan
-            con la URL.
-          </p>
+    <div className="flex flex-col gap-16">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
+        <div className="flex flex-col gap-4">
+          <h2 className="text-lg font-semibold tracking-tight text-foreground">
+            Entrenamiento
+          </h2>
+          <LogisticRegressionChart points={points} model={displayModel} threshold={DEFAULT_DECISION_THRESHOLD} />
+          <MetricsPanel
+            title="Métricas del modelo actual (descenso de gradiente)"
+            metrics={[
+              { label: "Peso x", value: formatNumber(displayModel.weightX, 3) },
+              { label: "Peso y", value: formatNumber(displayModel.weightY, 3) },
+              { label: "Intercepto", value: formatNumber(displayModel.bias, 3) },
+              { label: "Log-loss", value: formatNumber(loss, 4) },
+              { label: "Iteración", value: `${gd.iteration} / ${GRADIENT_DESCENT_MAX_ITERATIONS}` },
+              {
+                label: "Accuracy",
+                value: accuracyResult.defined ? formatPercent(accuracyResult.value) : "indefinido",
+                description: `Umbral de decisión: ${DEFAULT_DECISION_THRESHOLD}. Verificación cruzada: ${formatPercent(modelAccuracy)}.`,
+              },
+              {
+                label: "Precisión",
+                value: precisionResult.defined ? formatPercent(precisionResult.value) : "indefinido",
+                description: precisionResult.defined ? undefined : "Sin predicciones positivas.",
+              },
+              {
+                label: "Recall",
+                value: recallResult.defined ? formatPercent(recallResult.value) : "indefinido",
+                description: recallResult.defined ? undefined : "Sin positivos reales.",
+              },
+              {
+                label: "F1",
+                value: f1Result.defined ? formatPercent(f1Result.value) : "indefinido",
+              },
+            ]}
+          />
         </div>
 
-        <NumberField
-          label="Seed"
-          description="Semilla del generador determinista."
-          value={params.seed}
-          min={SEED_MIN}
-          max={SEED_MAX}
-          step={1}
-          onChange={(value) => handleParamChange({ seed: clamp(Math.round(value), SEED_MIN, SEED_MAX) })}
-        />
+        <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-6 border border-border bg-surface p-5">
+            <div>
+              <h3 className="font-mono text-xs uppercase tracking-wide text-muted-foreground">
+                Generación del dataset
+              </h3>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Dos manchas gaussianas (clase 0 y clase 1). Cambiar estos controles genera un
+                dataset nuevo y reinicia el descenso de gradiente.
+              </p>
+            </div>
 
-        <SliderControl
-          label="Puntos por clase"
-          value={params.pointsPerGroup}
-          min={POINTS_PER_GROUP_MIN}
-          max={POINTS_PER_GROUP_MAX}
-          step={1}
-          onChange={(value) => handleParamChange({ pointsPerGroup: Math.round(value) })}
-        />
+            <NumberField
+              label="Seed"
+              description="Semilla del generador determinista."
+              value={params.seed}
+              min={SEED_MIN}
+              max={SEED_MAX}
+              step={1}
+              onChange={(value) => handleParamChange({ seed: clamp(Math.round(value), SEED_MIN, SEED_MAX) })}
+            />
 
-        <SliderControl
-          label="Dispersión"
-          description="Desviación estándar de cada mancha. Baja: casi separable linealmente. Alta: clases solapadas."
-          value={params.spread}
-          min={SPREAD_MIN}
-          max={SPREAD_MAX}
-          step={0.1}
-          formatValue={(value) => value.toFixed(1)}
-          onChange={(value) => handleParamChange({ spread: value })}
-        />
+            <SliderControl
+              label="Puntos por clase"
+              value={params.pointsPerGroup}
+              min={POINTS_PER_GROUP_MIN}
+              max={POINTS_PER_GROUP_MAX}
+              step={1}
+              onChange={(value) => handleParamChange({ pointsPerGroup: Math.round(value) })}
+            />
 
-        <label className="flex items-center gap-2 text-sm text-foreground">
-          <input
-            type="checkbox"
-            checked={params.scaled}
-            onChange={(event) => handleParamChange({ scaled: event.target.checked })}
-            className="h-4 w-4 border-border-strong"
-          />
-          Escalar features (z-score) antes de entrenar
-        </label>
+            <SliderControl
+              label="Dispersión"
+              description="Desviación estándar de cada mancha. Baja: casi separable linealmente. Alta: clases solapadas."
+              value={params.spread}
+              min={SPREAD_MIN}
+              max={SPREAD_MAX}
+              step={0.1}
+              formatValue={(value) => value.toFixed(1)}
+              onChange={(value) => handleParamChange({ spread: value })}
+            />
 
-        <div className="flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={() => regenerate(params)}
-            className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent"
-          >
-            Reiniciar (misma seed)
-          </button>
-          <button
-            type="button"
-            onClick={handleNewSeed}
-            className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent"
-          >
-            Nueva seed
-          </button>
-        </div>
+            <label className="flex items-center gap-2 text-sm text-foreground">
+              <input
+                type="checkbox"
+                checked={params.scaled}
+                onChange={(event) => handleParamChange({ scaled: event.target.checked })}
+                className="h-4 w-4 border-border-strong"
+              />
+              Escalar features (z-score) antes de entrenar
+            </label>
 
-        <div className="border-t border-border pt-4">
-          <h3 className="mb-2 font-mono text-xs uppercase tracking-wide text-muted-foreground">
-            Descenso de gradiente
-          </h3>
-          <SliderControl
-            label="Learning rate"
-            value={params.learningRate}
-            min={LEARNING_RATE_MIN}
-            max={LEARNING_RATE_MAX}
-            step={0.001}
-            formatValue={(value) => value.toFixed(3)}
-            onChange={(value) => handleParamChange({ learningRate: value })}
-            helpText="Muy alto puede divergir (la pérdida crece o los pesos se vuelven no finitos); muy bajo converge lentamente."
-          />
-          {/*
-            Not a live region on purpose: during auto-play this updates every
-            STEP_INTERVAL_MS, and role="status" would narrate every single
-            iteration non-stop. The meaningful, infrequent transitions
-            (start, pause, converge, diverge, iteration limit) are announced
-            once each via the aria-live region below.
-          */}
-          <p className="mt-3 border border-border bg-surface-raised p-3 text-sm text-foreground">
-            Estado: <strong>{status.label}</strong>.{" "}
-            <span className="text-muted-foreground">{status.detail}</span>
-          </p>
-          <p id="training-actions-help" className="mt-2 text-xs text-muted-foreground">
-            {disabledReason} Atajo: barra espaciadora inicia o pausa (si el foco no está en un
-            campo o control de texto).
-          </p>
-          <div className="mt-3 flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={handleTogglePlay}
-              disabled={!hasPoints || finished || prefersReducedMotion}
-              aria-describedby="training-actions-help"
-              aria-keyshortcuts="Space"
-              title={!hasPoints || finished || prefersReducedMotion ? disabledReason : undefined}
-              className="border border-accent bg-accent px-3 py-1.5 text-sm text-accent-foreground disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              {playing ? "Pausar" : "Iniciar"}
-            </button>
-            <button
-              type="button"
-              onClick={stepOnce}
-              disabled={!hasPoints || playing || finished}
-              aria-describedby="training-actions-help"
-              title={!hasPoints || playing || finished ? disabledReason : undefined}
-              className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Avanzar 1 iteración
-            </button>
-            <button
-              type="button"
-              onClick={handleRunToConvergence}
-              disabled={!hasPoints || playing || finished}
-              aria-describedby="training-actions-help"
-              title={!hasPoints || playing || finished ? disabledReason : undefined}
-              className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Ejecutar hasta convergencia
-            </button>
-            <button
-              type="button"
-              onClick={handleResetGd}
-              className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent"
-            >
-              Reiniciar entrenamiento
-            </button>
+            <div className="flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={() => regenerate(params)}
+                className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent"
+              >
+                Reiniciar (misma seed)
+              </button>
+              <button
+                type="button"
+                onClick={handleNewSeed}
+                className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent"
+              >
+                Nueva seed
+              </button>
+            </div>
           </div>
         </div>
+      </div>
 
-        <button
-          type="button"
-          onClick={handleCopyLink}
-          className="border border-accent bg-accent px-3 py-1.5 text-sm text-accent-foreground"
-        >
-          Copiar enlace compartible
-        </button>
-        <p className="text-xs leading-relaxed text-muted-foreground">
-          El enlace reproduce el dataset generado y todos sus parámetros: esta demo no tiene
-          edición manual de puntos, así que un enlace compartido siempre reproduce exactamente
-          el mismo experimento.
-        </p>
+      <div className="@container flex flex-col gap-4 border-t border-border pt-10">
+        <h2 className="text-lg font-semibold tracking-tight text-foreground">
+          Pérdida
+        </h2>
+        <div className="grid grid-cols-1 gap-6 @lg:grid-cols-[1fr_340px]">
+          <LossChart lossHistory={gd.lossHistory} />
 
-        <p aria-live="polite" className="text-xs text-muted-foreground">
-          {announcement}
-        </p>
+          <div className="flex flex-col gap-4 border border-border bg-surface p-5">
+            <h3 className="font-mono text-xs uppercase tracking-wide text-muted-foreground">
+              Descenso de gradiente
+            </h3>
+            <SliderControl
+              label="Learning rate"
+              value={params.learningRate}
+              min={LEARNING_RATE_MIN}
+              max={LEARNING_RATE_MAX}
+              step={0.001}
+              formatValue={(value) => value.toFixed(3)}
+              onChange={(value) => handleParamChange({ learningRate: value })}
+              helpText="Muy alto puede divergir (la pérdida crece o los pesos se vuelven no finitos); muy bajo converge lentamente."
+            />
+            {/*
+              Not a live region on purpose: during auto-play this updates every
+              STEP_INTERVAL_MS, and role="status" would narrate every single
+              iteration non-stop. The meaningful, infrequent transitions
+              (start, pause, converge, diverge, iteration limit) are announced
+              once each via the aria-live region below.
+            */}
+            <p className="border border-border bg-surface-raised p-3 text-sm text-foreground">
+              Estado: <strong>{status.label}</strong>.{" "}
+              <span className="text-muted-foreground">{status.detail}</span>
+            </p>
+            <p id="training-actions-help" className="text-xs text-muted-foreground">
+              {disabledReason} Atajo: barra espaciadora inicia o pausa (si el foco no está en un
+              campo o control de texto).
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={handleTogglePlay}
+                disabled={!hasPoints || finished || prefersReducedMotion}
+                aria-describedby="training-actions-help"
+                aria-keyshortcuts="Space"
+                title={!hasPoints || finished || prefersReducedMotion ? disabledReason : undefined}
+                className="border border-accent bg-accent px-3 py-1.5 text-sm text-accent-foreground disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                {playing ? "Pausar" : "Iniciar"}
+              </button>
+              <button
+                type="button"
+                onClick={stepOnce}
+                disabled={!hasPoints || playing || finished}
+                aria-describedby="training-actions-help"
+                title={!hasPoints || playing || finished ? disabledReason : undefined}
+                className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Avanzar 1 iteración
+              </button>
+              <button
+                type="button"
+                onClick={handleRunToConvergence}
+                disabled={!hasPoints || playing || finished}
+                aria-describedby="training-actions-help"
+                title={!hasPoints || playing || finished ? disabledReason : undefined}
+                className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Ejecutar hasta convergencia
+              </button>
+              <button
+                type="button"
+                onClick={handleResetGd}
+                className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent"
+              >
+                Reiniciar entrenamiento
+              </button>
+            </div>
+            <p aria-live="polite" className="text-xs text-muted-foreground">
+              {announcement}
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   );

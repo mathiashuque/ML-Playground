@@ -14,7 +14,6 @@ import {
   parsePointCount,
   parseRegressionParams,
   parseSeed,
-  serializeRegressionParams,
 } from "./regression-params";
 
 describe("parseSeed / parseLearningRate", () => {
@@ -62,8 +61,8 @@ describe("parseOutliers", () => {
   });
 });
 
-describe("parseRegressionParams / serializeRegressionParams", () => {
-  it("round-trips a full set of params through the URL", () => {
+describe("parseRegressionParams", () => {
+  it("parses a full set of params from the URL", () => {
     const current = new URLSearchParams(
       "seed=7&learningRate=0.2&pointCount=15&noise=2&outliers=1",
     );
@@ -75,40 +74,5 @@ describe("parseRegressionParams / serializeRegressionParams", () => {
       noise: 2,
       outliers: true,
     });
-  });
-
-  it("preserves unrelated query params when serializing", () => {
-    const current = new URLSearchParams("foo=bar");
-    const result = serializeRegressionParams(current, { seed: 3 });
-    const parsed = new URLSearchParams(result.slice(1));
-    expect(parsed.get("foo")).toBe("bar");
-    expect(parsed.get("seed")).toBe("3");
-  });
-
-  it("round-trips every declared field while preserving an unrelated field", () => {
-    const serialized = serializeRegressionParams(new URLSearchParams("view=compact"), {
-      seed: 9,
-      learningRate: 0.02,
-      pointCount: 18,
-      noise: 2.5,
-      outliers: true,
-    });
-    const params = new URLSearchParams(serialized.slice(1));
-
-    expect(parseRegressionParams(params)).toEqual({
-      seed: 9,
-      learningRate: 0.02,
-      pointCount: 18,
-      noise: 2.5,
-      outliers: true,
-    });
-    expect(params.get("view")).toBe("compact");
-  });
-
-  it("serializes outliers: false as \"0\", not just omitting the key", () => {
-    const serialized = serializeRegressionParams(new URLSearchParams(""), { outliers: false });
-    const params = new URLSearchParams(serialized.slice(1));
-    expect(params.get("outliers")).toBe("0");
-    expect(parseRegressionParams(params).outliers).toBe(false);
   });
 });

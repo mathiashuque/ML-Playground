@@ -1,14 +1,6 @@
 /**
- * Reproducible-URL parameters for the linear regression demo.
- *
- * Schema version 1. Only the dataset *generation* parameters are shareable
- * (`seed`, `pointCount`, `noise`, `outliers`, `learningRate`) — points added
- * or edited by hand through the table are session-only and are not encoded
- * in the URL. This is a deliberate scope decision, documented in
- * `docs/decisions/0004-dataset-serialization.md`: reloading a shared link
- * reproduces the generated dataset for that seed, not a specific manual
- * edit. The page is explicit about this in the UI copy so it never reads as
- * a bug.
+ * URL query parameters for the linear regression demo's initial state.
+ * Schema version 1.
  */
 import { clamp, strictParseFloat, strictParseInt } from "@/lib/strict-number";
 
@@ -68,19 +60,4 @@ export function parseRegressionParams(searchParams: URLSearchParams): Regression
     noise: parseNoise(searchParams.get("noise")),
     outliers: parseOutliers(searchParams.get("outliers")),
   };
-}
-
-export function serializeRegressionParams(
-  current: URLSearchParams,
-  next: Partial<RegressionParams>,
-): string {
-  const params = new URLSearchParams(current.toString());
-
-  if (next.seed !== undefined) params.set("seed", String(next.seed));
-  if (next.learningRate !== undefined) params.set("learningRate", String(next.learningRate));
-  if (next.pointCount !== undefined) params.set("pointCount", String(next.pointCount));
-  if (next.noise !== undefined) params.set("noise", String(next.noise));
-  if (next.outliers !== undefined) params.set("outliers", next.outliers ? "1" : "0");
-
-  return `?${params.toString()}`;
 }

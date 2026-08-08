@@ -19,25 +19,28 @@ describe("ComparePlayground", () => {
     expect(screen.getByText("Coinciden")).toBeInTheDocument();
   });
 
-  it("changing the shared seed updates the URL and regenerates the dataset for both charts", () => {
+  it("changing the shared seed regenerates the dataset for both charts", () => {
     setup("seed=1&pointsPerGroup=15");
     const seedField = screen.getByRole("spinbutton", { name: "Seed" });
     fireEvent.change(seedField, { target: { value: "99" } });
-    expect(window.location.search).toContain("seed=99");
+    expect(seedField).toHaveValue(99);
+    expect(screen.getByText("Dataset compartido regenerado.")).toBeInTheDocument();
   });
 
-  it("changing KNN's k does not touch the tree's hyperparameters in the URL", () => {
+  it("changing KNN's k does not touch the tree's hyperparameters", () => {
     setup();
     const kSlider = screen.getByRole("slider", { name: "k" });
+    const depthSlider = screen.getByRole("slider", { name: "Profundidad máxima" });
+    const depthBefore = depthSlider.getAttribute("value");
     fireEvent.change(kSlider, { target: { value: "9" } });
-    expect(window.location.search).toContain("knnK=9");
-    expect(window.location.search).not.toContain("treeMaxDepth=9");
+    expect(kSlider).toHaveValue("9");
+    expect(depthSlider.getAttribute("value")).toBe(depthBefore);
   });
 
-  it("changing the tree's max depth updates its own URL key", () => {
+  it("changing the tree's max depth updates only its own slider", () => {
     setup();
     const depthSlider = screen.getByRole("slider", { name: "Profundidad máxima" });
     fireEvent.change(depthSlider, { target: { value: "6" } });
-    expect(window.location.search).toContain("treeMaxDepth=6");
+    expect(depthSlider).toHaveValue("6");
   });
 });

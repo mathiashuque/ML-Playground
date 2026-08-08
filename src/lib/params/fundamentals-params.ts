@@ -1,13 +1,7 @@
 /**
- * Reproducible-URL parameters for the fundamentos demo (module 1: data
- * splitting, module 2: classification metrics, module 3: under/overfitting).
- *
- * Schema version 1. Only generation/config parameters are shareable: `seed`,
- * the three split percentages, the confusion-matrix preset id, whether the
- * positive class is inverted, and the polynomial degree. Manual edits to the
- * confusion matrix counts are session-only, following the same reasoning as
- * regression's manual point edits (ADR 0004) and TF-IDF's document edits
- * (ADR 0005) — documented in ADR 0006.
+ * URL query parameters for the fundamentos demo's initial state (module 1:
+ * data splitting, module 2: classification metrics, module 3:
+ * under/overfitting). Schema version 1.
  */
 import { clamp, strictParseInt } from "@/lib/strict-number";
 import { CONFUSION_PRESETS, DEFAULT_CONFUSION_PRESET_ID } from "@/lib/ml/classification-metrics";
@@ -106,23 +100,4 @@ export function parseFundamentalsParams(searchParams: URLSearchParams): Fundamen
     positiveInverted: parsePositiveInverted(searchParams.get("positiveInverted")),
     degree: parseDegree(searchParams.get("degree")),
   };
-}
-
-export function serializeFundamentalsParams(
-  current: URLSearchParams,
-  next: Partial<FundamentalsParams>,
-): string {
-  const params = new URLSearchParams(current.toString());
-
-  if (next.seed !== undefined) params.set("seed", String(next.seed));
-  if (next.trainPercent !== undefined) params.set("trainPercent", String(next.trainPercent));
-  if (next.validationPercent !== undefined) params.set("validationPercent", String(next.validationPercent));
-  if (next.testPercent !== undefined) params.set("testPercent", String(next.testPercent));
-  if (next.confusionPreset !== undefined) params.set("confusionPreset", next.confusionPreset);
-  if (next.positiveInverted !== undefined) {
-    params.set("positiveInverted", next.positiveInverted ? "1" : "0");
-  }
-  if (next.degree !== undefined) params.set("degree", String(next.degree));
-
-  return `?${params.toString()}`;
 }

@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type { Demo } from "@/types/demo";
 import { DemoShell } from "@/components/demos/demo-shell";
 import { ExplainerBlock } from "@/components/ui/explainer-block";
@@ -20,7 +21,8 @@ export function LogisticRegressionDemoPage({
   return (
     <DemoShell
       demo={demo}
-      introduction={
+      description={
+        <Fragment>
         <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
           La regresión logística ajusta una <strong>frontera lineal</strong> —una recta en dos
           dimensiones— que separa dos clases, prediciendo una probabilidad con la función
@@ -29,11 +31,6 @@ export function LogisticRegressionDemoPage({
           en reglas): aquí el modelo completo son tres números (dos pesos y un intercepto). El
           dataset es <strong>sintético</strong>, generado con una semilla determinista.
         </p>
-      }
-      playground={
-        <LogisticRegressionPlayground initialParams={initialParams} initialDataset={initialDataset} />
-      }
-      howItWorks={
         <ExplainerBlock title="De una recta a una probabilidad">
           <p>
             El modelo calcula una combinación lineal <code>z = w₁·x + w₂·y + b</code> y la pasa
@@ -59,8 +56,6 @@ export function LogisticRegressionDemoPage({
             lo que ocurra primero.
           </p>
         </ExplainerBlock>
-      }
-      metrics={
         <ExplainerBlock title="Definición de las métricas">
           <p>
             <strong>Log-loss</strong>: penaliza con más fuerza una predicción confiada y
@@ -78,8 +73,6 @@ export function LogisticRegressionDemoPage({
             desbalanceadas.
           </p>
         </ExplainerBlock>
-      }
-      tradeoffs={
         <ExplainerBlock title="Regresión logística frente a KNN y árbol de decisión">
           <p>
             La regresión logística asume que las clases son <strong>separables (o casi) por una
@@ -114,6 +107,10 @@ export function LogisticRegressionDemoPage({
             usa la demo de regresión lineal ante un learning rate demasiado alto.
           </p>
         </ExplainerBlock>
+        </Fragment>
+      }
+      playground={
+        <LogisticRegressionPlayground initialParams={initialParams} initialDataset={initialDataset} />
       }
       production={
         <ExplainerBlock title="De experimento a servicio">
@@ -123,10 +120,6 @@ export function LogisticRegressionDemoPage({
             límite de los pesos sobre datos separables) y se entrena con solvers numéricos
             optimizados (p. ej. L-BFGS) en vez de descenso de gradiente por lotes puro. Con más de
             dos features, la frontera deja de ser una recta 2D y pasa a ser un hiperplano.
-          </p>
-          <p>
-            Ver la página <a className="text-accent" href="/engineering">Engineering</a> para qué
-            se ejecuta hoy en el navegador y qué se beneficiaría de un servicio separado.
           </p>
         </ExplainerBlock>
       }

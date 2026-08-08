@@ -1,7 +1,6 @@
 /**
- * Reproducible-URL parameters for the decision tree demo. Schema version 1,
- * following the same pattern as `src/lib/params/knn-params.ts` (see
- * `docs/decisions/0001-reproducible-url-state.md`).
+ * URL query parameters for the decision tree demo's initial state. Schema
+ * version 1.
  *
  * Unlike KNN, there's no `xScale`/feature-scaling control here: CART picks
  * its own threshold per feature independently, so stretching one axis by a
@@ -149,26 +148,4 @@ export function parseDecisionTreeParams(searchParams: URLSearchParams): Decision
     ensembleSeed: parseEnsembleSeed(searchParams.get("ensembleSeed")),
     nTrees: parseNTrees(searchParams.get("nTrees")),
   };
-}
-
-export function serializeDecisionTreeParams(
-  current: URLSearchParams,
-  next: Partial<DecisionTreeParams>,
-): string {
-  const params = new URLSearchParams(current.toString());
-
-  if (next.seed !== undefined) params.set("seed", String(next.seed));
-  if (next.preset !== undefined) params.set("preset", next.preset);
-  if (next.pointsPerGroup !== undefined) params.set("pointsPerGroup", String(next.pointsPerGroup));
-  if (next.spread !== undefined) params.set("spread", String(next.spread));
-  if (next.maxDepth !== undefined) params.set("maxDepth", String(next.maxDepth));
-  if (next.minSamplesSplit !== undefined) params.set("minSamplesSplit", String(next.minSamplesSplit));
-  if (next.queryX !== undefined) params.set("queryX", String(next.queryX));
-  if (next.queryY !== undefined) params.set("queryY", String(next.queryY));
-  if (next.compare !== undefined) params.set("compare", next.compare ? "1" : "0");
-  if (next.ensemble !== undefined) params.set("ensemble", next.ensemble ? "1" : "0");
-  if (next.ensembleSeed !== undefined) params.set("ensembleSeed", String(next.ensembleSeed));
-  if (next.nTrees !== undefined) params.set("nTrees", String(next.nTrees));
-
-  return `?${params.toString()}`;
 }

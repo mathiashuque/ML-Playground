@@ -23,7 +23,6 @@ import {
   SPREAD_MIN,
   X_SCALE_MAX,
   X_SCALE_MIN,
-  serializeKnnParams,
   type DatasetPreset,
   type KnnParams,
 } from "@/lib/params/knn-params";
@@ -150,11 +149,6 @@ export function KnnPlayground({ initialParams, initialTraining }: KnnPlaygroundP
   const [training, setTraining] = useState<LabeledPoint2D[]>(initialTraining);
   const [announcement, setAnnouncement] = useState("");
 
-  function updateUrl(next: Partial<KnnParams>) {
-    const query = serializeKnnParams(new URLSearchParams(window.location.search), next);
-    window.history.replaceState(null, "", query);
-  }
-
   function regenerate(next: KnnParams, message: string) {
     setTraining(buildKnnDataset(next));
     setAnnouncement(message);
@@ -163,7 +157,6 @@ export function KnnPlayground({ initialParams, initialTraining }: KnnPlaygroundP
   function handleParamChange(patch: Partial<KnnParams>, message?: string) {
     const next = { ...params, ...patch };
     setParams(next);
-    updateUrl(patch);
 
     const datasetKeys: (keyof KnnParams)[] = ["seed", "preset", "pointsPerGroup", "spread", "xScale"];
     if (datasetKeys.some((key) => key in patch)) {
@@ -183,15 +176,6 @@ export function KnnPlayground({ initialParams, initialTraining }: KnnPlaygroundP
 
   function applyEducationalCase(educationalCase: EducationalCase) {
     handleParamChange(educationalCase.params, `Configuración de ejemplo aplicada: ${educationalCase.label}.`);
-  }
-
-  async function handleCopyLink() {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setAnnouncement("Enlace copiado al portapapeles.");
-    } catch {
-      setAnnouncement("No se pudo copiar el enlace. Cópialo manualmente desde la barra de direcciones.");
-    }
   }
 
   const isRealDataset = params.preset === "iris";
@@ -475,18 +459,6 @@ export function KnnPlayground({ initialParams, initialTraining }: KnnPlaygroundP
             ))}
           </ul>
         </div>
-
-        <button
-          type="button"
-          onClick={handleCopyLink}
-          className="border border-accent bg-accent px-3 py-1.5 text-sm text-accent-foreground"
-        >
-          Copiar enlace compartible
-        </button>
-        <p className="text-xs leading-relaxed text-muted-foreground">
-          El enlace reproduce exactamente el dataset generado, la clasificación y el punto de consulta:
-          esta demo no tiene edición manual de puntos que quede fuera de la URL.
-        </p>
 
         <p aria-live="polite" className="text-xs text-muted-foreground">
           {announcement}

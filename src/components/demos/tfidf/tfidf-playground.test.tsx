@@ -14,17 +14,6 @@ function setup(query = "") {
 }
 
 describe("TfidfPlayground", () => {
-  it("changing the query updates the URL", async () => {
-    const user = userEvent.setup();
-    setup();
-
-    const queryField = screen.getByLabelText("Consulta");
-    await user.clear(queryField);
-    await user.type(queryField, "gato");
-
-    expect(new URLSearchParams(window.location.search).get("query")).toBe("gato");
-  });
-
   it("re-ranks documents when the query changes", async () => {
     const user = userEvent.setup();
     setup("example=cocina&query=");
@@ -49,7 +38,7 @@ describe("TfidfPlayground", () => {
     }
   });
 
-  it("loading a different example replaces the documents and query, and updates the URL", async () => {
+  it("loading a different example replaces the documents and query", async () => {
     const user = userEvent.setup();
     setup("example=cocina&query=");
 
@@ -57,18 +46,14 @@ describe("TfidfPlayground", () => {
 
     expect(screen.getByLabelText("Consulta")).toHaveValue(TFIDF_EXAMPLES.programacion.query);
     expect(screen.getByDisplayValue(TFIDF_EXAMPLES.programacion.documents[0])).toBeInTheDocument();
-    const params = new URLSearchParams(window.location.search);
-    expect(params.get("example")).toBe("programacion");
-    expect(params.get("query")).toBe(TFIDF_EXAMPLES.programacion.query);
   });
 
-  it("editing a document does not change the URL, and resetting the example discards the edit", async () => {
+  it("editing a document, then resetting the example discards the edit", async () => {
     const user = userEvent.setup();
     setup("example=cocina&query=");
 
     const firstDoc = screen.getByLabelText("Documento 1");
     await user.type(firstDoc, " texto añadido");
-    expect(new URLSearchParams(window.location.search).get("documents")).toBeNull();
     expect(screen.getByLabelText("Documento 1")).toHaveValue(
       `${TFIDF_EXAMPLES.cocina.documents[0]} texto añadido`,
     );
@@ -124,7 +109,7 @@ describe("TfidfPlayground", () => {
 
     // Move focus off the textarea onto a non-text control before pressing
     // Ctrl+Z — mirrors the real "click elsewhere" gesture a person would make.
-    await user.click(screen.getByRole("button", { name: "Copiar enlace compartible" }));
+    screen.getByRole("button", { name: "Eliminar documento 2" }).focus();
     await user.keyboard("{Control>}z{/Control}");
 
     expect((screen.getByLabelText("Documento 1") as HTMLTextAreaElement).value).toBe(before);
@@ -138,7 +123,11 @@ describe("TfidfPlayground", () => {
     await user.click(screen.getByRole("button", { name: "Añadir documento" }));
     expect(screen.getByText("4 / 6 documentos.")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Copiar enlace compartible" }));
+    // Adding a document auto-focuses its new textarea via requestAnimationFrame;
+    // wait for that to land before stealing focus back to a non-text control,
+    // so it isn't reclaimed just before the Ctrl+Z keydown fires.
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    screen.getByRole("button", { name: "Eliminar documento 2" }).focus();
     await user.keyboard("{Control>}z{/Control}");
 
     expect(screen.getByText("3 / 6 documentos.")).toBeInTheDocument();

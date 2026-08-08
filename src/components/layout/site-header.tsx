@@ -11,7 +11,6 @@ const navLinks = [
   { href: "/demos", label: "Catálogo" },
   { href: "/comparar", label: "Comparar" },
   { href: "/glosario", label: "Glosario" },
-  { href: "/engineering", label: "Engineering" },
 ];
 
 export function SiteHeader() {

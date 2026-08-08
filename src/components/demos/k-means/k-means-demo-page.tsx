@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type { Demo } from "@/types/demo";
 import { DemoShell } from "@/components/demos/demo-shell";
 import { ExplainerBlock } from "@/components/ui/explainer-block";
@@ -20,7 +21,8 @@ export function KMeansDemoPage({
   return (
     <DemoShell
       demo={demo}
-      introduction={
+      description={
+        <Fragment>
         <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
           K-Means agrupa puntos en <code>k</code> clusters alternando dos pasos: asignar cada punto a su
           centroide más cercano y mover cada centroide a la media de los puntos que le tocaron. Esta demo
@@ -28,9 +30,6 @@ export function KMeansDemoPage({
           iteración a la siguiente. El dataset es <strong>sintético</strong>, generado con una semilla
           determinista, y K-Means nunca ve las etiquetas originales del generador: solo ve coordenadas.
         </p>
-      }
-      playground={<KMeansPlayground initialParams={initialParams} initialTraining={initialTraining} />}
-      howItWorks={
         <ExplainerBlock title="Asignación, actualización e inercia">
           <p>
             En la fase de <strong>asignación</strong>, cada punto se asigna al centroide más cercano por
@@ -59,8 +58,6 @@ export function KMeansDemoPage({
             «Fuera de alcance»).
           </p>
         </ExplainerBlock>
-      }
-      metrics={
         <ExplainerBlock title="Qué muestra cada métrica">
           <p>
             <strong>Fase:</strong> en qué punto de la alternancia asignación/actualización está la ejecución
@@ -81,8 +78,6 @@ export function KMeansDemoPage({
             La línea discontinua muestra cuánto se movió cada centroide en la actualización más reciente.
           </p>
         </ExplainerBlock>
-      }
-      tradeoffs={
         <ExplainerBlock title="Ventajas y limitaciones">
           <p>
             K-Means es simple, rápido y fácil de interpretar: cada punto pertenece a exactamente un cluster, y
@@ -102,7 +97,9 @@ export function KMeansDemoPage({
             centroides ya elegidos, pero no lo elimina del todo.
           </p>
         </ExplainerBlock>
+        </Fragment>
       }
+      playground={<KMeansPlayground initialParams={initialParams} initialTraining={initialTraining} />}
       production={
         <ExplainerBlock title="De experimento a producción">
           <p>
@@ -119,11 +116,7 @@ export function KMeansDemoPage({
             Esta implementación reconstruye la ejecución completa en el navegador, en el hilo principal. Con
             los límites de esta demo (unos cientos de puntos, <code>k</code> acotado a las combinaciones de
             color y forma de la paleta) el costo por iteración es <code>O(k · n)</code> distancias más{" "}
-            <code>O(n)</code> para recalcular las medias. Ver la página{" "}
-            <a className="text-accent" href="/engineering">
-              Engineering
-            </a>{" "}
-            para más detalle.
+            <code>O(n)</code> para recalcular las medias.
           </p>
         </ExplainerBlock>
       }

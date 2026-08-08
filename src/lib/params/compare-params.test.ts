@@ -20,7 +20,6 @@ import {
   parsePreset,
   parseSeed,
   parseTreeMaxDepth,
-  serializeCompareParams,
 } from "./compare-params";
 
 describe("parseCompareParams", () => {
@@ -81,29 +80,5 @@ describe("parseCompareParams", () => {
     expect(parseKnnScaled("1")).toBe(true);
     expect(parseKnnScaled("true")).toBe(false);
     expect(parseKnnScaled(null)).toBe(false);
-  });
-});
-
-describe("serializeCompareParams", () => {
-  it("writes only the provided keys, preserving unrelated existing params", () => {
-    const current = new URLSearchParams("foo=bar");
-    const query = serializeCompareParams(current, { knnK: 12, treeMaxDepth: 4 });
-    const result = new URLSearchParams(query);
-    expect(result.get("foo")).toBe("bar");
-    expect(result.get("knnK")).toBe("12");
-    expect(result.get("treeMaxDepth")).toBe("4");
-    expect(result.get("seed")).toBeNull();
-  });
-
-  it("round-trips through parse", () => {
-    const query = serializeCompareParams(new URLSearchParams(), {
-      seed: 3,
-      preset: "circles",
-      knnScaled: true,
-    });
-    const parsed = parseCompareParams(new URLSearchParams(query));
-    expect(parsed.seed).toBe(3);
-    expect(parsed.preset).toBe("circles");
-    expect(parsed.knnScaled).toBe(true);
   });
 });

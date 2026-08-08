@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import Link from "next/link";
 import type { Demo } from "@/types/demo";
 import { DemoShell } from "@/components/demos/demo-shell";
@@ -21,16 +22,14 @@ export function FundamentalsDemoPage({
   return (
     <DemoShell
       demo={demo}
-      introduction={
+      description={
+        <Fragment>
         <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
           Antes de comparar modelos hace falta un vocabulario común: cómo se parte un dataset, qué mide
           realmente cada métrica de clasificación y cómo se ve un modelo que no ha aprendido lo suficiente
           frente a uno que memorizó de más. Esta demo combina los tres en un mismo dataset{" "}
           <strong>sintético y determinista</strong>, no datos reales.
         </p>
-      }
-      playground={<FundamentalsPlayground initialParams={initialParams} initialDataset={initialDataset} />}
-      howItWorks={
         <ExplainerBlock title="Train, validation y test">
           <p>
             <strong>Entrenamiento</strong> ajusta los parámetros del modelo. <strong>Validación</strong> guía
@@ -53,8 +52,6 @@ export function FundamentalsDemoPage({
             proceso.
           </p>
         </ExplainerBlock>
-      }
-      metrics={
         <ExplainerBlock title="Métricas de clasificación">
           <p>
             <strong>Accuracy</strong> = (VP + VN) / total: proporción de predicciones correctas. Es intuitiva
@@ -77,8 +74,6 @@ export function FundamentalsDemoPage({
             no tiene un valor bien definido y esta demo lo muestra como &quot;indefinido&quot;, nunca como 0% o NaN.
           </p>
         </ExplainerBlock>
-      }
-      tradeoffs={
         <ExplainerBlock title="Class imbalance, bias-variance y los límites de una sola partición">
           <p>
             Con clases desbalanceadas, optimizar solo accuracy empuja al modelo hacia predecir siempre la
@@ -98,7 +93,9 @@ export function FundamentalsDemoPage({
             varianza en la estimación.
           </p>
         </ExplainerBlock>
+        </Fragment>
       }
+      playground={<FundamentalsPlayground initialParams={initialParams} initialDataset={initialDataset} />}
       production={
         <ExplainerBlock title="De experimento a producción">
           <p>
@@ -116,11 +113,7 @@ export function FundamentalsDemoPage({
             <Link className="text-accent" href="/demos/arbol-decision">
               árbol de decisión
             </Link>{" "}
-            para ejemplos concretos de overfitting en un modelo real, y la página{" "}
-            <a className="text-accent" href="/engineering">
-              Engineering
-            </a>{" "}
-            para qué se ejecuta hoy en el navegador.
+            para ejemplos concretos de overfitting en un modelo real.
           </p>
         </ExplainerBlock>
       }

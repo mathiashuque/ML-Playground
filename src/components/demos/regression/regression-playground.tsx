@@ -28,7 +28,6 @@ import {
   POINT_COUNT_MIN,
   SEED_MAX,
   SEED_MIN,
-  serializeRegressionParams,
   type RegressionParams,
 } from "@/lib/params/regression-params";
 import { clamp } from "@/lib/strict-number";
@@ -165,15 +164,9 @@ export function RegressionPlayground({ initialParams, initialDataset }: Regressi
     setAnnouncement("Dataset regenerado. Descenso de gradiente reiniciado.");
   }
 
-  function updateUrl(next: Partial<RegressionParams>) {
-    const query = serializeRegressionParams(new URLSearchParams(window.location.search), next);
-    window.history.replaceState(null, "", query);
-  }
-
   function handleParamChange(patch: Partial<RegressionParams>) {
     const next = { ...params, ...patch };
     setParams(next);
-    updateUrl(patch);
     if (
       patch.seed !== undefined ||
       patch.pointCount !== undefined ||
@@ -305,15 +298,6 @@ export function RegressionPlayground({ initialParams, initialDataset }: Regressi
     setAnnouncement("Descenso de gradiente reiniciado.");
   }
 
-  async function handleCopyLink() {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setAnnouncement("Enlace copiado al portapapeles.");
-    } catch {
-      setAnnouncement("No se pudo copiar el enlace. Cópialo manualmente desde la barra de direcciones.");
-    }
-  }
-
   const mse = meanSquaredError(points, gd.model);
   const r2 = rSquared(points, gd.model);
   const slopeDelta = olsModel.definedSlope ? Math.abs(gd.model.slope - olsModel.slope) : NaN;
@@ -363,224 +347,225 @@ export function RegressionPlayground({ initialParams, initialDataset }: Regressi
   });
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
-      <div className="flex flex-col gap-6">
-        <RegressionChart
-          points={displayPoints}
-          gdModel={gd.model}
-          olsModel={{ slope: olsModel.slope, intercept: olsModel.intercept }}
-          olsDefined={olsModel.definedSlope}
-        />
-        {!olsModel.definedSlope && (
-          <p role="status" className="border border-danger/40 bg-surface p-3 text-sm text-danger">
-            La varianza de x es cero: todos los puntos comparten la misma coordenada x, así
-            que no existe una única recta de mínimos cuadrados. Edita algún punto para que
-            los valores de x difieran.
-          </p>
-        )}
-        <LossChart lossHistory={gd.lossHistory} />
-        <MetricsPanel
-          title="Métricas del modelo actual (descenso de gradiente)"
-          metrics={[
-            { label: "Pendiente", value: formatNumber(gd.model.slope, 3) },
-            { label: "Intercepto", value: formatNumber(gd.model.intercept, 3) },
-            { label: "MSE", value: formatNumber(mse, 4) },
-            {
-              label: "R²",
-              value: formatNumber(r2, 4),
-              description: Number.isNaN(r2) ? "Indefinido: la varianza de y es cero." : undefined,
-            },
-            { label: "Iteración", value: `${gd.iteration} / ${GRADIENT_DESCENT_MAX_ITERATIONS}` },
-            {
-              label: "Δ pendiente vs. óptima",
-              value: formatNumber(slopeDelta, 3),
-              description: "Diferencia absoluta respecto a la solución cerrada (mínimos cuadrados).",
-            },
-            {
-              label: "Δ intercepto vs. óptima",
-              value: formatNumber(interceptDelta, 3),
-            },
-          ]}
-        />
+    <div className="flex flex-col gap-16">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
+        <div className="flex flex-col gap-4">
+          <h2 className="text-lg font-semibold tracking-tight text-foreground">
+            Entrenamiento
+          </h2>
+          <RegressionChart
+            points={displayPoints}
+            gdModel={gd.model}
+            olsModel={{ slope: olsModel.slope, intercept: olsModel.intercept }}
+            olsDefined={olsModel.definedSlope}
+          />
+          {!olsModel.definedSlope && (
+            <p role="status" className="border border-danger/40 bg-surface p-3 text-sm text-danger">
+              La varianza de x es cero: todos los puntos comparten la misma coordenada x, así
+              que no existe una única recta de mínimos cuadrados. Edita algún punto para que
+              los valores de x difieran.
+            </p>
+          )}
+          <MetricsPanel
+            title="Métricas del modelo actual (descenso de gradiente)"
+            metrics={[
+              { label: "Pendiente", value: formatNumber(gd.model.slope, 3) },
+              { label: "Intercepto", value: formatNumber(gd.model.intercept, 3) },
+              { label: "MSE", value: formatNumber(mse, 4) },
+              {
+                label: "R²",
+                value: formatNumber(r2, 4),
+                description: Number.isNaN(r2) ? "Indefinido: la varianza de y es cero." : undefined,
+              },
+              { label: "Iteración", value: `${gd.iteration} / ${GRADIENT_DESCENT_MAX_ITERATIONS}` },
+              {
+                label: "Δ pendiente vs. óptima",
+                value: formatNumber(slopeDelta, 3),
+                description: "Diferencia absoluta respecto a la solución cerrada (mínimos cuadrados).",
+              },
+              {
+                label: "Δ intercepto vs. óptima",
+                value: formatNumber(interceptDelta, 3),
+              },
+            ]}
+          />
+        </div>
+
+        <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-6 border border-border bg-surface p-5">
+            <div>
+              <h3 className="font-mono text-xs uppercase tracking-wide text-muted-foreground">
+                Generación del dataset
+              </h3>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Cambiar estos controles genera un dataset sintético nuevo y reinicia el
+                descenso de gradiente.
+              </p>
+            </div>
+
+            <NumberField
+              label="Seed"
+              description="Semilla del generador determinista."
+              value={params.seed}
+              min={SEED_MIN}
+              max={SEED_MAX}
+              step={1}
+              onChange={(value) => handleParamChange({ seed: clamp(Math.round(value), SEED_MIN, SEED_MAX) })}
+            />
+
+            <SliderControl
+              label="Cantidad de puntos"
+              value={params.pointCount}
+              min={POINT_COUNT_MIN}
+              max={POINT_COUNT_MAX}
+              step={1}
+              onChange={(value) => handleParamChange({ pointCount: Math.round(value) })}
+            />
+
+            <SliderControl
+              label="Ruido"
+              description="Desviación estándar del ruido gaussiano añadido a y."
+              value={params.noise}
+              min={NOISE_MIN}
+              max={NOISE_MAX}
+              step={0.1}
+              formatValue={(value) => value.toFixed(1)}
+              onChange={(value) => handleParamChange({ noise: value })}
+            />
+
+            <label className="flex items-center gap-2 text-sm text-foreground">
+              <input
+                type="checkbox"
+                checked={params.outliers}
+                onChange={(event) => handleParamChange({ outliers: event.target.checked })}
+                className="h-4 w-4 border-border-strong"
+              />
+              Añadir {OUTLIER_COUNT} outliers de ejemplo
+            </label>
+
+            <div className="flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={() => regenerate(params)}
+                className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent"
+              >
+                Reiniciar (misma seed)
+              </button>
+              <button
+                type="button"
+                onClick={handleNewSeed}
+                className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent"
+              >
+                Nueva seed
+              </button>
+            </div>
+
+            <div className="border-t border-border pt-4">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <h3 className="font-mono text-xs uppercase tracking-wide text-muted-foreground">
+                  Editar puntos
+                </h3>
+                <UndoButton onUndo={handleUndoPoints} canUndo={pointsUndo.canUndo} />
+              </div>
+              <PointsTable
+                points={points}
+                onChange={handlePointsChange}
+                onCommit={handlePointsCommit}
+                onCommittedChange={handlePointsCommittedChange}
+                maxPoints={POINT_COUNT_MAX + OUTLIER_COUNT}
+              />
+              <p className="mt-2 text-xs text-muted-foreground">
+                Atajo: Ctrl/Cmd+Z deshace la última edición confirmada (si el foco no está en un campo de texto).
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div className="flex flex-col gap-6 border border-border bg-surface p-5">
-        <div>
-          <h3 className="font-mono text-xs uppercase tracking-wide text-muted-foreground">
-            Generación del dataset
-          </h3>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Cambiar estos controles genera un dataset sintético nuevo y reinicia el
-            descenso de gradiente. Los parámetros se sincronizan con la URL.
-          </p>
-        </div>
+      <div className="@container flex flex-col gap-4 border-t border-border pt-10">
+        <h2 className="text-lg font-semibold tracking-tight text-foreground">
+          Pérdida
+        </h2>
+        <div className="grid grid-cols-1 gap-6 @lg:grid-cols-[1fr_340px]">
+          <LossChart lossHistory={gd.lossHistory} />
 
-        <NumberField
-          label="Seed"
-          description="Semilla del generador determinista."
-          value={params.seed}
-          min={SEED_MIN}
-          max={SEED_MAX}
-          step={1}
-          onChange={(value) => handleParamChange({ seed: clamp(Math.round(value), SEED_MIN, SEED_MAX) })}
-        />
-
-        <SliderControl
-          label="Cantidad de puntos"
-          value={params.pointCount}
-          min={POINT_COUNT_MIN}
-          max={POINT_COUNT_MAX}
-          step={1}
-          onChange={(value) => handleParamChange({ pointCount: Math.round(value) })}
-        />
-
-        <SliderControl
-          label="Ruido"
-          description="Desviación estándar del ruido gaussiano añadido a y."
-          value={params.noise}
-          min={NOISE_MIN}
-          max={NOISE_MAX}
-          step={0.1}
-          formatValue={(value) => value.toFixed(1)}
-          onChange={(value) => handleParamChange({ noise: value })}
-        />
-
-        <label className="flex items-center gap-2 text-sm text-foreground">
-          <input
-            type="checkbox"
-            checked={params.outliers}
-            onChange={(event) => handleParamChange({ outliers: event.target.checked })}
-            className="h-4 w-4 border-border-strong"
-          />
-          Añadir {OUTLIER_COUNT} outliers de ejemplo
-        </label>
-
-        <div className="flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={() => regenerate(params)}
-            className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent"
-          >
-            Reiniciar (misma seed)
-          </button>
-          <button
-            type="button"
-            onClick={handleNewSeed}
-            className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent"
-          >
-            Nueva seed
-          </button>
-        </div>
-
-        <div className="border-t border-border pt-4">
-          <div className="mb-2 flex items-center justify-between gap-2">
+          <div className="flex flex-col gap-4 border border-border bg-surface p-5">
             <h3 className="font-mono text-xs uppercase tracking-wide text-muted-foreground">
-              Editar puntos
+              Descenso de gradiente
             </h3>
-            <UndoButton onUndo={handleUndoPoints} canUndo={pointsUndo.canUndo} />
-          </div>
-          <PointsTable
-            points={points}
-            onChange={handlePointsChange}
-            onCommit={handlePointsCommit}
-            onCommittedChange={handlePointsCommittedChange}
-            maxPoints={POINT_COUNT_MAX + OUTLIER_COUNT}
-          />
-          <p className="mt-2 text-xs text-muted-foreground">
-            Atajo: Ctrl/Cmd+Z deshace la última edición confirmada (si el foco no está en un campo de texto).
-          </p>
-        </div>
-
-        <div className="border-t border-border pt-4">
-          <h3 className="mb-2 font-mono text-xs uppercase tracking-wide text-muted-foreground">
-            Descenso de gradiente
-          </h3>
-          <SliderControl
-            label="Learning rate"
-            value={params.learningRate}
-            min={LEARNING_RATE_MIN}
-            max={LEARNING_RATE_MAX}
-            step={0.001}
-            formatValue={(value) => value.toFixed(3)}
-            onChange={(value) => handleParamChange({ learningRate: value })}
-            helpText="Muy alto puede divergir (la pérdida crece); muy bajo converge lentamente."
-          />
-          {/*
-            Not a live region on purpose: during auto-play this updates every
-            STEP_INTERVAL_MS (one per iteration), and role="status" would
-            have a screen reader narrate every single iteration count
-            non-stop for up to 500 iterations. The meaningful, infrequent
-            transitions (start, pause, converge, diverge, iteration limit)
-            are already announced once each via the aria-live region below.
-          */}
-          <p className="mt-3 border border-border bg-surface-raised p-3 text-sm text-foreground">
-            Estado: <strong>{status.label}</strong>.{" "}
-            <span className="text-muted-foreground">{status.detail}</span>
-          </p>
-          <p id="training-actions-help" className="mt-2 text-xs text-muted-foreground">
-            {disabledReason} Atajo: barra espaciadora inicia o pausa (si el foco no está en un campo o control de
-            texto).
-          </p>
-          <div className="mt-3 flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={handleTogglePlay}
-              disabled={!hasPoints || finished || prefersReducedMotion}
-              aria-describedby="training-actions-help"
-              aria-keyshortcuts="Space"
-              title={
-                !hasPoints || finished || prefersReducedMotion ? disabledReason : undefined
-              }
-              className="border border-accent bg-accent px-3 py-1.5 text-sm text-accent-foreground disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              {playing ? "Pausar" : "Iniciar"}
-            </button>
-            <button
-              type="button"
-              onClick={stepOnce}
-              disabled={!hasPoints || playing || finished}
-              aria-describedby="training-actions-help"
-              title={!hasPoints || playing || finished ? disabledReason : undefined}
-              className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Avanzar 1 iteración
-            </button>
-            <button
-              type="button"
-              onClick={handleRunToConvergence}
-              disabled={!hasPoints || playing || finished}
-              aria-describedby="training-actions-help"
-              title={!hasPoints || playing || finished ? disabledReason : undefined}
-              className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Ejecutar hasta convergencia
-            </button>
-            <button
-              type="button"
-              onClick={handleResetGd}
-              className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent"
-            >
-              Reiniciar entrenamiento
-            </button>
+            <SliderControl
+              label="Learning rate"
+              value={params.learningRate}
+              min={LEARNING_RATE_MIN}
+              max={LEARNING_RATE_MAX}
+              step={0.001}
+              formatValue={(value) => value.toFixed(3)}
+              onChange={(value) => handleParamChange({ learningRate: value })}
+              helpText="Muy alto puede divergir (la pérdida crece); muy bajo converge lentamente."
+            />
+            {/*
+              Not a live region on purpose: during auto-play this updates every
+              STEP_INTERVAL_MS (one per iteration), and role="status" would
+              have a screen reader narrate every single iteration count
+              non-stop for up to 500 iterations. The meaningful, infrequent
+              transitions (start, pause, converge, diverge, iteration limit)
+              are already announced once each via the aria-live region below.
+            */}
+            <p className="border border-border bg-surface-raised p-3 text-sm text-foreground">
+              Estado: <strong>{status.label}</strong>.{" "}
+              <span className="text-muted-foreground">{status.detail}</span>
+            </p>
+            <p id="training-actions-help" className="text-xs text-muted-foreground">
+              {disabledReason} Atajo: barra espaciadora inicia o pausa (si el foco no está en un campo o control de
+              texto).
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={handleTogglePlay}
+                disabled={!hasPoints || finished || prefersReducedMotion}
+                aria-describedby="training-actions-help"
+                aria-keyshortcuts="Space"
+                title={
+                  !hasPoints || finished || prefersReducedMotion ? disabledReason : undefined
+                }
+                className="border border-accent bg-accent px-3 py-1.5 text-sm text-accent-foreground disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                {playing ? "Pausar" : "Iniciar"}
+              </button>
+              <button
+                type="button"
+                onClick={stepOnce}
+                disabled={!hasPoints || playing || finished}
+                aria-describedby="training-actions-help"
+                title={!hasPoints || playing || finished ? disabledReason : undefined}
+                className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Avanzar 1 iteración
+              </button>
+              <button
+                type="button"
+                onClick={handleRunToConvergence}
+                disabled={!hasPoints || playing || finished}
+                aria-describedby="training-actions-help"
+                title={!hasPoints || playing || finished ? disabledReason : undefined}
+                className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Ejecutar hasta convergencia
+              </button>
+              <button
+                type="button"
+                onClick={handleResetGd}
+                className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent"
+              >
+                Reiniciar entrenamiento
+              </button>
+            </div>
+            <p aria-live="polite" className="text-xs text-muted-foreground">
+              {announcement}
+            </p>
           </div>
         </div>
-
-        <button
-          type="button"
-          onClick={handleCopyLink}
-          className="border border-accent bg-accent px-3 py-1.5 text-sm text-accent-foreground"
-        >
-          Copiar enlace compartible
-        </button>
-        <p className="text-xs leading-relaxed text-muted-foreground">
-          El enlace reproduce el dataset generado y sus parámetros. Los puntos
-          añadidos, editados o eliminados manualmente solo duran en esta sesión y
-          no se incluyen en el enlace.
-        </p>
-
-        <p aria-live="polite" className="text-xs text-muted-foreground">
-          {announcement}
-        </p>
       </div>
     </div>
   );

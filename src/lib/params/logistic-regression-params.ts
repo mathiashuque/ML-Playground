@@ -1,15 +1,6 @@
 /**
- * Reproducible-URL parameters for the logistic regression demo.
- *
- * Schema version 1, following the same pattern as
- * `src/lib/params/decision-tree-params.ts` and
- * `src/lib/params/regression-params.ts` (see
- * `docs/decisions/0001-reproducible-url-state.md`). Every field a visitor
- * can change — dataset generation (`seed`, `pointsPerGroup`, `spread`),
- * training (`learningRate`) and feature scaling (`scaled`) — is shareable
- * via the URL. Unlike `regresion-lineal`, this demo has no manual
- * point-editing table in its first version, so there is no session-only
- * state to exclude: the whole experiment reproduces from the URL alone.
+ * URL query parameters for the logistic regression demo's initial state.
+ * Schema version 1.
  */
 import { clamp, strictParseFloat, strictParseInt } from "@/lib/strict-number";
 
@@ -75,19 +66,4 @@ export function parseLogisticRegressionParams(
     learningRate: parseLearningRate(searchParams.get("learningRate")),
     scaled: parseScaled(searchParams.get("scaled")),
   };
-}
-
-export function serializeLogisticRegressionParams(
-  current: URLSearchParams,
-  next: Partial<LogisticRegressionParams>,
-): string {
-  const params = new URLSearchParams(current.toString());
-
-  if (next.seed !== undefined) params.set("seed", String(next.seed));
-  if (next.pointsPerGroup !== undefined) params.set("pointsPerGroup", String(next.pointsPerGroup));
-  if (next.spread !== undefined) params.set("spread", String(next.spread));
-  if (next.learningRate !== undefined) params.set("learningRate", String(next.learningRate));
-  if (next.scaled !== undefined) params.set("scaled", next.scaled ? "1" : "0");
-
-  return `?${params.toString()}`;
 }

@@ -59,12 +59,6 @@ export default function HomePage() {
             >
               Explorar el catálogo
             </Link>
-            <Link
-              href="/engineering"
-              className="border border-border-strong px-5 py-2.5 text-sm font-medium text-foreground hover:border-accent"
-            >
-              Ver el enfoque de ingeniería
-            </Link>
           </div>
 
           <div
@@ -140,12 +134,6 @@ export default function HomePage() {
               </li>
             ))}
           </ul>
-          <Link
-            href="/engineering"
-            className="mt-6 inline-block text-sm font-medium text-accent"
-          >
-            Leer la página de Engineering →
-          </Link>
         </div>
       </section>
 

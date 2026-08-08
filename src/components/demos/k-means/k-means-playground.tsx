@@ -32,7 +32,6 @@ import {
   SEED_MIN,
   SPREAD_MAX,
   SPREAD_MIN,
-  serializeKMeansParams,
   type DatasetPreset,
   type KMeansParams,
 } from "@/lib/params/k-means-params";
@@ -260,11 +259,6 @@ export function KMeansPlayground({ initialParams, initialTraining }: KMeansPlayg
     setPlaying(false);
   }
 
-  function updateUrl(next: Partial<KMeansParams>) {
-    const query = serializeKMeansParams(new URLSearchParams(window.location.search), next);
-    window.history.replaceState(null, "", query);
-  }
-
   function resetRun(nextTraining: Point2D[], nextParams: KMeansParams, message: string) {
     stopPlayback();
     const nextHasError = nextTraining.length === 0 || nextParams.k > nextTraining.length;
@@ -279,7 +273,6 @@ export function KMeansPlayground({ initialParams, initialTraining }: KMeansPlayg
   function handleParamChange(patch: Partial<KMeansParams>, message?: string) {
     const next = { ...params, ...patch };
     setParams(next);
-    updateUrl(patch);
 
     const datasetKeys: (keyof KMeansParams)[] = ["seed", "preset", "pointsPerGroup", "spread"];
     const nextTraining = datasetKeys.some((key) => key in patch) ? buildKMeansDataset(next) : training;
@@ -308,15 +301,6 @@ export function KMeansPlayground({ initialParams, initialTraining }: KMeansPlayg
 
   function applyEducationalCase(educationalCase: EducationalCase) {
     handleParamChange(educationalCase.params, `Configuración de ejemplo aplicada: ${educationalCase.label}.`);
-  }
-
-  async function handleCopyLink() {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setAnnouncement("Enlace copiado al portapapeles.");
-    } catch {
-      setAnnouncement("No se pudo copiar el enlace. Cópialo manualmente desde la barra de direcciones.");
-    }
   }
 
   function announceIfFinished(state: RunState) {
@@ -465,278 +449,293 @@ export function KMeansPlayground({ initialParams, initialTraining }: KMeansPlayg
   });
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]">
-      <div className="flex flex-col gap-6">
-        {hasError ? (
-          <p role="alert" className="border border-danger/40 bg-surface p-4 text-sm text-danger">
-            k={params.k} supera la cantidad de puntos del dataset ({training.length}): no es posible formar esa
-            cantidad de clusters. Reduce k o aumenta «Puntos por grupo» para continuar.
-          </p>
-        ) : (
-          run && (
-            <>
-              <KMeansChart
-                points={training}
-                assignments={run.assignments}
-                centroids={run.centroids}
-                previousCentroids={run.previousCentroids}
-                k={params.k}
-              />
-              {run.lastHalfStep === "update" && run.lastResolvedEmptyClusters.length > 0 && (
-                <p role="status" className="border border-border bg-surface p-3 text-sm text-foreground">
-                  Cluster{run.lastResolvedEmptyClusters.length > 1 ? "s" : ""} vacío
-                  {run.lastResolvedEmptyClusters.length > 1 ? "s" : ""} en esta actualización:{" "}
-                  {run.lastResolvedEmptyClusters.map((index) => `C${index}`).join(", ")}. Se reasignaron al punto
-                  peor representado por su propio centroide.
-                </p>
-              )}
-              <MetricsPanel
-                title="Estado de la ejecución"
-                metrics={[
-                  { label: "Fase", value: status.label, description: status.detail || undefined },
-                  { label: "Iteración", value: `${run.iteration} / ${MAX_ITERATIONS}` },
-                  {
-                    label: "Inercia actual",
-                    value: lastInertia === null ? "—" : formatNumber(lastInertia, 3),
-                    description:
-                      firstInertia !== null && lastInertia !== null && run.inertiaHistory.length > 1
-                        ? `Partiendo de ${formatNumber(firstInertia, 3)}.`
-                        : undefined,
-                  },
-                  ...(run.nInitSummary
-                    ? [
-                        {
-                          label: "n_init",
-                          value: `${run.nInitSummary.nInit} inicializaciones`,
-                          description: `Inercia final por candidato: ${run.nInitSummary.candidateFinalInertias
-                            .map((value) => formatNumber(value, 2))
-                            .join(", ")}. Se usó la de menor inercia (seed=${run.nInitSummary.winningSeed}).`,
-                        },
-                      ]
-                    : []),
-                ]}
-              />
-              <KMeansInertiaChart inertiaHistory={run.inertiaHistory} />
-            </>
-          )
-        )}
-        {elbowCurve && <KMeansElbowChart curve={elbowCurve} currentK={params.k} />}
-      </div>
-
-      <div className="flex flex-col gap-6 border border-border bg-surface p-5">
-        <div>
-          <h3 className="font-mono text-xs uppercase tracking-wide text-muted-foreground">
-            Generación del dataset
-          </h3>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Cambiar estos controles genera un dataset sintético nuevo y reinicia la ejecución.
-          </p>
+    <div className="flex flex-col gap-16">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]">
+        <div className="flex flex-col gap-4">
+          <h2 className="text-lg font-semibold tracking-tight text-foreground">
+            Entrenamiento
+          </h2>
+          {hasError ? (
+            <p role="alert" className="border border-danger/40 bg-surface p-4 text-sm text-danger">
+              k={params.k} supera la cantidad de puntos del dataset ({training.length}): no es posible formar esa
+              cantidad de clusters. Reduce k o aumenta «Puntos por grupo» para continuar.
+            </p>
+          ) : (
+            run && (
+              <>
+                <KMeansChart
+                  points={training}
+                  assignments={run.assignments}
+                  centroids={run.centroids}
+                  previousCentroids={run.previousCentroids}
+                  k={params.k}
+                />
+                {run.lastHalfStep === "update" && run.lastResolvedEmptyClusters.length > 0 && (
+                  <p role="status" className="border border-border bg-surface p-3 text-sm text-foreground">
+                    Cluster{run.lastResolvedEmptyClusters.length > 1 ? "s" : ""} vacío
+                    {run.lastResolvedEmptyClusters.length > 1 ? "s" : ""} en esta actualización:{" "}
+                    {run.lastResolvedEmptyClusters.map((index) => `C${index}`).join(", ")}. Se reasignaron al punto
+                    peor representado por su propio centroide.
+                  </p>
+                )}
+                <MetricsPanel
+                  title="Estado de la ejecución"
+                  metrics={[
+                    { label: "Fase", value: status.label, description: status.detail || undefined },
+                    { label: "Iteración", value: `${run.iteration} / ${MAX_ITERATIONS}` },
+                    {
+                      label: "Inercia actual",
+                      value: lastInertia === null ? "—" : formatNumber(lastInertia, 3),
+                      description:
+                        firstInertia !== null && lastInertia !== null && run.inertiaHistory.length > 1
+                          ? `Partiendo de ${formatNumber(firstInertia, 3)}.`
+                          : undefined,
+                    },
+                    ...(run.nInitSummary
+                      ? [
+                          {
+                            label: "n_init",
+                            value: `${run.nInitSummary.nInit} inicializaciones`,
+                            description: `Inercia final por candidato: ${run.nInitSummary.candidateFinalInertias
+                              .map((value) => formatNumber(value, 2))
+                              .join(", ")}. Se usó la de menor inercia (seed=${run.nInitSummary.winningSeed}).`,
+                          },
+                        ]
+                      : []),
+                  ]}
+                />
+              </>
+            )
+          )}
         </div>
 
-        <NumberField
-          label="Seed"
-          description="Semilla del generador determinista."
-          value={params.seed}
-          min={SEED_MIN}
-          max={SEED_MAX}
-          step={1}
-          onChange={(value) => handleParamChange({ seed: clamp(Math.round(value), SEED_MIN, SEED_MAX) })}
-        />
+        <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-6 border border-border bg-surface p-5">
+          <div>
+            <h3 className="font-mono text-xs uppercase tracking-wide text-muted-foreground">
+              Generación del dataset
+            </h3>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Cambiar estos controles genera un dataset sintético nuevo y reinicia la ejecución.
+            </p>
+          </div>
 
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="kmeans-preset" className="text-sm font-medium text-foreground">
-            Dataset
-          </label>
-          <select
-            id="kmeans-preset"
-            value={params.preset}
-            onChange={(event) => handleParamChange({ preset: event.target.value as DatasetPreset })}
-            className="border border-border-strong bg-surface px-3 py-2 text-sm text-foreground"
-          >
-            <option value="blobs">Blobs (3 grupos)</option>
-            <option value="circles">Círculos concéntricos (2 anillos)</option>
-            <option value="outliers">Blobs con outliers</option>
-          </select>
-        </div>
-
-        <SliderControl
-          label="Puntos por grupo"
-          value={params.pointsPerGroup}
-          min={POINTS_PER_GROUP_MIN}
-          max={POINTS_PER_GROUP_MAX}
-          step={1}
-          onChange={(value) => handleParamChange({ pointsPerGroup: Math.round(value) })}
-        />
-
-        <SliderControl
-          label="Dispersión"
-          description="Desviación estándar del ruido gaussiano de cada grupo."
-          value={params.spread}
-          min={SPREAD_MIN}
-          max={SPREAD_MAX}
-          step={0.1}
-          formatValue={(value) => value.toFixed(1)}
-          onChange={(value) => handleParamChange({ spread: value })}
-        />
-
-        <div className="flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={handleNewSeed}
-            className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent"
-          >
-            Nueva seed
-          </button>
-        </div>
-
-        <div className="border-t border-border pt-4">
-          <h3 className="mb-2 font-mono text-xs uppercase tracking-wide text-muted-foreground">K-Means</h3>
-          <SliderControl
-            label="k"
-            description="Cantidad de clusters. Limitado a las combinaciones de color y forma de la paleta."
-            value={params.k}
-            min={K_MIN}
-            max={K_MAX}
+          <NumberField
+            label="Seed"
+            description="Semilla del generador determinista."
+            value={params.seed}
+            min={SEED_MIN}
+            max={SEED_MAX}
             step={1}
-            onChange={(value) => handleParamChange({ k: Math.round(value) })}
+            onChange={(value) => handleParamChange({ seed: clamp(Math.round(value), SEED_MIN, SEED_MAX) })}
           />
 
-          <fieldset className="mt-3 flex flex-col gap-1.5">
-            <legend className="text-sm font-medium text-foreground">Inicialización de centroides</legend>
-            {(["random", "kmeans++"] as InitMethod[]).map((method) => (
-              <label key={method} className="flex items-center gap-2 text-sm text-foreground">
-                <input
-                  type="radio"
-                  name="kmeans-init"
-                  value={method}
-                  checked={params.init === method}
-                  onChange={() => handleParamChange({ init: method })}
-                  className="h-4 w-4 border-border-strong"
-                />
-                {method === "random" ? "Aleatoria" : "k-means++"}
-              </label>
-            ))}
-          </fieldset>
-
-          <div className="mt-3">
-            <SliderControl
-              label="n_init"
-              description="Cuántas inicializaciones distintas probar, quedándose con la de menor inercia final. n_init=1 es el comportamiento original: una sola corrida, sin comparar."
-              value={params.nInit}
-              min={N_INIT_MIN}
-              max={N_INIT_MAX}
-              step={1}
-              onChange={(value) => handleParamChange({ nInit: Math.round(value) })}
-            />
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="kmeans-preset" className="text-sm font-medium text-foreground">
+              Dataset
+            </label>
+            <select
+              id="kmeans-preset"
+              value={params.preset}
+              onChange={(event) => handleParamChange({ preset: event.target.value as DatasetPreset })}
+              className="border border-border-strong bg-surface px-3 py-2 text-sm text-foreground"
+            >
+              <option value="blobs">Blobs (3 grupos)</option>
+              <option value="circles">Círculos concéntricos (2 anillos)</option>
+              <option value="outliers">Blobs con outliers</option>
+            </select>
           </div>
-        </div>
 
-        <div className="border-t border-border pt-4">
-          <h3 className="mb-2 font-mono text-xs uppercase tracking-wide text-muted-foreground">Ejecución</h3>
-          {/*
-            Not a live region on purpose: during auto-play this updates every
-            STEP_INTERVAL_MS (assign/update half-steps), and role="status"
-            would have a screen reader narrate every single transition
-            non-stop for the whole run. The meaningful, infrequent
-            transitions (start, pause, converge, iteration limit) are
-            already announced once each via the aria-live region below.
-          */}
-          <p className="border border-border bg-surface-raised p-3 text-sm text-foreground">
-            Estado: <strong>{status.label}</strong>. <span className="text-muted-foreground">{status.detail}</span>
-          </p>
-          <p id="run-actions-help" className="mt-2 text-xs text-muted-foreground">
-            {disabledReason} Atajo: barra espaciadora inicia o pausa (si el foco no está en un campo o control de
-            texto).
-          </p>
-          <div className="mt-3 flex flex-wrap gap-3">
+          <SliderControl
+            label="Puntos por grupo"
+            value={params.pointsPerGroup}
+            min={POINTS_PER_GROUP_MIN}
+            max={POINTS_PER_GROUP_MAX}
+            step={1}
+            onChange={(value) => handleParamChange({ pointsPerGroup: Math.round(value) })}
+          />
+
+          <SliderControl
+            label="Dispersión"
+            description="Desviación estándar del ruido gaussiano de cada grupo."
+            value={params.spread}
+            min={SPREAD_MIN}
+            max={SPREAD_MAX}
+            step={0.1}
+            formatValue={(value) => value.toFixed(1)}
+            onChange={(value) => handleParamChange({ spread: value })}
+          />
+
+          <div className="flex flex-wrap gap-3">
             <button
               type="button"
-              onClick={handleTogglePlay}
-              disabled={hasError || !!finished || (!playing && prefersReducedMotion)}
-              aria-describedby="run-actions-help"
-              aria-keyshortcuts="Space"
-              title={hasError || finished || prefersReducedMotion ? disabledReason : undefined}
-              className="border border-accent bg-accent px-3 py-1.5 text-sm text-accent-foreground disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              {playing ? "Pausar" : "Iniciar"}
-            </button>
-            <button
-              type="button"
-              onClick={stepHalf}
-              disabled={hasError || playing || !!finished}
-              aria-describedby="run-actions-help"
-              title={hasError || playing || finished ? disabledReason : undefined}
-              className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Avanzar medio paso
-            </button>
-            <button
-              type="button"
-              onClick={stepIteration}
-              disabled={hasError || playing || !!finished}
-              aria-describedby="run-actions-help"
-              title={hasError || playing || finished ? disabledReason : undefined}
-              className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Avanzar 1 iteración
-            </button>
-            <button
-              type="button"
-              onClick={handleRunToCompletion}
-              disabled={hasError || playing || !!finished}
-              aria-describedby="run-actions-help"
-              title={hasError || playing || finished ? disabledReason : undefined}
-              className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Ejecutar hasta terminar
-            </button>
-            <button
-              type="button"
-              onClick={handleReset}
+              onClick={handleNewSeed}
               className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent"
             >
-              Reiniciar
+              Nueva seed
             </button>
+          </div>
+
+          <div className="border-t border-border pt-4">
+            <h3 className="mb-2 font-mono text-xs uppercase tracking-wide text-muted-foreground">K-Means</h3>
+            <SliderControl
+              label="k"
+              description="Cantidad de clusters. Limitado a las combinaciones de color y forma de la paleta."
+              value={params.k}
+              min={K_MIN}
+              max={K_MAX}
+              step={1}
+              onChange={(value) => handleParamChange({ k: Math.round(value) })}
+            />
+
+            <fieldset className="mt-3 flex flex-col gap-1.5">
+              <legend className="text-sm font-medium text-foreground">Inicialización de centroides</legend>
+              {(["random", "kmeans++"] as InitMethod[]).map((method) => (
+                <label key={method} className="flex items-center gap-2 text-sm text-foreground">
+                  <input
+                    type="radio"
+                    name="kmeans-init"
+                    value={method}
+                    checked={params.init === method}
+                    onChange={() => handleParamChange({ init: method })}
+                    className="h-4 w-4 border-border-strong"
+                  />
+                  {method === "random" ? "Aleatoria" : "k-means++"}
+                </label>
+              ))}
+            </fieldset>
+
+            <div className="mt-3">
+              <SliderControl
+                label="n_init"
+                description="Cuántas inicializaciones distintas probar, quedándose con la de menor inercia final. n_init=1 es el comportamiento original: una sola corrida, sin comparar."
+                value={params.nInit}
+                min={N_INIT_MIN}
+                max={N_INIT_MAX}
+                step={1}
+                onChange={(value) => handleParamChange({ nInit: Math.round(value) })}
+              />
+            </div>
           </div>
         </div>
 
-        <div className="border-t border-border pt-4">
-          <h3 className="mb-2 font-mono text-xs uppercase tracking-wide text-muted-foreground">
-            Casos educativos
-          </h3>
-          <ul className="flex flex-col gap-2">
-            {EDUCATIONAL_CASES.map((educationalCase) => (
-              <li key={educationalCase.label}>
-                <button
-                  type="button"
-                  onClick={() => applyEducationalCase(educationalCase)}
-                  className="w-full border border-border-strong px-3 py-2 text-left text-xs hover:border-accent"
-                >
-                  <span className="block font-medium text-foreground">{educationalCase.label}</span>
-                  <span className="mt-0.5 block text-muted-foreground">{educationalCase.description}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          <div className="flex flex-col gap-4 border border-border bg-surface p-5">
+            <h3 className="font-mono text-xs uppercase tracking-wide text-muted-foreground">
+              Casos educativos
+            </h3>
+            <ul className="flex flex-col gap-2">
+              {EDUCATIONAL_CASES.map((educationalCase) => (
+                <li key={educationalCase.label}>
+                  <button
+                    type="button"
+                    onClick={() => applyEducationalCase(educationalCase)}
+                    className="w-full border border-border-strong px-3 py-2 text-left text-xs hover:border-accent"
+                  >
+                    <span className="block font-medium text-foreground">{educationalCase.label}</span>
+                    <span className="mt-0.5 block text-muted-foreground">{educationalCase.description}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
-
-        <button
-          type="button"
-          onClick={handleCopyLink}
-          className="border border-accent bg-accent px-3 py-1.5 text-sm text-accent-foreground"
-        >
-          Copiar enlace compartible
-        </button>
-        <p className="text-xs leading-relaxed text-muted-foreground">
-          El enlace reproduce el dataset generado, k, la inicialización y n_init. La fase de ejecución, la iteración y
-          el frame actual no se incluyen: cada enlace siempre abre en «Listo», listo para reproducirse desde el
-          principio.
-        </p>
-
-        <p aria-live="polite" className="text-xs text-muted-foreground">
-          {announcement}
-        </p>
       </div>
+
+      <div className="@container flex flex-col gap-4 border-t border-border pt-10">
+        <h2 className="text-lg font-semibold tracking-tight text-foreground">
+          Inercia
+        </h2>
+        <div className="grid grid-cols-1 gap-6 @lg:grid-cols-[1fr_340px]">
+          {run ? (
+            <KMeansInertiaChart inertiaHistory={run.inertiaHistory} />
+          ) : (
+            <p className="border border-dashed border-border-strong bg-surface p-4 text-sm text-muted-foreground">
+              Sin ejecución activa: corrige k o el dataset para ver la inercia.
+            </p>
+          )}
+
+          <div className="flex flex-col gap-4 border border-border bg-surface p-5">
+            <h3 className="font-mono text-xs uppercase tracking-wide text-muted-foreground">Ejecución</h3>
+            {/*
+              Not a live region on purpose: during auto-play this updates every
+              STEP_INTERVAL_MS (assign/update half-steps), and role="status"
+              would have a screen reader narrate every single transition
+              non-stop for the whole run. The meaningful, infrequent
+              transitions (start, pause, converge, iteration limit) are
+              already announced once each via the aria-live region below.
+            */}
+            <p className="border border-border bg-surface-raised p-3 text-sm text-foreground">
+              Estado: <strong>{status.label}</strong>. <span className="text-muted-foreground">{status.detail}</span>
+            </p>
+            <p id="run-actions-help" className="text-xs text-muted-foreground">
+              {disabledReason} Atajo: barra espaciadora inicia o pausa (si el foco no está en un campo o control de
+              texto).
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={handleTogglePlay}
+                disabled={hasError || !!finished || (!playing && prefersReducedMotion)}
+                aria-describedby="run-actions-help"
+                aria-keyshortcuts="Space"
+                title={hasError || finished || prefersReducedMotion ? disabledReason : undefined}
+                className="border border-accent bg-accent px-3 py-1.5 text-sm text-accent-foreground disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                {playing ? "Pausar" : "Iniciar"}
+              </button>
+              <button
+                type="button"
+                onClick={stepHalf}
+                disabled={hasError || playing || !!finished}
+                aria-describedby="run-actions-help"
+                title={hasError || playing || finished ? disabledReason : undefined}
+                className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Avanzar medio paso
+              </button>
+              <button
+                type="button"
+                onClick={stepIteration}
+                disabled={hasError || playing || !!finished}
+                aria-describedby="run-actions-help"
+                title={hasError || playing || finished ? disabledReason : undefined}
+                className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Avanzar 1 iteración
+              </button>
+              <button
+                type="button"
+                onClick={handleRunToCompletion}
+                disabled={hasError || playing || !!finished}
+                aria-describedby="run-actions-help"
+                title={hasError || playing || finished ? disabledReason : undefined}
+                className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Ejecutar hasta terminar
+              </button>
+              <button
+                type="button"
+                onClick={handleReset}
+                className="border border-border-strong px-3 py-1.5 text-sm text-foreground hover:border-accent"
+              >
+                Reiniciar
+              </button>
+            </div>
+            <p aria-live="polite" className="text-xs text-muted-foreground">
+              {announcement}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {elbowCurve && (
+        <div className="flex flex-col gap-4 border-t border-border pt-10">
+          <h2 className="text-lg font-semibold tracking-tight text-foreground">
+            Elección de k
+          </h2>
+          <KMeansElbowChart curve={elbowCurve} currentK={params.k} />
+        </div>
+      )}
     </div>
   );
 }

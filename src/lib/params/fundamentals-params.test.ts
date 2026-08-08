@@ -15,7 +15,6 @@ import {
   parseTestPercent,
   parseTrainPercent,
   parseValidationPercent,
-  serializeFundamentalsParams,
   splitPercentagesSumTo100,
 } from "./fundamentals-params";
 
@@ -81,7 +80,7 @@ describe("parseFundamentalsParams", () => {
     expect(params.testPercent).toBe(DEFAULT_TEST_PERCENT);
   });
 
-  it("round-trips a full valid set of params through the URL", () => {
+  it("parses a full valid set of params from the URL", () => {
     const current = new URLSearchParams(
       "seed=3&trainPercent=60&validationPercent=20&testPercent=20&confusionPreset=imbalanced&positiveInverted=1&degree=5",
     );
@@ -94,28 +93,5 @@ describe("parseFundamentalsParams", () => {
       positiveInverted: true,
       degree: 5,
     });
-  });
-});
-
-describe("serializeFundamentalsParams", () => {
-  it("preserves unrelated query params while updating known fields", () => {
-    const result = serializeFundamentalsParams(new URLSearchParams("foo=bar"), {
-      seed: 9,
-      degree: 4,
-    });
-    const parsed = new URLSearchParams(result.slice(1));
-    expect(parsed.get("foo")).toBe("bar");
-    expect(parsed.get("seed")).toBe("9");
-    expect(parsed.get("degree")).toBe("4");
-  });
-
-  it("serializes positiveInverted as \"1\" or \"0\"", () => {
-    const inverted = serializeFundamentalsParams(new URLSearchParams(""), { positiveInverted: true });
-    expect(new URLSearchParams(inverted.slice(1)).get("positiveInverted")).toBe("1");
-
-    const notInverted = serializeFundamentalsParams(new URLSearchParams(""), {
-      positiveInverted: false,
-    });
-    expect(new URLSearchParams(notInverted.slice(1)).get("positiveInverted")).toBe("0");
   });
 });

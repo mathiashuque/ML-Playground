@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type { Demo } from "@/types/demo";
 import { DemoShell } from "@/components/demos/demo-shell";
 import { ExplainerBlock } from "@/components/ui/explainer-block";
@@ -20,7 +21,8 @@ export function TfidfDemoPage({
   return (
     <DemoShell
       demo={demo}
-      introduction={
+      description={
+        <Fragment>
         <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
           TF-IDF representa cada texto como un vector: una coordenada por cada palabra distinta del corpus, con un
           peso que combina qué tan frecuente es esa palabra <em>en ese texto</em> y qué tan rara es{" "}
@@ -29,9 +31,6 @@ export function TfidfDemoPage({
           <strong>puramente léxico y determinista</strong>: no usa modelos, embeddings ni búsqueda semántica, y
           todo el cálculo ocurre en tu navegador.
         </p>
-      }
-      playground={<TfidfPlayground initialParams={initialParams} initialDocuments={initialDocuments} />}
-      howItWorks={
         <ExplainerBlock title="Tokenización, TF, IDF y similitud del coseno">
           <p>
             El texto se normaliza (Unicode NFC y minúsculas) y se <strong>tokeniza</strong> extrayendo secuencias
@@ -63,8 +62,6 @@ export function TfidfDemoPage({
             significado».
           </p>
         </ExplainerBlock>
-      }
-      metrics={
         <ExplainerBlock title="Qué muestra cada tabla">
           <p>
             El <strong>vector de la consulta</strong> lista solo los términos de la consulta que existen en el
@@ -78,8 +75,6 @@ export function TfidfDemoPage({
             ese documento — lo que la puntuación de similitud está midiendo, no solo el número final.
           </p>
         </ExplainerBlock>
-      }
-      tradeoffs={
         <ExplainerBlock title="Coincidencia léxica frente a significado">
           <p>
             TF-IDF solo compara palabras exactas: dos textos que hablan de lo mismo con sinónimos distintos
@@ -93,7 +88,7 @@ export function TfidfDemoPage({
           <p>
             Esa es la diferencia con los <strong>embeddings</strong> (representaciones densas entrenadas para
             capturar significado, no solo vocabulario): un modelo de embeddings sí podría acercar «médico» y
-            «doctora». Esta demo no implementa embeddings — ver «Fuera de alcance» en la página Engineering.
+            «doctora». Esta demo no implementa embeddings — queda fuera de su alcance.
           </p>
           <p>
             La ventaja de TF-IDF es que es completamente transparente: cada número de la tabla es trazable a un
@@ -102,7 +97,9 @@ export function TfidfDemoPage({
             más allá de la coocurrencia, ni relaciones entre conceptos.
           </p>
         </ExplainerBlock>
+        </Fragment>
       }
+      playground={<TfidfPlayground initialParams={initialParams} initialDocuments={initialDocuments} />}
       production={
         <ExplainerBlock title="De experimento a producción">
           <p>
@@ -117,11 +114,7 @@ export function TfidfDemoPage({
             Para búsqueda semántica real — encontrar documentos relacionados en significado aunque no compartan
             vocabulario, el límite que el ejemplo de esta demo hace visible — la alternativa habitual es un motor
             de embeddings con un índice vectorial aproximado (HNSW, IVF), no una extensión de este pipeline
-            léxico. Ver la página{" "}
-            <a className="text-accent" href="/engineering">
-              Engineering
-            </a>{" "}
-            para más detalle.
+            léxico.
           </p>
         </ExplainerBlock>
       }

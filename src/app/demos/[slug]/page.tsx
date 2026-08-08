@@ -52,18 +52,18 @@ export default async function DemoDetailPage({ params, searchParams }: DemoPageP
     return (
       <DemoShell
         demo={demo}
-        introduction={
-          <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
-            Esta demo está <strong>{statusLabels[demo.status].toLowerCase()}</strong>{" "}
-            y todavía no implementa un algoritmo real. {demo.shortDescription} Se
-            desarrollará siguiendo la estructura reusable de página de demo
-            definida en esta fase.
-          </p>
+        description={
+          <>
+            <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
+              Esta demo está <strong>{statusLabels[demo.status].toLowerCase()}</strong>{" "}
+              y todavía no implementa un algoritmo real. {demo.shortDescription} Se
+              desarrollará siguiendo la estructura reusable de página de demo
+              definida en esta fase.
+            </p>
+            <PendingSection demoName={demo.name} section="Descripción" />
+          </>
         }
         playground={<PendingSection demoName={demo.name} section="Playground" />}
-        howItWorks={<PendingSection demoName={demo.name} section="Cómo funciona" />}
-        metrics={<PendingSection demoName={demo.name} section="Métricas" />}
-        tradeoffs={<PendingSection demoName={demo.name} section="Trade-offs" />}
         production={
           <PendingSection
             demoName={demo.name}

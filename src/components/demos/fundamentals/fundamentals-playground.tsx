@@ -11,7 +11,6 @@ import {
   SEED_MIN,
   SPLIT_PERCENT_MAX,
   SPLIT_PERCENT_MIN,
-  serializeFundamentalsParams,
   splitPercentagesSumTo100,
   type FundamentalsParams,
 } from "@/lib/params/fundamentals-params";
@@ -39,15 +38,9 @@ export function FundamentalsPlayground({ initialParams, initialDataset }: Fundam
   const splitSum = splitDraft.train + splitDraft.validation + splitDraft.test;
   const splitValid = splitSum === 100;
 
-  function updateUrl(next: Partial<FundamentalsParams>) {
-    const query = serializeFundamentalsParams(new URLSearchParams(window.location.search), next);
-    window.history.replaceState(null, "", query);
-  }
-
   function applyParamChange(patch: Partial<FundamentalsParams>, message?: string) {
     const next = { ...params, ...patch };
     setParams(next);
-    updateUrl(patch);
     setDataset(buildFundamentalsDataset(next));
     if (message) setAnnouncement(message);
   }
@@ -105,15 +98,6 @@ export function FundamentalsPlayground({ initialParams, initialDataset }: Fundam
   const splitErrorText = splitValid
     ? undefined
     : `La suma actual es ${splitSum}%. Debe ser exactamente 100% para recalcular la partición.`;
-
-  async function handleCopyLink() {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setAnnouncement("Enlace copiado al portapapeles.");
-    } catch {
-      setAnnouncement("No se pudo copiar el enlace. Cópialo manualmente desde la barra de direcciones.");
-    }
-  }
 
   return (
     <div className="flex flex-col gap-10">
@@ -254,18 +238,6 @@ export function FundamentalsPlayground({ initialParams, initialDataset }: Fundam
       </section>
 
       <div className="flex flex-col gap-2 border-t border-border pt-6">
-        <button
-          type="button"
-          onClick={handleCopyLink}
-          className="self-start border border-accent bg-accent px-3 py-1.5 text-sm text-accent-foreground"
-        >
-          Copiar enlace compartible
-        </button>
-        <p className="text-xs leading-relaxed text-muted-foreground">
-          El enlace reproduce la semilla, la partición, el preset de matriz (y si la clase positiva está
-          invertida) y el grado del ajuste. Las celdas de la matriz editadas a mano son solo de esta sesión y
-          no se incluyen en el enlace.
-        </p>
         <p aria-live="polite" className="text-xs text-muted-foreground">
           {announcement}
         </p>

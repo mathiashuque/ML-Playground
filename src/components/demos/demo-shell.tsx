@@ -5,11 +5,8 @@ import { StatusBadge } from "@/components/ui/status-badge";
 
 interface DemoShellProps {
   demo: Demo;
-  introduction: ReactNode;
+  description: ReactNode;
   playground: ReactNode;
-  howItWorks: ReactNode;
-  metrics: ReactNode;
-  tradeoffs: ReactNode;
   production: ReactNode;
   relatedConcepts?: ReactNode;
   references: ReactNode;
@@ -36,11 +33,8 @@ function Section({
 
 export function DemoShell({
   demo,
-  introduction,
+  description,
   playground,
-  howItWorks,
-  metrics,
-  tradeoffs,
   production,
   relatedConcepts,
   references,
@@ -66,24 +60,12 @@ export function DemoShell({
         </p>
       </header>
 
-      <Section id="introduccion" title="Introducción">
-        {introduction}
+      <Section id="descripcion" title="Descripción">
+        <div className="flex flex-col gap-6">{description}</div>
       </Section>
 
       <Section id="playground" title="Playground">
         {playground}
-      </Section>
-
-      <Section id="como-funciona" title="Cómo funciona">
-        {howItWorks}
-      </Section>
-
-      <Section id="metricas" title="Métricas">
-        {metrics}
-      </Section>
-
-      <Section id="trade-offs" title="Trade-offs">
-        {tradeoffs}
       </Section>
 
       <Section id="en-produccion" title="Consideraciones para producción">

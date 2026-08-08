@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type { Demo } from "@/types/demo";
 import { DemoShell } from "@/components/demos/demo-shell";
 import { ExplainerBlock } from "@/components/ui/explainer-block";
@@ -20,7 +21,8 @@ export function RegressionDemoPage({
   return (
     <DemoShell
       demo={demo}
-      introduction={
+      description={
+        <Fragment>
         <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
           La regresión lineal simple ajusta una recta <code>ŷ = mx + b</code> que
           minimiza el error cuadrático medio entre las predicciones y los valores
@@ -28,9 +30,6 @@ export function RegressionDemoPage({
           <strong>sintético</strong>: se genera con una semilla determinista, no
           proviene de datos reales.
         </p>
-      }
-      playground={<RegressionPlayground initialParams={initialParams} initialDataset={initialDataset} />}
-      howItWorks={
         <ExplainerBlock title="Dos formas de llegar a la misma recta">
           <p>
             La <strong>solución cerrada (mínimos cuadrados)</strong> calcula la
@@ -62,8 +61,6 @@ export function RegressionDemoPage({
             recta arbitraria.
           </p>
         </ExplainerBlock>
-      }
-      metrics={
         <ExplainerBlock title="Definición de las métricas">
           <p>
             <strong>MSE</strong> (error cuadrático medio):{" "}
@@ -89,8 +86,6 @@ export function RegressionDemoPage({
             esa separación se explora en la demo de fundamentos).
           </p>
         </ExplainerBlock>
-      }
-      tradeoffs={
         <ExplainerBlock title="Ventajas y limitaciones">
           <p>
             Es un modelo simple, rápido y fácil de interpretar, pero asume una
@@ -110,7 +105,9 @@ export function RegressionDemoPage({
             antes de llegar al óptimo.
           </p>
         </ExplainerBlock>
+        </Fragment>
       }
+      playground={<RegressionPlayground initialParams={initialParams} initialDataset={initialDataset} />}
       production={
         <ExplainerBlock title="De experimento a servicio">
           <p>
@@ -120,11 +117,6 @@ export function RegressionDemoPage({
             contrato de API explícito. Con más de una feature, la solución
             cerrada requiere invertir una matriz (o usar mínimos cuadrados
             regularizados) en vez de la fórmula escalar usada aquí.
-          </p>
-          <p>
-            Ver la página <a className="text-accent" href="/engineering">Engineering</a>{" "}
-            para qué se ejecuta hoy en el navegador y qué se beneficiaría de
-            un servicio separado.
           </p>
         </ExplainerBlock>
       }

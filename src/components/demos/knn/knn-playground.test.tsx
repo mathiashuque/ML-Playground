@@ -68,7 +68,6 @@ describe("KnnPlayground", () => {
     await user.type(queryX, "3");
     await user.tab();
 
-    expect(window.location.search).toContain("queryX=3");
     expect(screen.queryByText("Dataset regenerado.")).not.toBeInTheDocument();
   });
 
@@ -81,18 +80,9 @@ describe("KnnPlayground", () => {
     fireEvent.change(slider, { target: { value: "80" } });
 
     expect(screen.getByText("Dataset regenerado.")).toBeInTheDocument();
-    expect(window.location.search).toContain("pointsPerGroup=80");
     // k stays 3, but the underlying training set changed size — still 3 rows,
     // this just confirms the regeneration path ran without throwing.
     expect(neighborRows()).toHaveLength(3);
-  });
-
-  it("changing the distance metric updates the URL", async () => {
-    const user = userEvent.setup();
-    setup();
-
-    await user.click(screen.getByRole("radio", { name: "Manhattan" }));
-    expect(window.location.search).toContain("metric=manhattan");
   });
 
   it("restores k, metric, and scaling from the initial params", () => {
@@ -102,7 +92,7 @@ describe("KnnPlayground", () => {
     expect(screen.getByRole("checkbox", { name: /Estandarizar features/ })).toBeChecked();
   });
 
-  it("resetting the query point restores default coordinates and updates the URL", async () => {
+  it("resetting the query point restores default coordinates", async () => {
     const user = userEvent.setup();
     setup("queryX=8&queryY=-6");
 
@@ -111,7 +101,6 @@ describe("KnnPlayground", () => {
 
     expect(screen.getByLabelText("x")).toHaveValue(0);
     expect(screen.getByLabelText("y")).toHaveValue(0);
-    expect(window.location.search).toContain("queryX=0");
   });
 
   it("applying the vote-tie educational case shows two classes tied for the top vote count", async () => {
@@ -127,28 +116,6 @@ describe("KnnPlayground", () => {
     expect(screen.getByText(/clase 2: 2/)).toBeInTheDocument();
   });
 
-  it("copies the current URL to the clipboard", async () => {
-    const user = userEvent.setup();
-    const writeText = vi.fn().mockResolvedValue(undefined);
-    Object.defineProperty(navigator, "clipboard", {
-      value: { writeText },
-      configurable: true,
-    });
-    setup();
-
-    await user.click(screen.getByRole("button", { name: "Copiar enlace compartible" }));
-
-    expect(writeText).toHaveBeenCalledWith(window.location.href);
-    expect(await screen.findByText("Enlace copiado al portapapeles.")).toBeInTheDocument();
-  });
-
-  it("explains that this demo has no session-only edits left out of the URL", () => {
-    setup();
-    expect(
-      screen.getByText(/esta demo no tiene edición manual de puntos que quede fuera de la URL/),
-    ).toBeVisible();
-  });
-
   it("warns when k exceeds the dataset size and clamps the effective k", () => {
     setup("preset=blobs&pointsPerGroup=5&k=25");
     expect(screen.getByText(/k=25 supera el tamaño del dataset/)).toBeVisible();
@@ -161,7 +128,6 @@ describe("KnnPlayground", () => {
 
     await user.selectOptions(screen.getByRole("combobox", { name: "Dataset" }), "iris");
 
-    expect(window.location.search).toContain("preset=iris");
     expect(screen.getByLabelText("Seed")).toBeDisabled();
     expect(screen.getByRole("slider", { name: "Puntos por grupo" })).toBeDisabled();
     expect(screen.getByRole("slider", { name: "Dispersión" })).toBeDisabled();

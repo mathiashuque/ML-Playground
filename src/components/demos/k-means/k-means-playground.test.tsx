@@ -222,29 +222,4 @@ describe("KMeansPlayground", () => {
     expect(screen.getByText(/barra espaciadora/)).toBeVisible();
   });
 
-  it("copies the current URL to the clipboard", async () => {
-    const user = userEvent.setup();
-    const writeText = vi.fn().mockResolvedValue(undefined);
-    Object.defineProperty(navigator, "clipboard", {
-      value: { writeText },
-      configurable: true,
-    });
-    setup();
-
-    await user.click(screen.getByRole("button", { name: "Copiar enlace compartible" }));
-
-    expect(writeText).toHaveBeenCalledWith(window.location.href);
-    expect(await screen.findByText("Enlace copiado al portapapeles.")).toBeInTheDocument();
-  });
-
-  it("never encodes run state (phase, iteration) in the URL", async () => {
-    const user = userEvent.setup();
-    setup();
-
-    await user.click(screen.getByRole("button", { name: "Avanzar 1 iteración" }));
-
-    expect(window.location.search).not.toContain("iteration");
-    expect(window.location.search).not.toContain("phase");
-    expect(window.location.search).not.toContain("frame");
-  });
 });
