@@ -7,7 +7,7 @@ test("theme toggle persists across reload without a hydration mismatch", async (
   });
   page.on("pageerror", (err) => consoleErrors.push(err.message));
 
-  await page.goto("/");
+  await page.goto("/es");
 
   await expect(page.getByRole("button", { name: "Sistema", exact: true })).toHaveAttribute(
     "aria-pressed",

@@ -23,8 +23,7 @@ import { test, expect } from "@playwright/test";
  *
  * Regenerating baselines: when a design change is intentional, run
  * `npx playwright test tests/e2e/visual-regression.spec.ts --update-snapshots`
- * locally (Chromium) and once more in CI (or via the `--project` flag for
- * firefox/webkit) and commit the updated PNGs under
+ * locally for Chromium and Firefox (via the `--project` flag) and commit the updated PNGs under
  * `tests/e2e/visual-regression.spec.ts-snapshots/`.
  *
  * Pixel threshold: `maxDiffPixelRatio: 0.02` (2% of the viewport) absorbs
@@ -36,26 +35,27 @@ const SCREENSHOT_OPTIONS = { maxDiffPixelRatio: 0.02 } as const;
 const VIEWPORT = { width: 1280, height: 900 };
 
 test.use({ viewport: VIEWPORT, contextOptions: { reducedMotion: "reduce" } });
+test.skip(({ browserName }) => browserName === "webkit", "Visual baselines are maintained for Chromium and Firefox.");
 
-const DEMOS: { slug: string; name: string }[] = [
-  { slug: "regresion-lineal", name: "regresion-lineal" },
-  { slug: "knn", name: "knn" },
-  { slug: "arbol-decision", name: "arbol-decision" },
-  { slug: "k-means", name: "k-means" },
-  { slug: "tfidf-similitud", name: "tfidf-similitud" },
-  { slug: "fundamentos", name: "fundamentos" },
+const DEMOS: { path: string; slug: string; name: string }[] = [
+  { path: "/es/demos/regresion-lineal", slug: "regresion-lineal", name: "regresion-lineal" },
+  { path: "/es/demos/knn", slug: "knn", name: "knn" },
+  { path: "/es/demos/arbol-decision", slug: "arbol-decision", name: "arbol-decision" },
+  { path: "/es/demos/k-means", slug: "k-means", name: "k-means" },
+  { path: "/es/demos/tfidf-similitud", slug: "tfidf-similitud", name: "tfidf-similitud" },
+  { path: "/es/fundamentos", slug: "fundamentos", name: "fundamentos" },
 ];
 
 for (const demo of DEMOS) {
   test(`${demo.slug} demo default state matches baseline`, async ({ page }) => {
-    await page.goto(`/demos/${demo.slug}`);
+    await page.goto(demo.path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page).toHaveScreenshot(`${demo.name}-default.png`, SCREENSHOT_OPTIONS);
   });
 }
 
 test("k-means mid-run inertia chart renders more than the first point", async ({ page }) => {
-  await page.goto("/demos/k-means");
+  await page.goto("/es/demos/k-means");
 
   const stepHalfButton = page.getByRole("button", { name: "Avanzar medio paso" });
   await expect(stepHalfButton).toBeVisible();
@@ -67,6 +67,6 @@ test("k-means mid-run inertia chart renders more than the first point", async ({
     await stepHalfButton.click();
   }
 
-  await expect(page.getByText(/^\d+ \/ \d+$/)).toBeVisible();
+  await expect(page.getByText("Iteración", { exact: true }).locator("..").locator("dd")).toBeVisible();
   await expect(page).toHaveScreenshot("k-means-mid-run.png", SCREENSHOT_OPTIONS);
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NumberField } from "@/components/ui/number-field";
 import { SliderControl } from "@/components/ui/slider-control";
 import { MetricsPanel } from "@/components/ui/metrics-panel";
@@ -152,13 +152,13 @@ export function LogisticRegressionPlayground({
   // regardless of whether training happened on standardized features.
   const displayModel = scaler ? toOriginalSpaceModel(gd.model, scaler) : gd.model;
 
-  function stopPlayback() {
+  const stopPlayback = useCallback(() => {
     if (intervalRef.current !== null) {
       clearInterval(intervalRef.current);
       intervalRef.current = null;
     }
     setPlaying(false);
-  }
+  }, []);
 
   function regenerate(next: LogisticRegressionParams) {
     stopPlayback();
@@ -184,14 +184,7 @@ export function LogisticRegressionPlayground({
     }
   }
 
-  // False positive from the react-compiler lint rule below: threading the
-  // locale-derived `content` object into functions also called during render
-  // (trainingStatus, disabledReasons.*) makes it flag this Math.random call
-  // as render-reachable, even though handleNewSeed is only ever invoked from
-  // the "Nueva seed" button's onClick — same pattern as the documented false
-  // positive in k-means-playground.tsx.
   function handleNewSeed() {
-    // eslint-disable-next-line react-hooks/purity
     const nextSeed = Math.floor(Math.random() * (SEED_MAX - SEED_MIN + 1)) + SEED_MIN;
     handleParamChange({ seed: nextSeed });
   }
@@ -218,7 +211,7 @@ export function LogisticRegressionPlayground({
     setAnnouncement(content.announcements.started);
   }
 
-  function announceIfFinished(state: GradientDescentState) {
+  const announceIfFinished = useCallback((state: GradientDescentState) => {
     if (state.diverged) {
       setAnnouncement(content.announcements.diverged);
     } else if (state.converged) {
@@ -226,7 +219,7 @@ export function LogisticRegressionPlayground({
     } else if (state.iteration >= GRADIENT_DESCENT_MAX_ITERATIONS) {
       setAnnouncement(content.announcements.limitReached);
     }
-  }
+  }, [content]);
 
   useEffect(() => {
     if (!playing) return;
@@ -247,7 +240,7 @@ export function LogisticRegressionPlayground({
     return () => {
       if (intervalRef.current !== null) clearInterval(intervalRef.current);
     };
-  }, [playing, trainingPoints, params.learningRate]);
+  }, [playing, trainingPoints, params.learningRate, stopPlayback, announceIfFinished]);
 
   useEffect(() => {
     if (typeof window.matchMedia !== "function") return;

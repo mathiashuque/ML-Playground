@@ -18,9 +18,9 @@ import { test, expect } from "@playwright/test";
 test.use({ viewport: { width: 768, height: 1024 } });
 
 const PAGES = [
-  { path: "/demos", label: "catalog" },
-  { path: "/demos/knn", label: "knn (table layout)" },
-  { path: "/demos/k-means", label: "k-means (side controls layout)" },
+  { path: "/es/demos", label: "catalog" },
+  { path: "/es/demos/knn", label: "knn (table layout)" },
+  { path: "/es/demos/k-means", label: "k-means (side controls layout)" },
 ];
 
 for (const { path, label } of PAGES) {

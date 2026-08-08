@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NumberField } from "@/components/ui/number-field";
 import { SliderControl } from "@/components/ui/slider-control";
 import { MetricsPanel } from "@/components/ui/metrics-panel";
@@ -154,13 +154,13 @@ export function RegressionPlayground({ initialParams, initialDataset, lang }: Re
   const olsModel = useMemo(() => fitOls(points), [points]);
   const hasPoints = points.length > 0;
 
-  function stopPlayback() {
+  const stopPlayback = useCallback(() => {
     if (intervalRef.current !== null) {
       clearInterval(intervalRef.current);
       intervalRef.current = null;
     }
     setPlaying(false);
-  }
+  }, []);
 
   function regenerate(next: RegressionParams) {
     stopPlayback();
@@ -236,7 +236,7 @@ export function RegressionPlayground({ initialParams, initialDataset, lang }: Re
     setAnnouncement(content.announcements.started);
   }
 
-  function announceIfFinished(state: GradientDescentState) {
+  const announceIfFinished = useCallback((state: GradientDescentState) => {
     if (state.diverged) {
       setAnnouncement(content.announcements.diverged);
     } else if (state.converged) {
@@ -244,7 +244,7 @@ export function RegressionPlayground({ initialParams, initialDataset, lang }: Re
     } else if (state.iteration >= GRADIENT_DESCENT_MAX_ITERATIONS) {
       setAnnouncement(content.announcements.limitReached);
     }
-  }
+  }, [content]);
 
   useEffect(() => {
     if (!playing) return;
@@ -265,7 +265,7 @@ export function RegressionPlayground({ initialParams, initialDataset, lang }: Re
     return () => {
       if (intervalRef.current !== null) clearInterval(intervalRef.current);
     };
-  }, [playing, points, params.learningRate]);
+  }, [playing, points, params.learningRate, stopPlayback, announceIfFinished]);
 
   useEffect(() => {
     if (typeof window.matchMedia !== "function") return;

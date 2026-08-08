@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NumberField } from "@/components/ui/number-field";
 import { SliderControl } from "@/components/ui/slider-control";
 import { MetricsPanel } from "@/components/ui/metrics-panel";
@@ -252,13 +252,13 @@ export function KMeansPlayground({ initialParams, initialTraining, lang }: KMean
         ),
   );
 
-  function stopPlayback() {
+  const stopPlayback = useCallback(() => {
     if (intervalRef.current !== null) {
       clearInterval(intervalRef.current);
       intervalRef.current = null;
     }
     setPlaying(false);
-  }
+  }, []);
 
   function resetRun(nextTraining: Point2D[], nextParams: KMeansParams, message: string) {
     stopPlayback();
@@ -281,17 +281,7 @@ export function KMeansPlayground({ initialParams, initialTraining, lang }: KMean
     resetRun(nextTraining, next, message ?? content.configUpdatedAnnouncement);
   }
 
-  // False positive from the react-compiler lint rule below: it flags the
-  // Math.random call as render-reachable only because `stopPlayback` (which
-  // reads `intervalRef.current`) and this function both flow through
-  // `handleParamChange`, and the "Casos educativos" list further down also
-  // dispatches into that same function from a `.map()`. handleNewSeed is
-  // only ever invoked from the "Nueva seed" button's onClick — the same
-  // pattern as knn-playground.tsx / decision-tree-playground.tsx /
-  // regression-playground.tsx, none of which combine a ref-based timer with
-  // a `.map()`-dispatched handler and so don't trip this heuristic.
   function handleNewSeed() {
-    // eslint-disable-next-line react-hooks/purity
     const nextSeed = Math.floor(Math.random() * (SEED_MAX - SEED_MIN + 1)) + SEED_MIN;
     handleParamChange({ seed: nextSeed });
   }
@@ -304,13 +294,13 @@ export function KMeansPlayground({ initialParams, initialTraining, lang }: KMean
     handleParamChange(educationalCase.params, content.educationalCaseAppliedAnnouncement(educationalCase.label));
   }
 
-  function announceIfFinished(state: RunState) {
+  const announceIfFinished = useCallback((state: RunState) => {
     if (state.finished === "converged") {
       setAnnouncement(content.convergedAnnouncement(state.iteration));
     } else if (state.finished === "limit") {
       setAnnouncement(content.limitReachedAnnouncement);
     }
-  }
+  }, [content]);
 
   function stepHalf() {
     setRun((current) => {
@@ -373,7 +363,7 @@ export function KMeansPlayground({ initialParams, initialTraining, lang }: KMean
     return () => {
       if (intervalRef.current !== null) clearInterval(intervalRef.current);
     };
-  }, [playing, training, params.k]);
+  }, [playing, training, params.k, stopPlayback, announceIfFinished]);
 
   useEffect(() => {
     if (typeof window.matchMedia !== "function") return;

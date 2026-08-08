@@ -3,7 +3,7 @@ import { test, expect, devices } from "@playwright/test";
 test.use({ ...devices["Pixel 7"] });
 
 test("mobile menu opens and navigates to the catalog", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/es");
 
   const menuButton = page.getByRole("button", { name: "Abrir menú" });
   await expect(menuButton).toBeVisible();
@@ -13,12 +13,12 @@ test("mobile menu opens and navigates to the catalog", async ({ page }) => {
   await expect(nav).toBeVisible();
 
   await nav.getByRole("link", { name: "Catálogo" }).click();
-  await expect(page).toHaveURL(/\/demos$/);
+  await expect(page).toHaveURL(/\/es\/demos$/);
   await expect(page.getByRole("heading", { name: "Catálogo de demos", level: 1 })).toBeVisible();
 });
 
 test("Escape closes the mobile menu and returns focus to the toggle button", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/es");
 
   // The button's accessible name flips between "Abrir menú"/"Cerrar menú"
   // with state, so it's located by its stable aria-controls relationship
