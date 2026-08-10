@@ -33,12 +33,26 @@ export async function generateMetadata({
 
   return {
     metadataBase: new URL(siteConfig.url),
+    applicationName: siteConfig.name,
     title: {
       default: `${siteConfig.name} — ${copy.tagline}`,
       template: `%s · ${siteConfig.name}`,
     },
     description: copy.description,
     keywords: copy.keywords,
+    icons: {
+      icon: [
+        { url: siteConfig.brand.icon32, sizes: "32x32", type: "image/png" },
+        { url: siteConfig.brand.icon192, sizes: "192x192", type: "image/png" },
+      ],
+      apple: [
+        {
+          url: siteConfig.brand.appleTouchIcon,
+          sizes: "180x180",
+          type: "image/png",
+        },
+      ],
+    },
     alternates: {
       canonical: `/${lang}`,
       languages: { es: "/es", en: "/en" },
@@ -87,11 +101,24 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               "@context": "https://schema.org",
-              "@type": "WebSite",
-              name: siteConfig.name,
-              description: copy.description,
-              url: siteConfig.url,
-              inLanguage: lang,
+              "@graph": [
+                {
+                  "@type": "WebSite",
+                  "@id": `${siteConfig.url}/#website`,
+                  name: siteConfig.name,
+                  description: copy.description,
+                  url: siteConfig.url,
+                  inLanguage: lang,
+                  publisher: { "@id": `${siteConfig.url}/#organization` },
+                },
+                {
+                  "@type": "Organization",
+                  "@id": `${siteConfig.url}/#organization`,
+                  name: siteConfig.name,
+                  url: siteConfig.url,
+                  logo: new URL(siteConfig.brand.logo, siteConfig.url).toString(),
+                },
+              ],
             }),
           }}
         />

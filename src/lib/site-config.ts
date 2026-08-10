@@ -7,6 +7,14 @@ const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? DEFAULT_SITE_URL).replace(/
 export const siteConfig = {
   name: "ML Playground",
   url: siteUrl,
+  brand: {
+    logo: "/brand/logo.png",
+    icon32: "/brand/icon-32.png",
+    icon192: "/brand/icon-192.png",
+    icon512: "/brand/icon-512.png",
+    maskableIcon512: "/brand/icon-maskable-512.png",
+    appleTouchIcon: "/brand/apple-touch-icon.png",
+  },
 };
 
 const localizedCopy: Record<
