@@ -45,3 +45,9 @@ yarn-error.log*
 next-env.d.ts
 
 /prompts
+/docs
+/CHANGELOG.md
+/CONTRIBUTING.md
+/.claude
+/CLAUDE.md
+/AGENTS.md
