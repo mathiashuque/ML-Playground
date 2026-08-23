@@ -154,16 +154,6 @@ export function GraphCanvas({
                       </span>
                     ))}
                   </div>
-
-                  {/* Option B: one-line arrow string (uncomment if you prefer) */}
-                  {/*
-                  <div
-                    className="max-w-full truncate text-xs md:text-sm font-mono text-slate-700 dark:text-slate-200"
-                    title={topo.order.join(" → ")}
-                  >
-                    {topo.order.join(" → ")}
-                  </div>
-                  */}
                 </div>
               ) : null}
             </div>

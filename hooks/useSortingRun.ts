@@ -156,7 +156,7 @@ export function useSortingRun({
     stepBack,
     playPause,
 
-    // optional: if you want external UI to stop playback
+    // Allows external UI to stop playback
     stop,
   };
 }

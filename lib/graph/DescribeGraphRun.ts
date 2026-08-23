@@ -1,7 +1,7 @@
 import { GraphEdge, GraphNode, NodeId } from "@/components/visualizer/graph/canvas/graphLayout";
 import type { useTranslations } from "next-intl";
 
-// Keep this type local so you can call describe() from components without importing UI state types.
+// Local type: lets components call describe() without importing UI state types.
 export type DescribeGraphRun = {
   activeLine?: string;
   graph: { nodes: GraphNode[]; edges: GraphEdge[] };
@@ -95,7 +95,7 @@ function extractVars(run: DescribeGraphRun): Record<string, string | number | Da
 
   const vars: Record<string, string | number | Date> = {};
 
-  // Common meta vars you’ll likely use in translations
+  // Common meta vars used in translations
   addIfStr(vars, meta, "from");
   addIfStr(vars, meta, "to");
   addIfStr(vars, meta, "edgeId");

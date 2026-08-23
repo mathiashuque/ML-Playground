@@ -1,10 +1,10 @@
 import type { useTranslations } from "next-intl";
 
-// Keep this type local so you can call describe() from components without importing UI state types.
+// Local type: lets components call describe() without importing UI state types.
 export type DescribePathRun = {
   activeLine?: string;
 
-  // Optional: useful if you want status like "Visiting (r,c)"
+  // Optional: current cell, used for status like "Visiting (r,c)"
   current?: { r: number; c: number };
 
   // Keep meta flexible like sorting
@@ -81,7 +81,7 @@ function extractVars(run: DescribePathRun): Record<string, string | number | Dat
   addIfNum(vars, meta, "toR");
   addIfNum(vars, meta, "toC");
 
-  // Prebuilt strings if your runner provides them
+  // Prebuilt strings, used if the runner provides them
   addIfStr(vars, meta, "node");
   addIfStr(vars, meta, "from");
   addIfStr(vars, meta, "to");

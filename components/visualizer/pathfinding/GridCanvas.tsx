@@ -42,7 +42,7 @@ export function GridCanvas({
   setRows: (n: number) => void;
   setCols: (n: number) => void;
 
-  // Optional speed control (same mapping style as your BarsCanvas)
+  // Speed control (same mapping style as BarsCanvas)
   speed: number; // delay in ms
   setSpeed: (ms: number) => void;
 
@@ -233,7 +233,7 @@ export function GridCanvas({
           <div
             className={cn(
               "w-full",
-              "max-w-105", // cap size (tweak as you like)
+              "max-w-105", // caps max size
               "aspect-square", // ✅ forces a square container
               "overflow-hidden",
             )}

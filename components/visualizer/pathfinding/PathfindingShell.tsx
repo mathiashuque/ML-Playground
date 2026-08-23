@@ -5,8 +5,8 @@ import { PathfindingPseudocode } from "@/components/visualizer/pathfinding/Pathf
 import { PathfindingAlgorithmInfo } from "./PathfindingAlgorithmInfo";
 import { GridCanvas } from "./GridCanvas";
 import { PathEditMode, PathfindingControls } from "./PathfindingControls";
-import { describePathfindingStatus } from "@/lib/patfinding/describe";
-import type { GridPos } from "@/lib/patfinding/types";
+import { describePathfindingStatus } from "@/lib/pathfinding/describe";
+import type { GridPos } from "@/lib/pathfinding/types";
 import { VisualizerShell } from "../VisualizerShellProps";
 
 export function PathfindingShell({ algorithmKey }: { algorithmKey: string }) {

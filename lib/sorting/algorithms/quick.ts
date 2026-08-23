@@ -140,8 +140,6 @@ export const quickSort: SortAlgorithm = {
         return;
       }
 
-      //yield step([], { line: "quick.recurse", i: low, j: high });
-
       const p: number = yield* partition(low, high);
 
       // Left side

@@ -3,7 +3,7 @@ import { makeEmptyGrid, randomWalls, randomWeights, mulberry32 } from "./utils";
 
 /**
  * Apply a single recorded step to the current run state.
- * Mirrors the structure/style of your sorting applyStep.
+ * Mirrors the structure/style of the sorting applyStep.
  */
 export function applyStep(state: PathRunState, step: PathStep): PathRunState {
   const next: PathRunState = {
@@ -75,7 +75,7 @@ function applyAction(state: PathRunState, action: PathAction) {
       break;
     }
 
-    // Optional: if your algorithms mutate the grid during run (usually they don't)
+    // Handles grid mutations during a run (most algorithms don't trigger these)
     case "setWall": {
       const k = keyOf(action.pos);
       if (action.isWall) state.grid.walls.add(k);
@@ -101,7 +101,7 @@ function applyAction(state: PathRunState, action: PathAction) {
 
     case "done":
       state.metrics.done = true;
-      // Clear "current" if you want:
+      // Clear "current" highlight on completion
       state.highlights.current = undefined;
       break;
   }

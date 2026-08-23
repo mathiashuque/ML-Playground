@@ -16,7 +16,6 @@ type Props = {
 
 export default async function SortingAlgorithmPage({ params }: Props) {
   const { algorithm } = await params;
-  console.log("algorithm:", algorithm);
 
   if (!SORTING_ALGORITHMS.has(algorithm)) notFound();
 

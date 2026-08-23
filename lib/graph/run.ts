@@ -25,10 +25,10 @@ export type GraphAction =
       to: NodeId;
       weight?: number;
     }
-  | { type: "mstRemoveLastEdge" } // optional, useful for stepBack correctness if you want
+  | { type: "mstRemoveLastEdge" } // optional, useful for stepBack correctness
   | { type: "mstClear" }
   | { type: "toposortPush"; id: NodeId }
-  | { type: "toposortPop" } // optional (helps if you ever do synthetic steps)
+  | { type: "toposortPop" } // optional, for synthetic steps
   | { type: "toposortClear" }
   | { type: "done" };
 
@@ -68,7 +68,7 @@ export type GraphHighlights = {
 export type GraphMetrics = {
   steps: number;
   visits: number;
-  relaxations?: number; // if you add later for shortest-path
+  relaxations?: number; // for shortest-path algorithms
   edgePicks?: number; // for MST
 };
 
@@ -189,7 +189,7 @@ export function applyGraphStep(
         mst.totalWeight += action.weight ?? 0;
 
         // Optional: also visually mark it as part of the result path
-        // by reusing your existing "selectEdge" / "path" highlighting logic.
+        // by reusing the existing "selectEdge" / "path" highlighting logic.
         next.highlights.selectedEdgeId = action.edgeId;
         break;
       }
@@ -219,7 +219,6 @@ export function applyGraphStep(
         break;
 
       case "done":
-        // keep as you have
         next.highlights.frontier = new Set();
         next.highlights.current = undefined;
         next.highlights.selectedEdgeId = undefined;
@@ -235,7 +234,7 @@ export function applyGraphStep(
 }
 
 /**
- * Deterministic RNG (same mulberry32 as your sorting utils)
+ * Deterministic RNG (same mulberry32 as the sorting utils)
  */
 export function mulberry32(seed: number) {
   return function () {

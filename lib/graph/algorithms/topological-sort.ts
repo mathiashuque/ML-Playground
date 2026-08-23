@@ -65,7 +65,6 @@ export const toposort: GraphAlgorithm = {
           { type: "frontierRemove", id: u },
           { type: "visit", id: u },
 
-          // keep this if you like the canvas highlight
           { type: "pathAdd", id: u },
 
           // ✅ this is the real ordered result

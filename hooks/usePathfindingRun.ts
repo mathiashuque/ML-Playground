@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { clamp } from "@/lib/sorting/utils"; // reuse your clamp
-import { GridPos, PathRunState, PathStep } from "@/lib/patfinding/types";
-import { applyStep, makeGrid, makeRunFromGrid } from "@/lib/patfinding/run";
-import { getPathfindingAlgorithm } from "@/lib/patfinding/algorithms";
+import { clamp } from "@/lib/sorting/utils";
+import { GridPos, PathRunState, PathStep } from "@/lib/pathfinding/types";
+import { applyStep, makeGrid, makeRunFromGrid } from "@/lib/pathfinding/run";
+import { getPathfindingAlgorithm } from "@/lib/pathfinding/algorithms";
 
-// keep aligned with your controls component
+// Keep aligned with the controls component
 export type PathEditMode = "wall" | "weight" | "start" | "goal";
 
 type UsePathfindingRunArgs = {
@@ -180,7 +180,7 @@ export function usePathfindingRun({
 
   // --- Maze generation (perfect maze via randomized DFS) ---
 
-  // Deterministic-ish RNG (uses current seed). You can also swap for Math.random if you prefer.
+  // Deterministic RNG based on the current seed.
   const makeRng = (s: number) => {
     // Mulberry32
     let t = s >>> 0;
@@ -214,7 +214,7 @@ export function usePathfindingRun({
 
     const rng = makeRng(seedRef.current);
 
-    // Maze "cells" live on odd coordinates. If your grid is small/even, this still works.
+    // Maze "cells" live on odd coordinates; works for small/even grids too.
     const isCell = (r: number, c: number) => r % 2 === 1 && c % 2 === 1;
 
     const inBounds = (r: number, c: number) =>
@@ -350,7 +350,7 @@ export function usePathfindingRun({
     // Maze usually doesn't want weights
     const nextWeights =
       algorithmKey === "dijkstra" || algorithmKey === "astar"
-        ? new Map(g.weights) // keep if you want
+        ? new Map(g.weights)
         : new Map<string, number>();
 
     startNewRun({
@@ -362,7 +362,7 @@ export function usePathfindingRun({
     });
   };
 
-  // --- simple editing actions (optional, but makes your Shell click handler work) ---
+  // --- Grid editing actions used by the Shell click handler ---
 
   const toggleWall = (pos: GridPos) => {
     stop();

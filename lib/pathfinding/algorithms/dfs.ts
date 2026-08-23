@@ -2,11 +2,13 @@ import { PathfindingAlgorithm } from ".";
 import type { GridPos, PathStep } from "../types";
 
 /**
- * Simplest pathfinding: BFS on a grid (4-neighbors), unweighted.
- * Produces steps for: frontier, visited, current, and final path.
+ * DFS on a grid (4-neighbors), unweighted.
+ * Produces steps for: frontier, visited, current, and final path (if found).
+ *
+ * Note: DFS does NOT guarantee the shortest path.
  */
-export const bfs: PathfindingAlgorithm = {
-  key: "bfs",
+export const dfs: PathfindingAlgorithm = {
+  key: "dfs",
   *generate(grid) {
     const rows = grid.rows;
     const cols = grid.cols;
@@ -44,21 +46,21 @@ export const bfs: PathfindingAlgorithm = {
     parent.set(startK, null);
 
     const visited = new Set<string>();
-    const q: GridPos[] = [];
+    const stack: GridPos[] = [];
 
     // init
-    q.push(start);
+    stack.push(start);
     yield step(
       [
         { type: "setCurrent", pos: start },
         { type: "frontierAdd", pos: start },
       ],
-      { line: "bfs.init", current: start, node: startK },
+      { line: "dfs.init", current: start, node: startK },
     );
 
-    while (q.length) {
-      yield step([], { line: "bfs.loop" });
-      const cur = q.shift()!;
+    while (stack.length) {
+      yield step([], { line: "dfs.loop" });
+      const cur = stack.pop()!;
       const curK = keyOf(cur);
 
       // pop from frontier, mark current
@@ -67,7 +69,7 @@ export const bfs: PathfindingAlgorithm = {
           { type: "setCurrent", pos: cur },
           { type: "frontierRemove", pos: cur },
         ],
-        { line: "bfs.dequeue", current: cur, node: curK },
+        { line: "dfs.pop", current: cur, node: curK },
       );
 
       if (visited.has(curK)) continue;
@@ -75,14 +77,14 @@ export const bfs: PathfindingAlgorithm = {
 
       // visit
       yield step([{ type: "visit", pos: cur }], {
-        line: "bfs.visit",
+        line: "dfs.visit",
         current: cur,
         node: curK,
       });
 
       // goal check
       if (curK === goalK) {
-        yield step([], { line: "bfs.found", current: cur, node: curK });
+        yield step([], { line: "dfs.found", current: cur, node: curK });
 
         // reconstruct path (start..goal)
         const path: GridPos[] = [];
@@ -96,27 +98,31 @@ export const bfs: PathfindingAlgorithm = {
         path.reverse();
 
         yield step([{ type: "setPath", path }], {
-          line: "bfs.setPath",
+          line: "dfs.setPath",
           node: goalK,
         });
 
-        yield step([{ type: "done" }], { line: "bfs.done" });
+        yield step([{ type: "done" }], { line: "dfs.done" });
         return;
       }
 
       // expand neighbors
-      yield step([], { line: "bfs.expand", current: cur, node: curK });
+      yield step([], { line: "dfs.expand", current: cur, node: curK });
 
-      for (const nb of neighbors(cur)) {
+      // To get a deterministic visual order similar to BFS neighbor order,
+      // push neighbors in reverse so the first neighbor is processed first.
+      const nbs = neighbors(cur);
+      for (let i = nbs.length - 1; i >= 0; i--) {
+        const nb = nbs[i];
         if (!inBounds(nb)) continue;
 
         const nbK = keyOf(nb);
         if (walls.has(nbK)) continue;
         if (parent.has(nbK)) continue; // discovered already
 
-        // NEW: mark/discover neighbor (parent pointer)
+        // Mark/discover neighbor (parent pointer)
         yield step([], {
-          line: "bfs.mark",
+          line: "dfs.mark",
           current: cur,
           node: nbK,
           from: curK,
@@ -124,10 +130,10 @@ export const bfs: PathfindingAlgorithm = {
         });
 
         parent.set(nbK, curK);
-        q.push(nb);
+        stack.push(nb);
 
         yield step([{ type: "frontierAdd", pos: nb }], {
-          line: "bfs.enqueue",
+          line: "dfs.push",
           current: cur,
           node: nbK,
           from: curK,
@@ -137,8 +143,8 @@ export const bfs: PathfindingAlgorithm = {
     }
 
     // no path
-    yield step([], { line: "bfs.noPath" });
-    yield step([{ type: "done" }], { line: "bfs.done" });
+    yield step([], { line: "dfs.noPath" });
+    yield step([{ type: "done" }], { line: "dfs.done" });
   },
 };
 

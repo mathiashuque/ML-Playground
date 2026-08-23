@@ -17,7 +17,7 @@ type PseudocodePanelProps = {
    */
   mapStepToLineId?: (stepId?: string) => string | undefined;
 
-  /** Optional: override if you ever need a different strip behavior */
+  /** Optional: override for a different strip behavior */
   stripPrefix?: (line?: string) => string | undefined;
 };
 

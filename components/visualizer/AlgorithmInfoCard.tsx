@@ -100,7 +100,7 @@ function toBoolish(v: unknown): boolean | undefined {
   if (v == null) return undefined;
   if (typeof v === "boolean") return v;
   if (typeof v === "string") {
-    // tolerate "true"/"false" or "yes"/"no" if your JSON ever does that
+    // Tolerates "true"/"false" or "yes"/"no" string values
     const s = v.trim().toLowerCase();
     if (s === "true" || s === "yes") return true;
     if (s === "false" || s === "no") return false;
@@ -217,7 +217,7 @@ export function AlgorithmInfoCard({
 
           {details?.pros?.[0] && (
             <span className="inline-flex items-center gap-1">
-              {/* you can keep thumbs icons in wrappers if you prefer, but sharing is fine */}
+              {/* Thumbs icons can be added to wrappers, but sharing is fine as-is */}
               <span className="text-foreground/90">{details.pros[0]}</span>
             </span>
           )}

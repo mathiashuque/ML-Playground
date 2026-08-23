@@ -119,7 +119,6 @@ export const mergeSort: SortAlgorithm = {
       yield* merge(low, mid, high);
 
       // (Optional) mark range as sorted when fully merged.
-      // If you only want final marking, remove this loop.
       for (let idx = low; idx <= high; idx++) {
         yield step([{ type: "markSorted", index: idx }], {
           line: "merge.mergeDone",

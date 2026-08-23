@@ -17,7 +17,7 @@ type UseGraphRunArgs = {
   initialSeed?: number;
   initialSpeed?: number;
 
-  // optional graph-gen knobs (wire later if you want)
+  // Optional graph-generation knobs
   edgeProbability?: number;
   weighted?: boolean;
   directed?: boolean;
@@ -152,7 +152,6 @@ export function useGraphRun({
   const playPause = () => setIsPlaying((p) => !p);
 
   // Optional: clicking a node can set "current" (and stop autoplay)
-  // You can evolve this later into "select start node" depending on algorithm.
   const onNodeClick = (id: string) => {
     stop();
 

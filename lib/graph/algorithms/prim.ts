@@ -82,9 +82,6 @@ export const prim: GraphAlgorithm = {
         for (const e of adj.get(u) ?? []) {
           if (inMST.has(e.to)) continue;
 
-          // optional: keep these as detailed internal steps, but they won't match your 6-line pseudocode
-          // yield step([{ type: "selectEdge", edgeId: e.edgeId }], { line: "prim.considerEdge", ... });
-
           if (!best || e.weight < best.weight) {
             best = { from: u, to: e.to, edgeId: e.edgeId, weight: e.weight };
           }

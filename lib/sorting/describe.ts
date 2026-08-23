@@ -1,6 +1,6 @@
 import type { useTranslations } from "next-intl";
 
-// Keep this type local so you can call describe() from components without importing UI state types.
+// Local type: lets components call describe() without importing UI state types.
 export type DescribeRun = {
   activeLine?: string;
   array: number[];
@@ -104,7 +104,7 @@ function extractVars(run: DescribeRun): Record<string, string | number | Date> {
     if (i != null) vars.a = array[i];
   }
 
-  // Swap-derived values (your current convention: post-swap array)
+  // Swap-derived values (post-swap array convention)
   if (swap) {
     vars.left = array[swap[1]];
     vars.right = array[swap[0]];

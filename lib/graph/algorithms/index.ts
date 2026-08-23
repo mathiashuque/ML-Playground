@@ -1,5 +1,5 @@
 import type { GraphStep } from "@/lib/graph/run";
-import { prim } from "./prism";
+import { prim } from "./prim";
 import {
   GraphEdge,
   GraphNode,
@@ -16,8 +16,6 @@ export type GraphAlgorithm = {
   key: string;
   generate: (graph: GraphRunGraph) => Generator<GraphStep, void, void>;
 };
-
-// import your algorithms here
 
 const GRAPH_ALGOS: Record<string, GraphAlgorithm> = {
   prim,

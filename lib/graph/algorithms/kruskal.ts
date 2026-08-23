@@ -63,8 +63,7 @@ export const kruskal: GraphAlgorithm = {
     const ids = nodes.map((n) => n.id);
     const dsu = new DSU(ids);
 
-    // Treat as undirected for MST. If your app allows directed edges,
-    // Kruskal for MST typically ignores direction.
+    // Treated as undirected for MST purposes; Kruskal for MST typically ignores direction.
     const picks: EdgePick[] = edges.map((e) => ({
       from: e.from,
       to: e.to,
@@ -97,7 +96,7 @@ export const kruskal: GraphAlgorithm = {
         edgesAccepted++;
 
         // We don’t have “pathAddEdge”, so we add endpoints to MST highlight.
-        // This still gives a clear “MST is growing” effect in your existing renderer.
+        // This still gives a clear “MST is growing” effect in the renderer.
         yield step(
           [
             { type: "visit", id: e.from },
