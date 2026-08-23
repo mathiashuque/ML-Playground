@@ -36,6 +36,11 @@ yarn-error.log*
 # vercel
 .vercel
 
+# AI tooling (local config/session state, not project source)
+.claude
+.codex
+.cursor
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
