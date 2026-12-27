@@ -14,4 +14,12 @@ describe("RelatedConceptsList", () => {
       "/es/glosario#funcion-de-perdida",
     );
   });
+
+  it("links algorithms concepts to their shared anchor", () => {
+    render(<RelatedConceptsList concepts={["Divide y Vencerás"]} lang="es" />);
+    expect(screen.getByRole("link", { name: "Divide y Vencerás" })).toHaveAttribute(
+      "href",
+      "/es/glosario#divide-and-conquer",
+    );
+  });
 });

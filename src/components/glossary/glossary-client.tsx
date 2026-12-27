@@ -29,7 +29,7 @@ export function GlossaryClient({
   dictionary: Dictionary;
 }) {
   const [filters, setFilters] = useState<GlossaryFilters>(defaultGlossaryFilters);
-  const { search, algorithm, reset, empty } = dictionary.glosario;
+  const { search, algorithm, reset, seeAlso, empty } = dictionary.glosario;
 
   const demoOptions = useMemo(
     () => [
@@ -99,26 +99,62 @@ export function GlossaryClient({
               <dt className="text-lg font-semibold tracking-tight text-foreground">{entry.term}</dt>
               <dd className="mt-2 flex flex-col gap-3">
                 <p className="text-sm leading-relaxed text-muted-foreground">{entry.definition}</p>
-                <ul className="flex flex-wrap gap-2">
-                  {entry.demoSlugs.map((demoSlug) => {
-                    const demo = demosBySlug.get(demoSlug);
-                    if (!demo) return null;
-                    return (
-                      <li key={demo.slug}>
-                        <Link
-                          href={
-                            demo.slug === "fundamentos"
-                              ? localeHref(lang, "/fundamentos")
-                              : localeHref(lang, `/demos/${demo.slug}`)
-                          }
-                          className="block border border-border px-3 py-1 text-xs text-muted-foreground hover:border-accent hover:text-foreground"
-                        >
-                          {demo.name}
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
+                {entry.bullets && (
+                  <ul className="list-disc pl-5 text-sm leading-relaxed text-muted-foreground">
+                    {entry.bullets.map((bullet) => (
+                      <li key={bullet}>{bullet}</li>
+                    ))}
+                  </ul>
+                )}
+                {entry.example && (
+                  <figure className="flex flex-col gap-2">
+                    <figcaption className="text-sm font-medium text-foreground">
+                      {entry.example.title}
+                    </figcaption>
+                    <pre
+                      tabIndex={0}
+                      className="overflow-x-auto border border-border bg-surface p-3 font-mono text-xs leading-relaxed text-foreground"
+                    >
+                      <code>{entry.example.code}</code>
+                    </pre>
+                  </figure>
+                )}
+                {entry.seeAlso && (
+                  <p className="flex flex-wrap gap-x-3 text-sm text-muted-foreground">
+                    <span>{seeAlso}:</span>
+                    {entry.seeAlso.map((link) => (
+                      <a
+                        key={link.href}
+                        href={link.href}
+                        className="text-accent underline underline-offset-4"
+                      >
+                        {link.label}
+                      </a>
+                    ))}
+                  </p>
+                )}
+                {entry.demoSlugs.length > 0 && (
+                  <ul className="flex flex-wrap gap-2">
+                    {entry.demoSlugs.map((demoSlug) => {
+                      const demo = demosBySlug.get(demoSlug);
+                      if (!demo) return null;
+                      return (
+                        <li key={demo.slug}>
+                          <Link
+                            href={
+                              demo.slug === "fundamentos"
+                                ? localeHref(lang, "/fundamentos")
+                                : localeHref(lang, `/demos/${demo.slug}`)
+                            }
+                            className="block border border-border px-3 py-1 text-xs text-muted-foreground hover:border-accent hover:text-foreground"
+                          >
+                            {demo.name}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
               </dd>
             </div>
           ))}

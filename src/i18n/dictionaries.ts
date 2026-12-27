@@ -65,6 +65,7 @@ export interface Dictionary {
     search: { label: string; placeholder: string };
     algorithm: { label: string; all: string };
     reset: string;
+    seeAlso: string;
     countLabel: { singular: string; plural: string };
     empty: {
       eyebrow: string;
@@ -197,6 +198,7 @@ const es: Dictionary = {
     search: { label: "Buscar", placeholder: "Término o definición…" },
     algorithm: { label: "Algoritmo", all: "Todos" },
     reset: "Restablecer filtros",
+    seeAlso: "Ver también",
     countLabel: { singular: "término encontrado", plural: "términos encontrados" },
     empty: {
       eyebrow: "Sin resultados",
@@ -327,6 +329,7 @@ const en: Dictionary = {
     search: { label: "Search", placeholder: "Term or definition…" },
     algorithm: { label: "Algorithm", all: "All" },
     reset: "Reset filters",
+    seeAlso: "See also",
     countLabel: { singular: "term found", plural: "terms found" },
     empty: {
       eyebrow: "No results",

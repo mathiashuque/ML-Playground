@@ -10,7 +10,7 @@ describe("GlossaryPage", () => {
   it("renders one heading per glossary term with a matching anchor id", async () => {
     render(await GlossaryPage({ params, searchParams: Promise.resolve({}) }));
     for (const entry of glossary) {
-      expect(screen.getByText(entry.term)).toBeInTheDocument();
+      expect(screen.getByText(entry.term, { selector: "dt" })).toBeInTheDocument();
       expect(document.getElementById(entry.slug)).not.toBeNull();
     }
   });

@@ -70,6 +70,28 @@ describe("GlossaryClient", () => {
     expect(screen.getByText("1 término encontrado")).toBeInTheDocument();
   });
 
+  it("shows bullets, example and see-also links when an entry has them", () => {
+    const rich: GlossaryEntry = {
+      term: "Recursión",
+      slug: "recursion",
+      definition: "Una función que se llama a sí misma.",
+      demoSlugs: [],
+      bullets: ["Caso base"],
+      example: { title: "Ejemplo: factorial", code: "factorial(n - 1)" },
+      seeAlso: [{ label: "Memoización", href: "#memoization" }],
+    };
+    render(<GlossaryClient entries={[rich]} demos={demos} lang="es" dictionary={dictionary} />);
+
+    expect(screen.getByRole("listitem")).toHaveTextContent("Caso base");
+    expect(screen.getByText("Ejemplo: factorial")).toBeInTheDocument();
+    expect(screen.getByText("factorial(n - 1)")).toBeInTheDocument();
+    expect(screen.getByText(/Ver también/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Memoización" })).toHaveAttribute(
+      "href",
+      "#memoization",
+    );
+  });
+
   it("filters by algorithm", async () => {
     const user = userEvent.setup();
     render(<GlossaryClient entries={entries} demos={demos} lang="es" dictionary={dictionary} />);
