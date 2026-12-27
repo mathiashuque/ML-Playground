@@ -1,0 +1,92 @@
+"use client";
+
+import * as React from "react";
+import { useTranslations } from "next-intl";
+import { cn } from "@/components/navbar/utils";
+
+type PseudocodePanelProps = {
+  /** Full next-intl base path, e.g. `sorting.algorithms.${algorithmKey}` */
+  basePath: string;
+
+  /** Runtime active line/step; can be "init" or "algo.init" etc */
+  activeLine?: string;
+
+  /**
+   * Optional mapper: when runtime step ids don't match pseudocode ids,
+   * map them (e.g. pathfinding bfs/dfs/dijkstra/astar).
+   */
+  mapStepToLineId?: (stepId?: string) => string | undefined;
+
+  /** Optional: override for a different strip behavior */
+  stripPrefix?: (line?: string) => string | undefined;
+};
+
+function defaultStripPrefix(line?: string) {
+  if (!line) return undefined;
+  return line.includes(".") ? line.split(".").pop() : line;
+}
+
+function toMessageKey(lineId: string) {
+  // next-intl keys can't contain "."
+  return lineId.replaceAll(".", "_");
+}
+
+export function PseudocodePanel({
+  basePath,
+  activeLine,
+  mapStepToLineId,
+  stripPrefix = defaultStripPrefix,
+}: PseudocodePanelProps) {
+  const t = useTranslations(basePath);
+
+  let order: string[] | undefined;
+  try {
+    order = t.raw("pseudocode.order") as unknown as string[];
+  } catch {
+    order = undefined;
+  }
+
+  const lineIds = order ?? [];
+  const stepId = stripPrefix(activeLine);
+
+  const activeId =
+    (stepId && lineIds.includes(stepId) ? stepId : mapStepToLineId?.(stepId)) ??
+    stepId;
+
+  const lines =
+    lineIds.length > 0
+      ? lineIds.map((id) => ({
+          id,
+          text: t(`pseudocode.lines.${toMessageKey(id)}`),
+        }))
+      : [{ id: "none", text: t("pseudocode.empty") }];
+
+  return (
+    <div className={cn("panel p-4 flex flex-col w-full h-full")}>
+      <div className="text-lg font-mono text-slate-900 dark:text-slate-100">
+        {t("pseudocode.title")}
+      </div>
+
+      <div className="mt-3 rounded-xl border border-border/50 bg-panel-muted p-3">
+        <div className="overflow-x-auto max-w-full">
+          <pre className="text-sm font-mono text-slate-800 dark:text-slate-200 leading-6">
+            {lines.map((line) => {
+              const active = line.id === activeId;
+              return (
+                <div
+                  key={line.id}
+                  className={cn(
+                    "whitespace-pre rounded-md px-2 min-w-max",
+                    active && "bg-accent/15 border-l-2 border-accent"
+                  )}
+                >
+                  {line.text}
+                </div>
+              );
+            })}
+          </pre>
+        </div>
+      </div>
+    </div>
+  );
+}

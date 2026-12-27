@@ -1,0 +1,118 @@
+{
+  "categories": {
+    "all": "Todos",
+    "complexity": "Complejidad",
+    "recursion": "Recursión"
+  },
+  "terms": [
+    {
+      "id": "big-o-notation",
+      "term": "Notación Big O",
+      "category": "complexity",
+      "short": "Describe cómo crece el tiempo de ejecución o la memoria de un algoritmo según el tamaño de la entrada.",
+      "definition": "Big O da una cota superior del crecimiento a medida que el tamaño de la entrada n aumenta. Se enfoca en el término dominante e ignora factores constantes, lo que la hace útil para comparar algoritmos a gran escala.",
+      "bullets": [
+        "O(1): tiempo constante",
+        "O(log n): logarítmico (por ejemplo, búsqueda binaria)",
+        "O(n): lineal",
+        "O(n log n): ordenamiento eficiente típico",
+        "O(n²): bucles anidados sobre n"
+      ],
+      "example": {
+        "title": "Ejemplo: recorrido lineal es O(n)",
+        "code": "function contains(arr: number[], x: number) {\n  for (const v of arr) {\n    if (v === x) return true;\n  }\n  return false;\n}"
+      },
+      "seeAlso": [
+        { "label": "Complejidad Temporal vs Espacial", "href": "#time-complexity" },
+        { "label": "Análisis Amortizado", "href": "#amortized-analysis" }
+      ]
+    },
+    {
+      "id": "time-complexity",
+      "term": "Complejidad Temporal",
+      "category": "complexity",
+      "short": "Una medida de cómo el tiempo de ejecución escala con el tamaño de la entrada.",
+      "definition": "La complejidad temporal modela el número de operaciones básicas como función de n. En la práctica, se suele usar Big O para expresarla, pero también puede analizarse el caso mejor, promedio y peor.",
+      "bullets": [
+        "Peor caso: máximo número de operaciones para entradas de tamaño n",
+        "Caso promedio: operaciones esperadas bajo una distribución de entradas",
+        "Mejor caso: mínimo número de operaciones (a menudo menos informativo)"
+      ]
+    },
+    {
+      "id": "space-complexity",
+      "term": "Complejidad Espacial",
+      "category": "complexity",
+      "short": "Cuánta memoria extra necesita un algoritmo a medida que n crece.",
+      "definition": "La complejidad espacial cuenta la memoria adicional más allá de la propia entrada. Incluye la profundidad de la pila de llamadas en recursión, arreglos auxiliares, tablas hash y otros almacenamientos temporales.",
+      "seeAlso": [
+        { "label": "Recursión", "href": "#recursion" }
+      ]
+    },
+    {
+      "id": "recursion",
+      "term": "Recursión",
+      "category": "recursion",
+      "short": "Una función que se llama a sí misma para resolver subproblemas más pequeños.",
+      "definition": "Las soluciones recursivas suelen tener (1) un caso base que detiene la recursión y (2) un paso recursivo que reduce el tamaño del problema. La recursión puede ser elegante, pero la pila de llamadas agrega sobrecarga y puede desbordarse en recursiones profundas.",
+      "bullets": [
+        "Caso base",
+        "Caso recursivo",
+        "La profundidad de la pila de llamadas importa"
+      ],
+      "example": {
+        "title": "Ejemplo: factorial",
+        "code": "function factorial(n: number): number {\n  if (n <= 1) return 1;        // caso base\n  return n * factorial(n - 1); // caso recursivo\n}"
+      },
+      "seeAlso": [
+        { "label": "Divide y Vencerás", "href": "#divide-and-conquer" },
+        { "label": "Memoización", "href": "#memoization" }
+      ]
+    },
+    {
+      "id": "memoization",
+      "term": "Memoización",
+      "category": "paradigms",
+      "short": "Almacenar en caché resultados de llamadas costosas para evitar recomputaciones.",
+      "definition": "La memoización guarda la salida para determinadas entradas. Se usa comúnmente con recursión (programación dinámica top-down) para transformar soluciones recursivas exponenciales en soluciones de tiempo polinómico.",
+      "bullets": [
+        "Programación dinámica top-down",
+        "Caché indexada por argumentos",
+        "Intercambiar memoria por velocidad"
+      ]
+    },
+    {
+      "id": "divide-and-conquer",
+      "term": "Divide y Vencerás",
+      "category": "paradigms",
+      "short": "Divide un problema en partes más pequeñas, resuélvelas y luego combina.",
+      "definition": "Divide y vencerás descompone recursivamente los problemas (dividir), resuelve cada parte (conquistar) y luego combina los resultados. Aparece en mergesort, quicksort y muchos algoritmos sobre árboles."
+    },
+    {
+      "id": "stable-sort",
+      "term": "Ordenamiento Estable",
+      "category": "algorithms",
+      "short": "Un ordenamiento que preserva el orden relativo de claves iguales.",
+      "definition": "Si dos elementos se comparan como iguales, un ordenamiento estable los mantiene en el mismo orden que en la entrada. Esto es importante al ordenar por múltiples claves (por ejemplo, primero por apellido y luego por nombre)."
+    },
+    {
+      "id": "hash-table",
+      "term": "Tabla Hash",
+      "category": "data-structures",
+      "short": "Estructura clave/valor con operaciones O(1) en promedio.",
+      "definition": "Una tabla hash usa una función hash para mapear claves a cubetas. Con un buen hashing y redimensionamiento, insertar/buscar/eliminar suele ser O(1) en promedio, aunque puede degradarse con muchas colisiones.",
+      "bullets": [
+        "Colisiones",
+        "Factor de carga",
+        "Redimensionamiento / rehashing"
+      ]
+    },
+    {
+      "id": "amortized-analysis",
+      "term": "Análisis Amortizado",
+      "category": "complexity",
+      "short": "Costo promedio por operación sobre una secuencia, incluso si algunas son costosas.",
+      "definition": "El análisis amortizado demuestra que, aunque algunas operaciones puedan ser costosas, el costo total sobre muchas operaciones está acotado, por lo que el promedio por operación se mantiene bajo (por ejemplo, el redimensionamiento de arreglos dinámicos)."
+    }
+  ]
+}

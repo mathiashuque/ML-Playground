@@ -1,0 +1,314 @@
+{
+  "pathfinding": {
+    "controls": {
+      "rows": "Filas",
+      "cols": "Columnas",
+      "speed": "Velocidad"
+    },
+    "info": {
+      "complexity": "Complejidad",
+      "timeBest": "Mejor",
+      "timeAvg": "Promedio",
+      "timeWorst": "Peor",
+      "space": "Espacio",
+      "whenToUse": "Cuándo usarlo",
+      "yes": "Sí",
+      "no": "No",
+      "optimal": "Óptimo",
+      "weighted": "Con pesos"
+    },
+    "algorithms": {
+      "bfs": {
+        "title": "Búsqueda en Anchura (BFS)",
+        "summary": "Explora la grilla por niveles usando una cola, garantizando el camino más corto en grafos no ponderados.",
+        "status": {
+          "init": "Iniciando BFS en {node}.",
+          "dequeue": "Expandiendo {node}.",
+          "visit": "Visitando {node}.",
+          "expand": "Revisando vecinos de {node}.",
+          "enqueue": "Agregando {to} a la frontera.",
+          "found": "Meta alcanzada.",
+          "mark": "Marcando {to} como descubierto (padre = {from}).",
+          "setPath": "Reconstruyendo el camino.",
+          "noPath": "No se encontró un camino.",
+          "done": "Listo."
+        },
+        "details": {
+          "whenToUse": [
+            "Ideal para grillas sin pesos cuando necesitas el camino más corto."
+          ],
+          "pros": [
+            "Encuentra el camino más corto (sin pesos)",
+            "Simple y confiable"
+          ],
+          "cons": ["Puede explorar muchos nodos en áreas grandes"],
+          "complexity": {
+            "time": {
+              "best": "O(V+E)",
+              "average": "O(V+E)",
+              "worst": "O(V+E)"
+            },
+            "space": "O(V)",
+            "weighted": false,
+            "optimal": true
+          }
+        },
+        "pseudocode": {
+          "title": "Pseudocódigo",
+          "empty": "No hay pseudocódigo disponible",
+          "order": [
+            "initQueue",
+            "initParent",
+            "loop",
+            "dequeue",
+            "neighbors",
+            "checkSeen",
+            "setParent",
+            "enqueue",
+            "done"
+          ],
+          "lines": {
+            "initQueue": "cola ← [inicio]",
+            "initParent": "padre[inicio] ← null",
+            "loop": "mientras cola no vacía:",
+            "dequeue": "  v ← sacar_frente(cola)",
+            "neighbors": "  por cada vecino u de v:",
+            "checkSeen": "    si u no visto:",
+            "setParent": "      padre[u] ← v",
+            "enqueue": "      agregar(cola, u)",
+            "done": "si se llegó a la meta: reconstruir camino"
+          }
+        }
+      },
+      "dfs": {
+        "title": "Búsqueda en Profundidad (DFS)",
+        "summary": "Explora lo más profundo posible por cada rama usando una pila, sin garantizar el camino más corto en grafos no ponderados.",
+        "status": {
+          "init": "Iniciando DFS en {node}.",
+          "pop": "Explorando {node}.",
+          "visit": "Visitando {node}.",
+          "loop": "Mientras la pila no esté vacía…",
+          "expand": "Revisando vecinos de {node}.",
+          "push": "Agregando {to} a la frontera.",
+          "found": "Meta alcanzada.",
+          "mark": "Marcando {to} como descubierto (padre = {from}).",
+          "setPath": "Reconstruyendo el camino.",
+          "noPath": "No se encontró un camino.",
+          "done": "Listo."
+        },
+        "details": {
+          "whenToUse": [
+            "Útil cuando te sirve cualquier camino rápido y la memoria importa más que la optimalidad."
+          ],
+          "pros": [
+            "Suele usar menos memoria que BFS en áreas muy abiertas",
+            "Simple de implementar"
+          ],
+          "cons": [
+            "No garantiza el camino más corto",
+            "Puede profundizar en ramas poco útiles antes de encontrar la meta"
+          ],
+          "complexity": {
+            "time": {
+              "best": "O(V+E)",
+              "average": "O(V+E)",
+              "worst": "O(V+E)"
+            },
+            "space": "O(V)",
+            "weighted": false,
+            "optimal": false
+          }
+        },
+        "pseudocode": {
+          "title": "Pseudocódigo",
+          "empty": "No hay pseudocódigo disponible",
+          "order": [
+            "initDist",
+            "initPQ",
+            "initParent",
+            "loop",
+            "extract",
+            "neighbors",
+            "compute",
+            "check",
+            "relax",
+            "done"
+          ],
+          "lines": {
+            "initDist": "dist[inicio] ← 0",
+            "initPQ": "pq ← [(0, inicio)]",
+            "initParent": "padre[inicio] ← null",
+            "loop": "mientras pq no vacía:",
+            "extract": "  v ← extraer_mínimo(pq)",
+            "neighbors": "  por cada vecino u de v:",
+            "compute": "    nueva ← dist[v] + w(v,u)",
+            "check": "    si nueva < dist[u]:",
+            "relax": "      dist[u] ← nueva; padre[u] ← v; agregar pq",
+            "done": "si se extrajo la meta: reconstruir camino"
+          }
+        }
+      },
+      "dijkstra": {
+        "title": "Algoritmo de Dijkstra",
+        "summary": "Expande el nodo no visitado con menor costo acumulado, garantizando el camino de menor costo con pesos no negativos.",
+        "status": {
+          "init": "Iniciando Dijkstra en {node}.",
+          "extractMin": "Seleccionando el nodo más cercano de la frontera: {node}.",
+          "visit": "Finalizando {node}.",
+          "loop": "Mientras la cola de prioridad no esté vacía…",
+          "expand": "Relajando vecinos de {node}.",
+          "frontierAdd": "Agregando {to} a la frontera.",
+          "relax": "Actualizando el mejor costo a {to}.",
+          "found": "Meta alcanzada con el menor costo.",
+          "setPath": "Reconstruyendo el camino.",
+          "noPath": "No se encontró un camino.",
+          "done": "Listo."
+        },
+        "details": {
+          "whenToUse": [
+            "Ideal cuando los movimientos tienen costos distintos no negativos (grillas con pesos).",
+            "Úsalo en lugar de BFS cuando no todos los pasos cuestan lo mismo."
+          ],
+          "pros": [
+            "Encuentra el camino de menor costo (pesos no negativos)",
+            "Funciona en grillas ponderadas y no ponderadas"
+          ],
+          "cons": [
+            "Más lento que BFS en grillas sin pesos",
+            "Sin una cola de prioridad, puede ser costoso en grillas grandes"
+          ],
+          "complexity": {
+            "time": {
+              "best": "O((V+E) log V)",
+              "average": "O((V+E) log V)",
+              "worst": "O((V+E) log V)"
+            },
+            "space": "O(V)",
+            "weighted": true,
+            "optimal": true
+          }
+        },
+        "pseudocode": {
+          "title": "Pseudocódigo",
+          "empty": "No hay pseudocódigo disponible",
+          "order": [
+            "init1",
+            "init2",
+            "init3",
+            "loop",
+            "extract",
+            "neighbors",
+            "check",
+            "relax1",
+            "relax2",
+            "done"
+          ],
+          "lines": {
+            "init1": "dist[inicio] ← 0; pq ← [(0, inicio)]",
+            "init2": "padre[inicio] ← null",
+            "init3": "dist[meta] ← ∞",
+            "loop": "mientras pq no vacía:",
+            "extract": "  v ← extraer_mínimo(pq)",
+            "neighbors": "  por cada vecino u de v:",
+
+            "check": "    si dist[v] + w(v,u) < dist[u]:",
+            "relax1": "actualizar dist[u]",
+            "relax2": "    padre[u] ← v; agregar pq",
+            "done": "si se extrajo la meta: reconstruir camino"
+          }
+        }
+      },
+      "astar": {
+        "title": "Búsqueda A*",
+        "summary": "Combina Dijkstra con una heurística para priorizar nodos cercanos a la meta, encontrando un camino óptimo con una heurística admisible y pesos no negativos.",
+        "status": {
+          "init": "Iniciando A* en {node}.",
+          "loop": "Mientras el conjunto abierto no esté vacío…",
+          "extractMin": "Seleccionando el mejor nodo de la frontera: {node}.",
+          "visit": "Finalizando {node}.",
+          "expand": "Evaluando vecinos de {node}.",
+          "frontierAdd": "Agregando {to} a la frontera.",
+          "relax": "Actualizando la mejor ruta a {to}.",
+          "found": "Meta alcanzada con costo óptimo.",
+          "setPath": "Reconstruyendo el camino.",
+          "noPath": "No se encontró un camino.",
+          "done": "Listo."
+        },
+        "details": {
+          "whenToUse": [
+            "Ideal en grillas ponderadas cuando querés el camino óptimo más rápido que con Dijkstra (con una buena heurística)."
+          ],
+          "pros": [
+            "Óptimo con heurística admisible",
+            "Normalmente explora menos nodos que Dijkstra"
+          ],
+          "cons": [
+            "Requiere una heurística (si es mala, pierde ventajas)",
+            "Puede ser costoso en grillas grandes"
+          ],
+          "complexity": {
+            "time": {
+              "best": "O((V+E) log V)",
+              "average": "O((V+E) log V)",
+              "worst": "O((V+E) log V)"
+            },
+            "space": "O(V)",
+            "weighted": true,
+            "optimal": true
+          }
+        },
+        "pseudocode": {
+          "title": "Pseudocódigo",
+          "empty": "No hay pseudocódigo disponible",
+          "order": [
+            "initG",
+            "initF",
+            "initOpen",
+            "initParent",
+            "loop",
+            "extract",
+            "neighbors",
+            "check",
+            "relax",
+            "done"
+          ],
+          "lines": {
+            "initG": "g[inicio] ← 0",
+            "initF": "f[inicio] ← h(inicio)",
+            "initOpen": "abiertos ← [inicio]",
+            "initParent": "padre[inicio] ← null",
+            "loop": "mientras abiertos no vacío:",
+            "extract": "  v ← nodo en abiertos con menor f[v]",
+            "neighbors": "  por cada vecino u de v:",
+            "check": "    si g[v] + w(v,u) < g[u]:",
+            "relax": "      padre[u] ← v; actualizar g[u] y f[u]",
+            "done": "si se seleccionó la meta: reconstruir camino"
+          }
+        }
+      }
+    },
+    "canvas": {
+      "legend": {
+        "empty": "Vacío",
+        "wall": "Muro",
+        "start": "Inicio",
+        "goal": "Meta",
+        "visited": "Visitado",
+        "frontier": "Frontera",
+        "path": "Camino",
+        "current": "Actual"
+      }
+    },
+    "status": {
+      "waiting": "Esperando para iniciar…",
+      "processing": "Procesando…",
+      "done": "Listo.",
+      "visit": "Visitando {node}.",
+      "enqueue": "Agregando {node} a la frontera.",
+      "dequeue": "Quitando {node} de la frontera.",
+      "relax": "Relajando arista {from} → {to} (nueva dist: {dist}).",
+      "found": "Camino encontrado.",
+      "noPath": "No se encontró un camino."
+    }
+  }
+}

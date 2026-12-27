@@ -1,0 +1,205 @@
+{
+  "nav": {
+    "home": "Inicio",
+    "glossary": "Glosario",
+    "algorithms": "Algoritmos"
+  },
+
+  "landing": {
+    "headline": "Comprende los algoritmos viéndolos en ejecución.",
+    "subhead": "Explora animaciones paso a paso de algoritmos y estructuras de datos clásicas. Reduce la velocidad, inspecciona el estado y desarrolla una intuición duradera.",
+    "cta": {
+      "primary": "Abrir Visualizador",
+      "secondary": "Leer Documentación"
+    },
+    "badges": {
+      "step": "Paso a paso",
+      "visual": "Interactivo",
+      "practice": "Aprende más rápido"
+    },
+    "preview": {
+      "title": "Sesión en vivo",
+      "row1": { "label": "Algoritmo", "value": "Dijkstra" },
+      "row2": { "label": "Velocidad", "value": "0.75×" },
+      "row3": { "label": "Modo", "value": "Explicar" },
+      "tip": "Usa los controles para avanzar, reproducir y reiniciar en cualquier momento."
+    },
+    "features": {
+      "f1": {
+        "title": "Estados claros",
+        "desc": "Observa cómo la frontera, el conjunto de visitados y el nodo actual se actualizan en tiempo real."
+      },
+      "f2": {
+        "title": "Interfaz consistente",
+        "desc": "Los mismos controles y estilo en todos los algoritmos para que te concentres en aprender."
+      },
+      "f3": {
+        "title": "Diseñado para la intuición",
+        "desc": "Las animaciones enfatizan qué cambia en cada paso, sin distracciones innecesarias."
+      }
+    },
+    "bottom": {
+      "title": "¿Listo para explorar?",
+      "desc": "Elige un algoritmo y comienza a recorrerlo paso a paso.",
+      "cta": "Explorar algoritmos"
+    }
+  },
+
+  "algorithms": {
+    "title": "Visualizadores de Algoritmos",
+    "subtitle": "Explora animaciones interactivas paso a paso de algoritmos y estructuras de datos clásicas.",
+
+    "categories": {
+      "sorting": "Algoritmos de Ordenamiento",
+      "graph": "Algoritmos de Grafos",
+      "trees": "Árboles",
+      "pathfinding": "Algoritmos de Búsqueda de Caminos"
+    },
+
+    "open": "Abrir →",
+
+    "items": {
+      "bubble": {
+        "title": "Ordenamiento Burbuja",
+        "desc": "Intercambia repetidamente elementos adyacentes hasta que estén ordenados."
+      },
+      "selection": {
+        "title": "Ordenamiento por Selección",
+        "desc": "Selecciona el elemento más pequeño restante y colócalo en orden."
+      },
+      "insertion": {
+        "title": "Ordenamiento por Inserción",
+        "desc": "Construye un prefijo ordenado insertando cada elemento en su lugar."
+      },
+      "merge": {
+        "title": "Ordenamiento por Mezcla",
+        "desc": "Divide, ordena subarreglos y luego los fusiona."
+      },
+      "quick": {
+        "title": "Ordenamiento Rápido",
+        "desc": "Particiona alrededor de un pivote y luego ordena recursivamente."
+      },
+
+      "bfs": {
+        "title": "Búsqueda en Anchura",
+        "desc": "Recorre el grafo nivel por nivel usando una cola."
+      },
+      "dfs": {
+        "title": "Búsqueda en Profundidad",
+        "desc": "Recorre el grafo en profundidad usando una pila o recursión."
+      },
+      "dijkstra": {
+        "title": "Algoritmo de Dijkstra",
+        "desc": "Encuentra los caminos más cortos en grafos ponderados con pesos no negativos."
+      },
+      "astar": {
+        "title": "Búsqueda A*",
+        "desc": "Búsqueda del camino más corto guiada por heurística para rutas más rápidas."
+      },
+
+      "prim": {
+        "title": "Algoritmo de Prim",
+        "desc": "Construye un árbol generador mínimo agregando la arista más barata."
+      },
+      "kruskal": {
+        "title": "Algoritmo de Kruskal",
+        "desc": "Construye un árbol generador mínimo ordenando aristas y uniendo conjuntos."
+      },
+      "topologicalSort": {
+        "title": "Ordenamiento Topológico",
+        "desc": "Ordena los nodos en un DAG para que todas las aristas apunten hacia adelante."
+      }
+    }
+  },
+
+  "footer": {
+    "subtitle": "Visualizaciones interactivas que hacen los algoritmos intuitivos y atractivos.",
+    "credits": "Todos los derechos reservados.",
+    "social": {
+      "github": "GitHub",
+      "portfolio": "Portafolio",
+      "linkedin": "LinkedIn"
+    }
+  },
+
+  "category": {
+    "sorting": "Ordenamiento",
+    "pathfinding": "Búsqueda de caminos",
+    "graph": "Grafo"
+  },
+
+  "algo": {
+    "astar": "A*",
+    "bfs": "BFS",
+    "bubble": "Burbuja",
+    "dfs": "DFS",
+    "heap": "Montículo",
+    "dijkstra": "Dijkstra",
+    "insertion": "Inserción",
+    "kruskal": "Kruskal",
+    "merge": "Mezcla",
+    "prim": "Prim",
+    "quick": "Rápido",
+    "selection": "Selección",
+    "topologicalSort": "Ordenamiento Topológico"
+  },
+
+  "theme": {
+    "light": "claro",
+    "dark": "oscuro",
+    "toggle": "Cambiar tema"
+  },
+
+  "status": {
+    "status": "estado:",
+    "build": "versión:",
+    "stable": "estable",
+    "dev": "desarrollo"
+  },
+
+  "glossary": {
+    "headline": "Glosario",
+    "subhead": "Definiciones, modelos mentales y ejemplos rápidos de los conceptos que verás en el visualizador.",
+    "badges": {
+      "search": "buscable",
+      "examples": "ejemplos de código",
+      "links": "enlaces directos"
+    },
+    "preview": {
+      "title": "referencia rápida",
+      "row1": { "label": "términos", "value": "en crecimiento" },
+      "row2": { "label": "enfoque", "value": "claridad" },
+      "row3": { "label": "formato", "value": "práctico" },
+      "tip": "Usa la búsqueda + categorías. Comparte un enlace a un término con #hash."
+    },
+    "controls": {
+      "title": "búsqueda",
+      "searchPlaceholder": "Buscar términos, definiciones, palabras clave...",
+      "backToVisualizer": "Volver al visualizador"
+    },
+    "results": {
+      "one": "1 resultado",
+      "many": "{count} resultados"
+    },
+    "categories": {
+      "all": "Todos",
+      "complexity": "Complejidad",
+      "recursion": "Recursión",
+      "data-structures": "Estructuras de Datos",
+      "algorithms": "Algoritmos",
+      "math": "Matemática",
+      "paradigms": "Paradigmas"
+    },
+    "card": {
+      "expand": "expandir",
+      "collapse": "colapsar",
+      "copyLink": "copiar enlace",
+      "seeAlso": "ver también",
+      "openDocs": "Abrir en documentación"
+    },
+    "empty": {
+      "title": "Sin resultados.",
+      "tip": "Prueba con menos palabras clave o cambia de categoría."
+    }
+  }
+}
