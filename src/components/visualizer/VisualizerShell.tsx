@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { useTranslations } from "next-intl";
+import { useTranslator } from "@/i18n/translator-context";
+import type { Translator } from "@/i18n/translator";
 
 type VisualizerShellProps<
   TRun extends { activeLine?: string | null },
@@ -12,7 +13,7 @@ type VisualizerShellProps<
 > = {
   algorithmKey: string;
 
-  /** next-intl namespace, e.g. "sorting" | "pathfinding" | "graphs" */
+  /** Message namespace, e.g. "sorting" | "pathfinding" | "graphs" */
   tNamespace: string;
 
   /** Hook that powers this visualizer (sorting/pathfinding/graph). */
@@ -24,23 +25,23 @@ type VisualizerShellProps<
 
   /** Builds the status text */
   describeStatus: (
-    t: ReturnType<typeof useTranslations>,
+    t: Translator,
     algorithmKey: string,
     run: TRun,
   ) => string;
 
-  /** Left panel */
+  /** Left border border-border bg-surface */
   AlgorithmInfo: React.ComponentType<TInfoProps>;
   Pseudocode: React.ComponentType<TPseudoProps>;
 
-  /** Right panel */
+  /** Right border border-border bg-surface */
   Canvas: React.ComponentType<TCanvasProps>;
   Controls: React.ComponentType<TControlsProps>;
 
   /** Map hook return -> props for each child */
   getInfoProps: (ctx: {
     algorithmKey: string;
-    t: ReturnType<typeof useTranslations>;
+    t: Translator;
     state: ReturnType<
       VisualizerShellProps<
         TRun,
@@ -54,7 +55,7 @@ type VisualizerShellProps<
 
   getPseudocodeProps: (ctx: {
     algorithmKey: string;
-    t: ReturnType<typeof useTranslations>;
+    t: Translator;
     state: ReturnType<
       VisualizerShellProps<
         TRun,
@@ -68,7 +69,7 @@ type VisualizerShellProps<
 
   getCanvasProps: (ctx: {
     algorithmKey: string;
-    t: ReturnType<typeof useTranslations>;
+    t: Translator;
     state: ReturnType<
       VisualizerShellProps<
         TRun,
@@ -83,7 +84,7 @@ type VisualizerShellProps<
 
   getControlsProps: (ctx: {
     algorithmKey: string;
-    t: ReturnType<typeof useTranslations>;
+    t: Translator;
     state: ReturnType<
       VisualizerShellProps<
         TRun,
@@ -122,7 +123,7 @@ export function VisualizerShell<
   TCanvasProps,
   TControlsProps
 >) {
-  const t = useTranslations(tNamespace);
+  const t = useTranslator(tNamespace);
   const state = useRun({ algorithmKey });
 
   const statusText = describeStatus(t, algorithmKey, state.run);
@@ -144,7 +145,7 @@ export function VisualizerShell<
       </div>
 
       {/* Right column: canvas + controls (as before) */}
-      <div className="panel min-w-0 min-h-0 flex flex-col gap-2 overflow-auto p-3">
+      <div className="border border-border bg-surface min-w-0 min-h-0 flex flex-col gap-2 overflow-auto p-3">
         {" "}
         <Canvas {...canvasProps} />
         <div className="shrink-0">

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { cn } from "@/components/navbar/utils";
+import { cn } from "@/lib/cn";
 import { RotateCcw, StepForward, StepBack, Play, Pause } from "lucide-react";
 
 type IconType = React.ElementType;
@@ -46,7 +46,7 @@ export function PlaybackControls({
     "h-8 w-8 rounded-full",
     "border border-accent/30",
     "bg-surface hover:bg-accent/10",
-    "text-slate-700 dark:text-slate-200",
+    "text-foreground",
     "transition-all duration-200",
     "active:scale-95",
   );
@@ -56,10 +56,10 @@ export function PlaybackControls({
       "flex items-center justify-center",
       "h-10 w-10 rounded-full",
       "transition-all duration-200",
-      "shadow-md hover:scale-105 active:scale-95",
+      "hover:scale-105 active:scale-95",
       playing
-        ? "bg-red-500 text-white hover:bg-red-600"
-        : "bg-accent text-white hover:bg-accent/90",
+        ? "bg-danger text-surface hover:bg-danger/90"
+        : "bg-accent text-accent-foreground hover:bg-accent/90",
     );
 
   const renderSmall = (a: ControlAction) => {
@@ -82,7 +82,7 @@ export function PlaybackControls({
   return (
     <div
       className={cn(
-        "w-full rounded-xl  bg-surface p-2 shrink-0",
+        "w-full  bg-surface p-2 shrink-0",
         toolsRow ? "space-y-2" : false,
       )}
     >

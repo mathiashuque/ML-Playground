@@ -1,8 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { useTranslations } from "next-intl";
-import { cn } from "@/components/navbar/utils";
+import { useTranslator } from "@/i18n/translator-context";
+import { cn } from "@/lib/cn";
 import { Clock, HardDrive } from "lucide-react";
 
 type ChipTone = "neutral" | "good" | "bad";
@@ -51,11 +51,11 @@ type CapabilityChip = {
 
 function Metric({ label, value }: { label: string; value?: string }) {
   return (
-    <div className="rounded-lg border border-border/50 bg-panel-muted px-2.5 py-1.5">
-      <div className="text-[9px] font-mono uppercase tracking-wide text-slate-500 dark:text-slate-400">
+    <div className="border border-border/50 bg-background px-2.5 py-1.5">
+      <div className="text-[9px] font-mono uppercase tracking-wide text-muted-foreground">
         {label}
       </div>
-      <div className="font-mono text-xs text-slate-900 dark:text-slate-100">
+      <div className="font-mono text-xs text-foreground">
         {value ?? "—"}
       </div>
     </div>
@@ -77,9 +77,9 @@ function Chip({
 
   const tones = {
     neutral:
-      "bg-panel-muted text-slate-600 dark:text-slate-400 border-border/60",
-    good: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20",
-    bad: "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/20",
+      "bg-background text-muted-foreground border-border/60",
+    good: "bg-success/10 text-success border-success/30",
+    bad: "bg-danger/10 text-danger border-danger/30",
   } as const;
 
   return (
@@ -119,8 +119,8 @@ export function AlgorithmInfoCard({
   infoNamespace: string;
   capabilities?: CapabilityChip[];
 }) {
-  const t = useTranslations(algoNamespace);
-  const ti = useTranslations(infoNamespace);
+  const t = useTranslator(algoNamespace);
+  const ti = useTranslator(infoNamespace);
 
   const details = t.raw(`${algorithmKey}.details`) as DetailsBase;
   const c = details?.complexity;
@@ -129,7 +129,7 @@ export function AlgorithmInfoCard({
   const no = ti("no");
 
   return (
-    <div className={cn("panel p-3 space-y-3")}>
+    <div className={cn("border border-border bg-surface p-3 space-y-3")}>
       {/* Top row */}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -191,7 +191,7 @@ export function AlgorithmInfoCard({
           value={c?.time?.worst as string | undefined}
         />
 
-        <div className="rounded-lg border border-border/50 bg-panel-muted px-2.5 py-1.5 flex items-center justify-between">
+        <div className="border border-border/50 bg-background px-2.5 py-1.5 flex items-center justify-between">
           <div>
             <div className="text-[9px] font-mono uppercase tracking-wide text-muted-foreground">
               {ti("space")}
@@ -200,7 +200,7 @@ export function AlgorithmInfoCard({
               {(c?.space as string | undefined) ?? "—"}
             </div>
           </div>
-          <HardDrive className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
+          <HardDrive className="h-3.5 w-3.5 text-muted-foreground" />
         </div>
       </div>
       {/* Notes (single compact row) */}

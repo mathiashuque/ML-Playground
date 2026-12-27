@@ -1,11 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { useTranslations } from "next-intl";
-import { cn } from "@/components/navbar/utils";
+import { useTranslator } from "@/i18n/translator-context";
+import { cn } from "@/lib/cn";
 
 type PseudocodePanelProps = {
-  /** Full next-intl base path, e.g. `sorting.algorithms.${algorithmKey}` */
+  /** Full message path, e.g. `sorting.algorithms.${algorithmKey}` */
   basePath: string;
 
   /** Runtime active line/step; can be "init" or "algo.init" etc */
@@ -27,7 +27,7 @@ function defaultStripPrefix(line?: string) {
 }
 
 function toMessageKey(lineId: string) {
-  // next-intl keys can't contain "."
+  // Message keys can't contain "."
   return lineId.replaceAll(".", "_");
 }
 
@@ -37,7 +37,7 @@ export function PseudocodePanel({
   mapStepToLineId,
   stripPrefix = defaultStripPrefix,
 }: PseudocodePanelProps) {
-  const t = useTranslations(basePath);
+  const t = useTranslator(basePath);
 
   let order: string[] | undefined;
   try {
@@ -62,21 +62,23 @@ export function PseudocodePanel({
       : [{ id: "none", text: t("pseudocode.empty") }];
 
   return (
-    <div className={cn("panel p-4 flex flex-col w-full h-full")}>
-      <div className="text-lg font-mono text-slate-900 dark:text-slate-100">
+    <div className={cn("border border-border bg-surface p-4 flex flex-col w-full h-full")}>
+      <div className="text-lg font-mono text-foreground">
         {t("pseudocode.title")}
       </div>
 
-      <div className="mt-3 rounded-xl border border-border/50 bg-panel-muted p-3">
+      <div className="mt-3 border border-border/50 bg-background p-3">
         <div className="overflow-x-auto max-w-full">
-          <pre className="text-sm font-mono text-slate-800 dark:text-slate-200 leading-6">
+          <pre className="text-sm font-mono text-foreground leading-6">
             {lines.map((line) => {
               const active = line.id === activeId;
               return (
                 <div
                   key={line.id}
+                  data-testid="pseudocode-line"
+                  aria-current={active ? "step" : undefined}
                   className={cn(
-                    "whitespace-pre rounded-md px-2 min-w-max",
+                    "whitespace-pre px-2 min-w-max",
                     active && "bg-accent/15 border-l-2 border-accent"
                   )}
                 >
