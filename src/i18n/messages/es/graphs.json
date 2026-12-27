@@ -1,0 +1,259 @@
+{
+  "graph": {
+    "controls": {
+      "nodeCount": "Nodos",
+      "speed": "Velocidad"
+    },
+    "canvas": {
+      "legend": {
+        "idle": "Inactivo",
+        "visited": "Visitado",
+        "frontier": "Frontera",
+        "path": "MST / Ruta",
+        "current": "Actual"
+      }
+    }
+  },
+
+  "graphs": {
+    "controls": {
+      "nodeCount": "Nodos",
+      "speed": "Velocidad",
+      "generate": "Generar",
+      "reset": "Reiniciar",
+      "step": "Paso",
+      "play": "Reproducir",
+      "pause": "Pausar"
+    },
+
+    "info": {
+      "complexity": "Complejidad",
+      "timeBest": "Mejor",
+      "timeAvg": "Promedio",
+      "timeWorst": "Peor",
+      "space": "Espacio",
+      "whenToUse": "Cuándo usarlo",
+      "pros": "Pros",
+      "cons": "Contras",
+      "references": "Referencias",
+      "more": "Más detalles",
+      "yes": "Sí",
+      "no": "No",
+      "optimal": "Óptimo",
+      "weighted": "Ponderado",
+      "directed": "Dirigido",
+      "negativeWeights": "Pesos negativos"
+    },
+
+    "status": {
+      "waiting": "Esperando para empezar…",
+      "processing": "Procesando…",
+      "done": "Hecho."
+    },
+
+    "pseudocode": {
+      "title": "Pseudocódigo",
+      "empty": "No hay pseudocódigo disponible"
+    },
+
+    "algorithms": {
+      "prim": {
+        "title": "Algoritmo de Prim",
+        "summary": "Construye un árbol de expansión mínima añadiendo repetidamente la arista más barata desde el árbol en crecimiento hacia un nodo nuevo.",
+        "status": {
+          "init": "Elige un nodo inicial.",
+          "loop": "Mientras el MST no contenga todos los nodos…",
+          "pickMin": "Elige la arista de cruce de menor peso.",
+          "add": "Añade el nuevo nodo al MST.",
+          "relax": "Actualiza las aristas candidatas que cruzan del MST → fuera.",
+          "done": "MST completo.",
+          "frontierInit": "Añadiendo {to} a la frontera (adyacente a {from}).",
+          "searchMin": "Buscando la arista más barata que sale del árbol actual…",
+          "considerEdge": "Considerando la arista {u} → {v} (w = {w}).",
+          "newBest": "Nueva mejor arista: {u} → {v} (w = {w}).",
+          "pickEdge": "Seleccionando la arista {u} → {v} (w = {w}).",
+          "addNode": "Añadiendo el nodo {current} al MST.",
+          "frontierAdd": "Añadiendo {to} a la frontera (adyacente a {from}).",
+          "clearSelection": "Continuando con la siguiente selección…",
+          "disconnected": "El grafo está desconectado — el MST no puede incluir todos los nodos."
+        },
+        "details": {
+          "whenToUse": [
+            "Cuando necesitas un árbol de expansión mínima de un grafo conectado, ponderado, no dirigido.",
+            "Buena alternativa a Kruskal cuando quieres crecer desde un nodo inicial."
+          ],
+          "pros": [
+            "Conceptualmente simple (hacer crecer un árbol)",
+            "Eficiente con una implementación usando cola de prioridad"
+          ],
+          "cons": [
+            "Requiere conectividad para un MST completo",
+            "Necesita pesos no negativos (suposición típica en MST)"
+          ],
+          "complexity": {
+            "time": {
+              "best": "O(E log V)",
+              "average": "O(E log V)",
+              "worst": "O(E log V)"
+            },
+            "space": "O(V + E)",
+            "weighted": true,
+            "directed": false,
+            "negativeWeights": true,
+            "optimal": true
+          },
+          "references": [
+            {
+              "label": "Wikipedia: Algoritmo de Prim",
+              "url": "https://en.wikipedia.org/wiki/Prim%27s_algorithm"
+            },
+            {
+              "label": "CP-Algorithms: Árbol de expansión mínima",
+              "url": "https://cp-algorithms.com/graph/mst_prim.html"
+            }
+          ]
+        },
+        "pseudocode": {
+          "title": "Pseudocódigo",
+          "empty": "No hay pseudocódigo disponible",
+          "order": ["init", "loop", "pickMin", "add", "relax", "done"],
+          "lines": {
+            "init": "elige un nodo inicial s; MST = {s}",
+            "loop": "mientras MST no contenga todos los nodos:",
+            "pickMin": "  elige la arista (u,v) de menor peso con u en MST y v fuera de MST",
+            "add": "  añade v a MST",
+            "relax": "  actualiza las aristas candidatas que cruzan del MST → fuera",
+            "done": "devuelve MST"
+          }
+        }
+      },
+
+      "kruskal": {
+        "title": "Algoritmo de Kruskal",
+        "summary": "Construye un árbol de expansión mínima ordenando las aristas por peso y añadiendo cada arista que no cree un ciclo.",
+        "status": {
+          "init": "Inicializa cada nodo como su propio componente (DSU).",
+          "sort": "Ordena todas las aristas por peso creciente.",
+          "loop": "Procesa las aristas en orden…",
+          "consider": "Considerando la arista {from} → {to} (w = {weight}).",
+          "add": "Añade la arista {from} → {to} al MST (sin ciclo).",
+          "skip": "Omitir la arista {from} → {to} (formaría un ciclo).",
+          "done": "MST completo."
+        },
+        "details": {
+          "whenToUse": [
+            "Cuando necesitas un árbol de expansión mínima de un grafo conectado, ponderado, no dirigido.",
+            "A menudo es una gran opción cuando ordenar las aristas es sencillo."
+          ],
+          "pros": [
+            "Muy limpio con DSU (Union-Find)",
+            "Funciona bien para grafos dispersos"
+          ],
+          "cons": [
+            "Requiere ordenar todas las aristas",
+            "Requiere conectividad para un MST completo"
+          ],
+          "complexity": {
+            "time": {
+              "best": "O(E log E)",
+              "average": "O(E log E)",
+              "worst": "O(E log E)"
+            },
+            "space": "O(V)",
+            "weighted": true,
+            "directed": false,
+            "negativeWeights": true,
+            "optimal": true
+          },
+          "references": [
+            {
+              "label": "Wikipedia: Algoritmo de Kruskal",
+              "url": "https://en.wikipedia.org/wiki/Kruskal%27s_algorithm"
+            },
+            {
+              "label": "CP-Algorithms: Árbol de expansión mínima",
+              "url": "https://cp-algorithms.com/graph/mst_kruskal.html"
+            }
+          ]
+        },
+        "pseudocode": {
+          "title": "Pseudocódigo",
+          "empty": "No hay pseudocódigo disponible",
+          "order": ["init", "sort", "loop", "consider", "add", "done"],
+          "lines": {
+            "init": "make-set(v) para cada v; MST = ∅",
+            "sort": "ordenar las aristas por peso no decreciente",
+            "loop": "para cada arista (u,v) en orden:",
+            "consider": "  si find(u) ≠ find(v):",
+            "add": "    union(u,v); añadir (u,v) al MST",
+            "done": "devolver MST"
+          }
+        }
+      },
+
+      "topological-sort": {
+        "title": "Ordenamiento topológico",
+        "summary": "Ordena los nodos de un grafo acíclico dirigido (DAG) de modo que cada arista u → v vaya de antes hacia después en el orden.",
+        "status": {
+          "init": "Calcula el indegree de cada nodo (aristas entrantes).",
+          "enqueue": "El nodo {to} tiene indegree 0 — añadir a la cola.",
+          "loop": "Mientras la cola no esté vacía…",
+          "pick": "Sacar {current} de la cola y añadirlo al orden.",
+          "processEdge": "Procesar la arista saliente {from} → {to}.",
+          "decrement": "Disminuir el indegree de {to}. Si llega a 0, encolarlo.",
+          "cycle": "Ciclo detectado — no existe un orden topológico.",
+          "done": "Orden topológico completo."
+        },
+        "details": {
+          "whenToUse": [
+            "Cuando necesitas planificar tareas con prerrequisitos (DAG).",
+            "Para resolver dependencias (sistemas de build, gestores de paquetes)."
+          ],
+          "pros": [
+            "Tiempo lineal: O(V + E)",
+            "Simple y fiable para DAGs"
+          ],
+          "cons": [
+            "No funciona si el grafo contiene un ciclo",
+            "Definido para grafos dirigidos"
+          ],
+          "complexity": {
+            "time": {
+              "best": "O(V + E)",
+              "average": "O(V + E)",
+              "worst": "O(V + E)"
+            },
+            "space": "O(V + E)",
+            "weighted": false,
+            "directed": true,
+            "negativeWeights": false,
+            "optimal": true
+          },
+          "references": [
+            {
+              "label": "Wikipedia: Ordenamiento topológico",
+              "url": "https://en.wikipedia.org/wiki/Topological_sorting"
+            },
+            {
+              "label": "CP-Algorithms: Ordenamiento topológico",
+              "url": "https://cp-algorithms.com/graph/topological-sort.html"
+            }
+          ]
+        },
+        "pseudocode": {
+          "title": "Pseudocódigo",
+          "empty": "No hay pseudocódigo disponible",
+          "order": ["init", "enqueue", "loop", "pick", "processEdge", "done"],
+          "lines": {
+            "init": "calcular indegree[v] para todo v",
+            "enqueue": "encolar todo v con indegree[v] = 0",
+            "loop": "mientras la cola no esté vacía:",
+            "pick": "  u = desencolar(); emitir u",
+            "processEdge": "  para cada arista u → v: indegree[v]--; si indegree[v]=0 encolar v",
+            "done": "si la salida tiene V nodos, devolverla; si no, ciclo"
+          }
+        }
+      }
+    }
+  }
+}

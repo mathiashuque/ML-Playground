@@ -1,29 +1,34 @@
-# ML Playground
+# Algorithms Playground
 
-An interactive, from-scratch machine learning playground built with Next.js
-and TypeScript. Six classic algorithms — linear regression, KNN, decision
-trees, logistic regression, K-Means, and TF-IDF — implemented as pure
-functions and paired with step-by-step visualizations, not black-box calls
-to a library.
+A bilingual, interactive lab for understanding algorithms by running them.
+Nineteen demos cover sorting, pathfinding, graphs and machine learning, each
+implemented from scratch and shown step by step instead of calling a library.
 
-**[Live demo →](https://ml-playground.mathiashuque.dev/)**
+**[Live demo →](https://algorithms-playground.mathiashuque.dev/)**
+
+## Demos
+
+| Sorting | Pathfinding | Graphs | Machine learning |
+| --- | --- | --- | --- |
+| Bubble sort | Breadth-first search | Prim | Linear regression |
+| Selection sort | Depth-first search | Kruskal | KNN |
+| Insertion sort | Dijkstra | Topological sort | Decision tree |
+| Merge sort | A* | | Logistic regression |
+| Quick sort | | | K-Means |
+| Heap sort | | | TF-IDF similarity |
 
 ## Highlights
 
-- **Algorithms implemented from first principles** — OLS and gradient
-  descent for regression, CART for decision trees, Lloyd's algorithm
-  (with k-means++) for K-Means, a full TF-IDF + cosine similarity pipeline,
-  no scikit-learn or ml.js under the hood.
-- **Reproducible by URL** — every dataset, hyperparameter, and interaction
-  state is encoded in the query string, so any view can be shared or
-  bookmarked exactly as seen.
-- **Step-by-step visualizations** — SVG-based charts that expose
-  intermediate algorithm state (e.g. K-Means assignment vs. update phases,
-  decision boundaries, loss curves) instead of just a final result.
-- **Bilingual (ES/EN)** — full app localization via the Next.js App Router.
-- **Tested** — unit tests for every algorithm and interaction tests for the
-  UI (Vitest + Testing Library), plus end-to-end and visual regression
-  coverage (Playwright).
+- **Step-by-step playback:** sorting, pathfinding and graph demos can be
+  played, paused and stepped both ways, with a status line for every step and
+  highlighted pseudocode.
+- **Machine learning from first principles:** OLS and gradient descent, CART,
+  Lloyd's algorithm with k-means++, and a full TF-IDF pipeline.
+- **Shareable state:** machine learning demos keep their dataset and settings
+  in the URL, so a view can be bookmarked exactly as seen.
+- **Spanish and English**, light and dark themes, and one shared glossary.
+- **Tested:** unit tests for every algorithm, interaction tests for the UI,
+  and end-to-end and visual regression tests.
 
 ## Stack
 
@@ -44,24 +49,35 @@ npm run dev
 | `npm run dev` | Start the dev server |
 | `npm run build` | Production build |
 | `npm run lint` | ESLint |
-| `npm run typecheck` | `tsc --noEmit` |
-| `npm test` | Run unit/interaction tests |
-| `npm run test:e2e` | Run the Playwright E2E suite against a production build |
+| `npm run typecheck` | Generate route types, then `tsc --noEmit` |
+| `npm test` | Unit and interaction tests |
+| `npm run test:e2e` | Playwright suite against a production build |
+| `npm run budget:bundle` | Compare bundle sizes with the saved baseline |
 
 ## Project structure
 
 ```text
 src/
-  app/[lang]/          # Localized routes: catalog, demo pages, fundamentals, glossary
-  components/demos/    # One self-contained folder per demo (algorithm UI)
-  lib/ml/              # Pure algorithm implementations (no framework deps)
-  lib/params/          # URL state schemas per demo
-  lib/viz/             # Chart scales, ticks, and SVG utilities
-  i18n/                # Locale dictionaries and routing
+  app/[lang]/             # Localized routes: home, catalog, demos, fundamentals, glossary
+  components/demos/       # Machine learning demos, one folder each
+  components/visualizer/  # Sorting, pathfinding and graph screens
+  data/                   # Catalog and glossary
+  lib/{sorting,pathfinding,graph}/  # Step-by-step algorithms, no UI imports
+  lib/ml/                 # Machine learning algorithms, no UI imports
+  lib/hooks/              # Playback state
+  i18n/                   # Dictionaries and visualizer messages
 ```
+
+To add a step-by-step algorithm, add its generator under `src/lib/<family>/algorithms/`,
+its text to `src/i18n/messages/{es,en}/<family>.json`, its catalog entry to
+`src/data/demos.ts`, and one line to `src/components/demos/registry.tsx`.
+
+## History
+
+This project joins two earlier ones, ML Playground and Algorithm Visualizer.
+Old links redirect here, and both git histories are preserved in this repository.
 
 ## License
 
-This project is source-available for portfolio review purposes. See
-[LICENSE](./LICENSE) — non-commercial viewing only, no redistribution or
-modification without permission.
+Source-available for review and learning. See [LICENSE](./LICENSE):
+redistribution and commercial use need permission.

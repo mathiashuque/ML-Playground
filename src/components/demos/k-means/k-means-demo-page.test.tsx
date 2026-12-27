@@ -7,6 +7,7 @@ const demo: Demo = {
   slug: "k-means",
   name: "K-Means",
   shortDescription: "Ejecuta iteración a iteración un algoritmo de clustering y observa cómo se mueven los centroides.",
+  area: "machine-learning",
   category: "clustering",
   difficulty: "intermedio",
   learningType: "no-supervisado",

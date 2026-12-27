@@ -6,7 +6,8 @@ on:
     branches:
       - main
       - develop
- 
+  schedule:
+    - cron: "0 9 * * 1"
 
 concurrency:
   group: ci-${{ github.ref }}

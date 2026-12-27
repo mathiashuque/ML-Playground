@@ -1,0 +1,254 @@
+{
+  "graph": {
+    "controls": {
+      "nodeCount": "Nodes",
+      "speed": "Speed"
+    },
+    "canvas": {
+      "legend": {
+        "idle": "Idle",
+        "visited": "Visited",
+        "frontier": "Frontier",
+        "path": "MST / Path",
+        "current": "Current"
+      }
+    }
+  },
+
+  "graphs": {
+    "controls": {
+      "nodeCount": "Nodes",
+      "speed": "Speed",
+      "generate": "Generate",
+      "reset": "Reset",
+      "step": "Step",
+      "play": "Play",
+      "pause": "Pause"
+    },
+
+    "info": {
+      "complexity": "Complexity",
+      "timeBest": "Best",
+      "timeAvg": "Average",
+      "timeWorst": "Worst",
+      "space": "Space",
+      "whenToUse": "When to use",
+      "pros": "Pros",
+      "cons": "Cons",
+      "references": "References",
+      "more": "More details",
+      "yes": "Yes",
+      "no": "No",
+      "optimal": "Optimal",
+      "weighted": "Weighted",
+      "directed": "Directed",
+      "negativeWeights": "Negative weights"
+    },
+
+    "status": {
+      "waiting": "Waiting to start…",
+      "processing": "Processing…",
+      "done": "Done."
+    },
+
+    "pseudocode": {
+      "title": "Pseudocode",
+      "empty": "No pseudocode available"
+    },
+
+    "algorithms": {
+      "prim": {
+        "title": "Prim's Algorithm",
+        "summary": "Builds a minimum spanning tree by repeatedly adding the cheapest edge from the growing tree to a new node.",
+        "status": {
+          "init": "Choose a start node.",
+          "loop": "While MST does not contain all nodes…",
+          "pickMin": "Pick the minimum-weight crossing edge.",
+          "add": "Add the new node to the MST.",
+          "relax": "Update candidate edges crossing MST → outside.",
+          "done": "MST complete.",
+          "frontierInit": "Adding {to} to the frontier (adjacent to {from}).",
+          "searchMin": "Searching for the cheapest edge leaving the current tree…",
+          "considerEdge": "Considering edge {u} → {v} (w = {w}).",
+          "newBest": "New best edge: {u} → {v} (w = {w}).",
+          "pickEdge": "Selecting edge {u} → {v} (w = {w}).",
+          "addNode": "Adding node {current} to the MST.",
+          "frontierAdd": "Adding {to} to the frontier (adjacent to {from}).",
+          "clearSelection": "Continuing to the next selection…",
+          "disconnected": "Graph is disconnected — MST cannot include all nodes."
+        },
+        "details": {
+          "whenToUse": [
+            "When you need a minimum spanning tree of a connected, weighted, undirected graph.",
+            "Good alternative to Kruskal when you want to grow from a start node."
+          ],
+          "pros": [
+            "Simple conceptually (grow a tree)",
+            "Efficient with a priority queue implementation"
+          ],
+          "cons": [
+            "Requires connectedness for a full MST",
+            "Needs non-negative weights (typical MST assumption)"
+          ],
+          "complexity": {
+            "time": {
+              "best": "O(E log V)",
+              "average": "O(E log V)",
+              "worst": "O(E log V)"
+            },
+            "space": "O(V + E)",
+            "weighted": true,
+            "directed": false,
+            "negativeWeights": true,
+            "optimal": true
+          },
+          "references": [
+            {
+              "label": "Wikipedia: Prim's algorithm",
+              "url": "https://en.wikipedia.org/wiki/Prim%27s_algorithm"
+            },
+            {
+              "label": "CP-Algorithms: Minimum spanning tree",
+              "url": "https://cp-algorithms.com/graph/mst_prim.html"
+            }
+          ]
+        },
+        "pseudocode": {
+          "title": "Pseudocode",
+          "empty": "No pseudocode available",
+          "order": ["init", "loop", "pickMin", "add", "relax", "done"],
+          "lines": {
+            "init": "choose start node s; MST = {s}",
+            "loop": "while MST does not contain all nodes:",
+            "pickMin": "  pick minimum-weight edge (u,v) with u in MST and v not in MST",
+            "add": "  add v to MST",
+            "relax": "  update candidate edges crossing MST → outside",
+            "done": "return MST"
+          }
+        }
+      },
+      "kruskal": {
+        "title": "Kruskal's Algorithm",
+        "summary": "Builds a minimum spanning tree by sorting edges by weight and adding each edge that does not create a cycle.",
+        "status": {
+          "init": "Initialize each node as its own component (DSU).",
+          "sort": "Sort all edges by increasing weight.",
+          "loop": "Process edges in sorted order…",
+          "consider": "Considering edge {from} → {to} (w = {weight}).",
+          "add": "Add edge {from} → {to} to the MST (no cycle).",
+          "skip": "Skip edge {from} → {to} (would form a cycle).",
+          "done": "MST complete."
+        },
+        "details": {
+          "whenToUse": [
+            "When you need a minimum spanning tree of a connected, weighted, undirected graph.",
+            "Often a great choice when sorting edges is straightforward."
+          ],
+          "pros": [
+            "Very clean with DSU (Union-Find)",
+            "Works well for sparse graphs"
+          ],
+          "cons": [
+            "Requires sorting all edges",
+            "Requires connectedness for a full MST"
+          ],
+          "complexity": {
+            "time": {
+              "best": "O(E log E)",
+              "average": "O(E log E)",
+              "worst": "O(E log E)"
+            },
+            "space": "O(V)",
+            "weighted": true,
+            "directed": false,
+            "negativeWeights": true,
+            "optimal": true
+          },
+          "references": [
+            {
+              "label": "Wikipedia: Kruskal's algorithm",
+              "url": "https://en.wikipedia.org/wiki/Kruskal%27s_algorithm"
+            },
+            {
+              "label": "CP-Algorithms: Minimum spanning tree",
+              "url": "https://cp-algorithms.com/graph/mst_kruskal.html"
+            }
+          ]
+        },
+        "pseudocode": {
+          "title": "Pseudocode",
+          "empty": "No pseudocode available",
+          "order": ["init", "sort", "loop", "consider", "add", "done"],
+          "lines": {
+            "init": "make-set(v) for each v; MST = ∅",
+            "sort": "sort edges by nondecreasing weight",
+            "loop": "for each edge (u,v) in sorted order:",
+            "consider": "  if find(u) ≠ find(v):",
+            "add": "    union(u,v); add (u,v) to MST",
+            "done": "return MST"
+          }
+        }
+      },
+      "topological-sort": {
+        "title": "Topological Sort",
+        "summary": "Orders the nodes of a directed acyclic graph (DAG) so every edge u → v goes from earlier to later in the order.",
+        "status": {
+          "init": "Compute indegree of each node (incoming edges).",
+          "enqueue": "Node {to} has indegree 0 — add to queue.",
+          "loop": "While queue is not empty…",
+          "pick": "Remove {current} from queue and append to the order.",
+          "processEdge": "Process outgoing edge {from} → {to}.",
+          "decrement": "Decrease indegree of {to}. If it becomes 0, enqueue it.",
+          "cycle": "Cycle detected — topological order does not exist.",
+          "done": "Topological order complete."
+        },
+        "details": {
+          "whenToUse": [
+            "When you need to schedule tasks with prerequisites (DAG).",
+            "For dependency resolution (build systems, package managers)."
+          ],
+          "pros": ["Linear time: O(V + E)", "Simple and reliable for DAGs"],
+          "cons": [
+            "Does not work if the graph contains a cycle",
+            "Defined for directed graphs"
+          ],
+          "complexity": {
+            "time": {
+              "best": "O(V + E)",
+              "average": "O(V + E)",
+              "worst": "O(V + E)"
+            },
+            "space": "O(V + E)",
+            "weighted": false,
+            "directed": true,
+            "negativeWeights": false,
+            "optimal": true
+          },
+          "references": [
+            {
+              "label": "Wikipedia: Topological sorting",
+              "url": "https://en.wikipedia.org/wiki/Topological_sorting"
+            },
+            {
+              "label": "CP-Algorithms: Topological sort",
+              "url": "https://cp-algorithms.com/graph/topological-sort.html"
+            }
+          ]
+        },
+        "pseudocode": {
+          "title": "Pseudocode",
+          "empty": "No pseudocode available",
+          "order": ["init", "enqueue", "loop", "pick", "processEdge", "done"],
+          "lines": {
+            "init": "compute indegree[v] for all v",
+            "enqueue": "enqueue all v with indegree[v] = 0",
+            "loop": "while queue not empty:",
+            "pick": "  u = dequeue(); output u",
+            "processEdge": "  for each edge u → v: indegree[v]--; if indegree[v]=0 enqueue v",
+            "done": "if output has V nodes, return it; else cycle"
+          }
+        }
+      }
+    }
+  }
+}

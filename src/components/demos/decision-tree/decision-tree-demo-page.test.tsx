@@ -7,6 +7,7 @@ const demo: Demo = {
   slug: "arbol-decision",
   name: "Árbol de decisión",
   shortDescription: "Visualiza cómo se divide el espacio de datos y cómo crece el árbol en paralelo.",
+  area: "machine-learning",
   category: "clasificacion",
   difficulty: "intermedio",
   learningType: "supervisado",

@@ -7,6 +7,7 @@ const demo: Demo = {
   slug: "regresion-lineal",
   name: "Regresión lineal",
   shortDescription: "Ajusta una línea a un conjunto de puntos.",
+  area: "machine-learning",
   category: "regresion",
   difficulty: "principiante",
   learningType: "supervisado",

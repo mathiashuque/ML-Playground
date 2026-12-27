@@ -2,13 +2,30 @@ import { getDemos } from "./demos";
 import { getFundamentals } from "./fundamentals";
 import type { Demo } from "@/types/demo";
 import type { Locale } from "@/i18n/config";
+import algorithmTermsEn from "@/i18n/messages/en/glossary-terms.json";
+import algorithmTermsEs from "@/i18n/messages/es/glossary-terms.json";
 
 export interface GlossaryEntry {
   term: string;
   slug: string;
   definition: string;
   demoSlugs: string[];
+  bullets?: string[];
+  example?: { title: string; code: string };
+  seeAlso?: { label: string; href: string }[];
 }
+
+interface AlgorithmTerm extends Pick<GlossaryEntry, "term" | "bullets" | "example" | "seeAlso"> {
+  /** Anchor shared by both languages. */
+  id: string;
+  short: string;
+  definition: string;
+}
+
+const ALGORITHM_TERMS: Record<Locale, AlgorithmTerm[]> = {
+  es: algorithmTermsEs.terms,
+  en: algorithmTermsEn.terms,
+};
 
 /**
  * Anchor id for a glossary term. Lowercases, strips accents and collapses
@@ -23,6 +40,11 @@ export function glossarySlug(term: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
+}
+
+/** Anchor id of a term on the glossary page: its shared id if it has one, else its slug. */
+export function glossaryAnchor(term: string, locale: Locale): string {
+  return ALGORITHM_TERMS[locale].find((entry) => entry.term === term)?.id ?? glossarySlug(term);
 }
 
 const DEFINITIONS: Record<Locale, Record<string, string>> = {
@@ -133,20 +155,30 @@ export function demosForTerm(term: string, locale: Locale): Demo[] {
 }
 
 export function getGlossary(locale: Locale): GlossaryEntry[] {
+  const algorithmTerms = new Map(ALGORITHM_TERMS[locale].map((entry) => [entry.term, entry]));
   const uniqueTerms = Array.from(
-    new Set(glossarySources(locale).flatMap((source) => source.relatedConcepts)),
+    new Set([
+      ...glossarySources(locale).flatMap((source) => source.relatedConcepts),
+      ...algorithmTerms.keys(),
+    ]),
   ).sort((a, b) => a.localeCompare(b, locale));
 
   return uniqueTerms.map((term) => {
-    const definition = DEFINITIONS[locale][term];
+    const algorithmTerm = algorithmTerms.get(term);
+    const definition = algorithmTerm
+      ? `${algorithmTerm.short} ${algorithmTerm.definition}`
+      : DEFINITIONS[locale][term];
     if (!definition) {
       throw new Error(`Missing glossary definition for term: "${term}" (${locale})`);
     }
     return {
       term,
-      slug: glossarySlug(term),
+      slug: glossaryAnchor(term, locale),
       definition,
       demoSlugs: demosForTerm(term, locale).map((demo) => demo.slug),
+      bullets: algorithmTerm?.bullets,
+      example: algorithmTerm?.example,
+      seeAlso: algorithmTerm?.seeAlso,
     };
   });
 }

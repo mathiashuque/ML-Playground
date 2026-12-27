@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Demo } from "@/types/demo";
 import {
-  ALL_CATEGORIES,
+  ALL_AREAS,
   ALL_DIFFICULTIES,
   defaultDemoFilters,
   filterDemos,
@@ -13,6 +13,7 @@ const demos: Demo[] = [
     slug: "a",
     name: "A",
     shortDescription: "",
+    area: "machine-learning",
     category: "regresion",
     difficulty: "principiante",
     learningType: "supervisado",
@@ -24,6 +25,7 @@ const demos: Demo[] = [
     slug: "b",
     name: "B",
     shortDescription: "",
+    area: "machine-learning",
     category: "clustering",
     difficulty: "intermedio",
     learningType: "no-supervisado",
@@ -35,6 +37,7 @@ const demos: Demo[] = [
     slug: "c",
     name: "C",
     shortDescription: "",
+    area: "machine-learning",
     category: "regresion",
     difficulty: "intermedio",
     learningType: "supervisado",
@@ -44,43 +47,45 @@ const demos: Demo[] = [
   },
 ];
 
+const sortingDemo: Demo = {
+  slug: "d",
+  name: "D",
+  shortDescription: "",
+  area: "sorting",
+  difficulty: "intermedio",
+  status: "disponible",
+  relatedConcepts: [],
+  featured: false,
+};
+const allDemos = [...demos, sortingDemo];
+
 describe("filterDemos", () => {
   it("returns every demo when no filter is applied", () => {
-    expect(filterDemos(demos, defaultDemoFilters)).toHaveLength(3);
+    expect(filterDemos(allDemos, defaultDemoFilters)).toHaveLength(4);
   });
 
-  it("filters by category only", () => {
-    const result = filterDemos(demos, {
-      category: "regresion",
-      difficulty: ALL_DIFFICULTIES,
-    });
+  it("filters by area only", () => {
+    const slugsIn = (area: Demo["area"]) =>
+      filterDemos(allDemos, { area, difficulty: ALL_DIFFICULTIES }).map((demo) => demo.slug);
 
-    expect(result.map((demo) => demo.slug)).toEqual(["a", "c"]);
+    expect(slugsIn("machine-learning")).toEqual(["a", "b", "c"]);
+    expect(slugsIn("sorting")).toEqual(["d"]);
   });
 
   it("filters by difficulty only", () => {
-    const result = filterDemos(demos, {
-      category: ALL_CATEGORIES,
-      difficulty: "intermedio",
-    });
+    const result = filterDemos(allDemos, { area: ALL_AREAS, difficulty: "intermedio" });
+
+    expect(result.map((demo) => demo.slug)).toEqual(["b", "c", "d"]);
+  });
+
+  it("combines area and difficulty filters", () => {
+    const result = filterDemos(allDemos, { area: "machine-learning", difficulty: "intermedio" });
 
     expect(result.map((demo) => demo.slug)).toEqual(["b", "c"]);
   });
 
-  it("combines category and difficulty filters", () => {
-    const result = filterDemos(demos, {
-      category: "regresion",
-      difficulty: "intermedio",
-    });
-
-    expect(result.map((demo) => demo.slug)).toEqual(["c"]);
-  });
-
   it("returns an empty array when nothing matches", () => {
-    const result = filterDemos(demos, {
-      category: "nlp",
-      difficulty: ALL_DIFFICULTIES,
-    });
+    const result = filterDemos(allDemos, { area: "graphs", difficulty: ALL_DIFFICULTIES });
 
     expect(result).toHaveLength(0);
   });
@@ -93,7 +98,7 @@ describe("isDefaultFilters", () => {
 
   it("is false once a filter is applied", () => {
     expect(
-      isDefaultFilters({ category: "regresion", difficulty: ALL_DIFFICULTIES }),
+      isDefaultFilters({ area: "sorting", difficulty: ALL_DIFFICULTIES }),
     ).toBe(false);
   });
 });

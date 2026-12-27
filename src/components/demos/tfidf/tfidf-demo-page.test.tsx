@@ -10,6 +10,7 @@ const demo: Demo = {
   slug: "tfidf-similitud",
   name: "Similitud de textos con TF-IDF",
   shortDescription: "Compara dos textos y observa su representación vectorial y su similitud del coseno.",
+  area: "machine-learning",
   category: "nlp",
   difficulty: "intermedio",
   learningType: "no-supervisado",

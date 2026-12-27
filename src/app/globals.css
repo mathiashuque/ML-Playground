@@ -29,6 +29,20 @@
   --series-1: #2a78d6;
   --series-2: #eb6834;
   --series-3: #1baf7a;
+
+  /* Algorithm visualizer states. Labels on strong fills use --surface;
+     labels on --viz-idle and --viz-visited use --foreground. */
+  --viz-idle: #c3c9c4;
+  --viz-compare: #9a5b00;
+  --viz-swap: #c4372b;
+  --viz-sorted: #1a7f5a;
+  --viz-wall: #565f63;
+  --viz-start: #1a7f5a;
+  --viz-goal: #c4372b;
+  --viz-visited: #a9cdec;
+  --viz-frontier: #9a5b00;
+  --viz-path: #6d3fc4;
+  --viz-current: #b0268f;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -55,6 +69,18 @@
     --series-1: #3987e5;
     --series-2: #d95926;
     --series-3: #199e70;
+
+    --viz-idle: #3c454a;
+    --viz-compare: #f0b43c;
+    --viz-swap: #f0776c;
+    --viz-sorted: #4fd1b8;
+    --viz-wall: #8b9691;
+    --viz-start: #4fd1b8;
+    --viz-goal: #f0776c;
+    --viz-visited: #24506f;
+    --viz-frontier: #f0b43c;
+    --viz-path: #b08cf5;
+    --viz-current: #f07ad6;
   }
 }
 
@@ -90,6 +116,18 @@
   --series-1: #2a78d6;
   --series-2: #eb6834;
   --series-3: #1baf7a;
+
+  --viz-idle: #c3c9c4;
+  --viz-compare: #9a5b00;
+  --viz-swap: #c4372b;
+  --viz-sorted: #1a7f5a;
+  --viz-wall: #565f63;
+  --viz-start: #1a7f5a;
+  --viz-goal: #c4372b;
+  --viz-visited: #a9cdec;
+  --viz-frontier: #9a5b00;
+  --viz-path: #6d3fc4;
+  --viz-current: #b0268f;
 }
 
 :root[data-theme="dark"] {
@@ -115,6 +153,18 @@
   --series-1: #3987e5;
   --series-2: #d95926;
   --series-3: #199e70;
+
+  --viz-idle: #3c454a;
+  --viz-compare: #f0b43c;
+  --viz-swap: #f0776c;
+  --viz-sorted: #4fd1b8;
+  --viz-wall: #8b9691;
+  --viz-start: #4fd1b8;
+  --viz-goal: #f0776c;
+  --viz-visited: #24506f;
+  --viz-frontier: #f0b43c;
+  --viz-path: #b08cf5;
+  --viz-current: #f07ad6;
 }
 
 @theme inline {
@@ -133,6 +183,17 @@
   --color-series-1: var(--series-1);
   --color-series-2: var(--series-2);
   --color-series-3: var(--series-3);
+  --color-viz-idle: var(--viz-idle);
+  --color-viz-compare: var(--viz-compare);
+  --color-viz-swap: var(--viz-swap);
+  --color-viz-sorted: var(--viz-sorted);
+  --color-viz-wall: var(--viz-wall);
+  --color-viz-start: var(--viz-start);
+  --color-viz-goal: var(--viz-goal);
+  --color-viz-visited: var(--viz-visited);
+  --color-viz-frontier: var(--viz-frontier);
+  --color-viz-path: var(--viz-path);
+  --color-viz-current: var(--viz-current);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }

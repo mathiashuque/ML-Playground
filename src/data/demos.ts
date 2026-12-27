@@ -1,5 +1,6 @@
 import type {
   Demo,
+  DemoArea,
   DemoCategory,
   DemoDifficulty,
   DemoLearningType,
@@ -9,9 +10,10 @@ import type { Locale } from "@/i18n/config";
 
 interface DemoMeta {
   slug: string;
-  category: DemoCategory;
+  area: DemoArea;
+  category?: DemoCategory;
   difficulty: DemoDifficulty;
-  learningType: DemoLearningType;
+  learningType?: DemoLearningType;
   status: DemoStatus;
   featured: boolean;
 }
@@ -24,7 +26,99 @@ interface DemoContent {
 
 const demoMeta: DemoMeta[] = [
   {
+    slug: "bubble-sort",
+    area: "sorting",
+    difficulty: "principiante",
+    status: "disponible",
+    featured: false,
+  },
+  {
+    slug: "selection-sort",
+    area: "sorting",
+    difficulty: "principiante",
+    status: "disponible",
+    featured: false,
+  },
+  {
+    slug: "insertion-sort",
+    area: "sorting",
+    difficulty: "principiante",
+    status: "disponible",
+    featured: false,
+  },
+  {
+    slug: "merge-sort",
+    area: "sorting",
+    difficulty: "intermedio",
+    status: "disponible",
+    featured: false,
+  },
+  {
+    slug: "quick-sort",
+    area: "sorting",
+    difficulty: "intermedio",
+    status: "disponible",
+    featured: true,
+  },
+  {
+    slug: "heap-sort",
+    area: "sorting",
+    difficulty: "intermedio",
+    status: "disponible",
+    featured: false,
+  },
+  {
+    slug: "bfs",
+    area: "pathfinding",
+    difficulty: "principiante",
+    status: "disponible",
+    featured: false,
+  },
+  {
+    slug: "dfs",
+    area: "pathfinding",
+    difficulty: "principiante",
+    status: "disponible",
+    featured: false,
+  },
+  {
+    slug: "dijkstra",
+    area: "pathfinding",
+    difficulty: "intermedio",
+    status: "disponible",
+    featured: false,
+  },
+  {
+    slug: "astar",
+    area: "pathfinding",
+    difficulty: "avanzado",
+    status: "disponible",
+    featured: true,
+  },
+  {
+    slug: "prim",
+    area: "graphs",
+    difficulty: "intermedio",
+    status: "disponible",
+    featured: true,
+  },
+  {
+    slug: "kruskal",
+    area: "graphs",
+    difficulty: "intermedio",
+    status: "disponible",
+    featured: false,
+  },
+  {
+    slug: "topological-sort",
+    area: "graphs",
+    difficulty: "intermedio",
+    status: "disponible",
+    featured: false,
+  },
+  {
     slug: "regresion-lineal",
+    area: "machine-learning",
     category: "regresion",
     difficulty: "principiante",
     learningType: "supervisado",
@@ -33,6 +127,7 @@ const demoMeta: DemoMeta[] = [
   },
   {
     slug: "knn",
+    area: "machine-learning",
     category: "clasificacion",
     difficulty: "principiante",
     learningType: "supervisado",
@@ -41,6 +136,7 @@ const demoMeta: DemoMeta[] = [
   },
   {
     slug: "arbol-decision",
+    area: "machine-learning",
     category: "clasificacion",
     difficulty: "intermedio",
     learningType: "supervisado",
@@ -49,6 +145,7 @@ const demoMeta: DemoMeta[] = [
   },
   {
     slug: "regresion-logistica",
+    area: "machine-learning",
     category: "clasificacion",
     difficulty: "intermedio",
     learningType: "supervisado",
@@ -57,6 +154,7 @@ const demoMeta: DemoMeta[] = [
   },
   {
     slug: "k-means",
+    area: "machine-learning",
     category: "clustering",
     difficulty: "intermedio",
     learningType: "no-supervisado",
@@ -65,6 +163,7 @@ const demoMeta: DemoMeta[] = [
   },
   {
     slug: "tfidf-similitud",
+    area: "machine-learning",
     category: "nlp",
     difficulty: "intermedio",
     learningType: "no-supervisado",
@@ -75,6 +174,84 @@ const demoMeta: DemoMeta[] = [
 
 const demoContent: Record<Locale, Record<string, DemoContent>> = {
   es: {
+    "bubble-sort": {
+      name: "Ordenamiento Burbuja",
+      shortDescription:
+        "Intercambia repetidamente elementos adyacentes hasta que estén ordenados.",
+      relatedConcepts: ["Complejidad Temporal", "Ordenamiento Estable"],
+    },
+    "selection-sort": {
+      name: "Ordenamiento por Selección",
+      shortDescription:
+        "Selecciona el elemento más pequeño restante y colócalo en orden.",
+      relatedConcepts: ["Complejidad Temporal"],
+    },
+    "insertion-sort": {
+      name: "Ordenamiento por Inserción",
+      shortDescription:
+        "Construye un prefijo ordenado insertando cada elemento en su lugar.",
+      relatedConcepts: ["Complejidad Temporal", "Ordenamiento Estable"],
+    },
+    "merge-sort": {
+      name: "Ordenamiento por Mezcla",
+      shortDescription:
+        "Divide, ordena subarreglos y luego los fusiona.",
+      relatedConcepts: ["Complejidad Temporal", "Divide y Vencerás", "Ordenamiento Estable"],
+    },
+    "quick-sort": {
+      name: "Ordenamiento Rápido",
+      shortDescription:
+        "Particiona alrededor de un pivote y luego ordena recursivamente.",
+      relatedConcepts: ["Complejidad Temporal", "Divide y Vencerás"],
+    },
+    "heap-sort": {
+      name: "Ordenamiento por Heap (Heapsort)",
+      shortDescription:
+        "Construye un max-heap y luego mueve repetidamente el máximo al final.",
+      relatedConcepts: ["Complejidad Temporal"],
+    },
+    bfs: {
+      name: "Búsqueda en Anchura",
+      shortDescription:
+        "Recorre el grafo nivel por nivel usando una cola.",
+      relatedConcepts: ["Complejidad Temporal", "Complejidad Espacial"],
+    },
+    dfs: {
+      name: "Búsqueda en Profundidad",
+      shortDescription:
+        "Recorre el grafo en profundidad usando una pila o recursión.",
+      relatedConcepts: ["Complejidad Temporal", "Complejidad Espacial"],
+    },
+    dijkstra: {
+      name: "Algoritmo de Dijkstra",
+      shortDescription:
+        "Encuentra los caminos más cortos en grafos ponderados con pesos no negativos.",
+      relatedConcepts: ["Complejidad Temporal", "Complejidad Espacial"],
+    },
+    astar: {
+      name: "Búsqueda A*",
+      shortDescription:
+        "Búsqueda del camino más corto guiada por heurística para rutas más rápidas.",
+      relatedConcepts: ["Complejidad Temporal", "Complejidad Espacial"],
+    },
+    prim: {
+      name: "Algoritmo de Prim",
+      shortDescription:
+        "Construye un árbol generador mínimo agregando la arista más barata.",
+      relatedConcepts: ["Complejidad Temporal", "Complejidad Espacial"],
+    },
+    kruskal: {
+      name: "Algoritmo de Kruskal",
+      shortDescription:
+        "Construye un árbol generador mínimo ordenando aristas y uniendo conjuntos.",
+      relatedConcepts: ["Complejidad Temporal", "Complejidad Espacial"],
+    },
+    "topological-sort": {
+      name: "Ordenamiento Topológico",
+      shortDescription:
+        "Ordena los nodos en un DAG para que todas las aristas apunten hacia adelante.",
+      relatedConcepts: ["Complejidad Temporal", "Complejidad Espacial"],
+    },
     "regresion-lineal": {
       name: "Regresión lineal",
       shortDescription:
@@ -123,6 +300,84 @@ const demoContent: Record<Locale, Record<string, DemoContent>> = {
     },
   },
   en: {
+    "bubble-sort": {
+      name: "Bubble Sort",
+      shortDescription:
+        "Repeatedly swap adjacent elements until sorted.",
+      relatedConcepts: ["Time Complexity", "Stable Sort"],
+    },
+    "selection-sort": {
+      name: "Selection Sort",
+      shortDescription:
+        "Select the smallest remaining element and place it in order.",
+      relatedConcepts: ["Time Complexity"],
+    },
+    "insertion-sort": {
+      name: "Insertion Sort",
+      shortDescription:
+        "Build a sorted prefix by inserting each element into place.",
+      relatedConcepts: ["Time Complexity", "Stable Sort"],
+    },
+    "merge-sort": {
+      name: "Merge Sort",
+      shortDescription:
+        "Divide, sort subarrays, then merge them back together.",
+      relatedConcepts: ["Time Complexity", "Divide and Conquer", "Stable Sort"],
+    },
+    "quick-sort": {
+      name: "Quick Sort",
+      shortDescription:
+        "Partition around a pivot, then recursively sort partitions.",
+      relatedConcepts: ["Time Complexity", "Divide and Conquer"],
+    },
+    "heap-sort": {
+      name: "Heap Sort",
+      shortDescription:
+        "Builds a max-heap, then repeatedly moves the maximum element to the end.",
+      relatedConcepts: ["Time Complexity"],
+    },
+    bfs: {
+      name: "Breadth-First Search",
+      shortDescription:
+        "Traverse the graph level by level using a queue.",
+      relatedConcepts: ["Time Complexity", "Space Complexity"],
+    },
+    dfs: {
+      name: "Depth-First Search",
+      shortDescription:
+        "Traverse the graph depth-first using a stack/recursion.",
+      relatedConcepts: ["Time Complexity", "Space Complexity"],
+    },
+    dijkstra: {
+      name: "Dijkstra's Algorithm",
+      shortDescription:
+        "Find shortest paths in weighted graphs with non-negative weights.",
+      relatedConcepts: ["Time Complexity", "Space Complexity"],
+    },
+    astar: {
+      name: "A* Search",
+      shortDescription:
+        "Heuristic-guided shortest path search for faster routing.",
+      relatedConcepts: ["Time Complexity", "Space Complexity"],
+    },
+    prim: {
+      name: "Prim's Algorithm",
+      shortDescription:
+        "Grow a minimum spanning tree by adding the cheapest edge.",
+      relatedConcepts: ["Time Complexity", "Space Complexity"],
+    },
+    kruskal: {
+      name: "Kruskal's Algorithm",
+      shortDescription:
+        "Build a minimum spanning tree by sorting edges and unioning sets.",
+      relatedConcepts: ["Time Complexity", "Space Complexity"],
+    },
+    "topological-sort": {
+      name: "Topological Sort",
+      shortDescription:
+        "Order nodes in a DAG so all edges point forward.",
+      relatedConcepts: ["Time Complexity", "Space Complexity"],
+    },
     "regresion-lineal": {
       name: "Linear regression",
       shortDescription:

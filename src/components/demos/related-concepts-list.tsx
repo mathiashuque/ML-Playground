@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { glossarySlug } from "@/data/glossary";
+import { glossaryAnchor } from "@/data/glossary";
 import type { Locale } from "@/i18n/config";
 import { localeHref } from "@/i18n/href";
 
@@ -14,7 +14,7 @@ export function RelatedConceptsList({ concepts, lang }: RelatedConceptsListProps
       {concepts.map((concept) => (
         <li key={concept}>
           <Link
-            href={`${localeHref(lang, "/glosario")}#${glossarySlug(concept)}`}
+            href={`${localeHref(lang, "/glosario")}#${glossaryAnchor(concept, lang)}`}
             className="block border border-border px-3 py-1 text-sm text-muted-foreground hover:border-accent hover:text-foreground"
           >
             {concept}

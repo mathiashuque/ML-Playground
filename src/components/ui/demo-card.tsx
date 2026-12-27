@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Demo } from "@/types/demo";
-import { categoryLabels, difficultyLabels } from "@/data/taxonomy";
+import { demoLabels } from "@/data/taxonomy";
 import type { Locale } from "@/i18n/config";
 import { localeHref } from "@/i18n/href";
 
@@ -9,7 +9,7 @@ export function DemoCard({ demo, lang }: { demo: Demo; lang: Locale }) {
     <li className="group relative border border-border bg-surface transition-colors hover:border-border-strong">
       <div className="flex h-full flex-col gap-4 p-5">
         <span className="font-mono text-xs uppercase tracking-wide text-muted-foreground">
-          {categoryLabels[lang][demo.category]} · {difficultyLabels[lang][demo.difficulty]}
+          {demoLabels(demo, lang).join(" · ")}
         </span>
 
         <h3 className="text-lg font-semibold tracking-tight text-foreground">
