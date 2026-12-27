@@ -68,6 +68,34 @@ const demoMeta: DemoMeta[] = [
     featured: false,
   },
   {
+    slug: "bfs",
+    area: "pathfinding",
+    difficulty: "principiante",
+    status: "disponible",
+    featured: false,
+  },
+  {
+    slug: "dfs",
+    area: "pathfinding",
+    difficulty: "principiante",
+    status: "disponible",
+    featured: false,
+  },
+  {
+    slug: "dijkstra",
+    area: "pathfinding",
+    difficulty: "intermedio",
+    status: "disponible",
+    featured: false,
+  },
+  {
+    slug: "astar",
+    area: "pathfinding",
+    difficulty: "avanzado",
+    status: "disponible",
+    featured: true,
+  },
+  {
     slug: "regresion-lineal",
     area: "machine-learning",
     category: "regresion",
@@ -161,6 +189,30 @@ const demoContent: Record<Locale, Record<string, DemoContent>> = {
         "Construye un max-heap y luego mueve repetidamente el máximo al final.",
       relatedConcepts: [],
     },
+    bfs: {
+      name: "Búsqueda en Anchura",
+      shortDescription:
+        "Recorre el grafo nivel por nivel usando una cola.",
+      relatedConcepts: [],
+    },
+    dfs: {
+      name: "Búsqueda en Profundidad",
+      shortDescription:
+        "Recorre el grafo en profundidad usando una pila o recursión.",
+      relatedConcepts: [],
+    },
+    dijkstra: {
+      name: "Algoritmo de Dijkstra",
+      shortDescription:
+        "Encuentra los caminos más cortos en grafos ponderados con pesos no negativos.",
+      relatedConcepts: [],
+    },
+    astar: {
+      name: "Búsqueda A*",
+      shortDescription:
+        "Búsqueda del camino más corto guiada por heurística para rutas más rápidas.",
+      relatedConcepts: [],
+    },
     "regresion-lineal": {
       name: "Regresión lineal",
       shortDescription:
@@ -243,6 +295,30 @@ const demoContent: Record<Locale, Record<string, DemoContent>> = {
       name: "Heap Sort",
       shortDescription:
         "Builds a max-heap, then repeatedly moves the maximum element to the end.",
+      relatedConcepts: [],
+    },
+    bfs: {
+      name: "Breadth-First Search",
+      shortDescription:
+        "Traverse the graph level by level using a queue.",
+      relatedConcepts: [],
+    },
+    dfs: {
+      name: "Depth-First Search",
+      shortDescription:
+        "Traverse the graph depth-first using a stack/recursion.",
+      relatedConcepts: [],
+    },
+    dijkstra: {
+      name: "Dijkstra's Algorithm",
+      shortDescription:
+        "Find shortest paths in weighted graphs with non-negative weights.",
+      relatedConcepts: [],
+    },
+    astar: {
+      name: "A* Search",
+      shortDescription:
+        "Heuristic-guided shortest path search for faster routing.",
       relatedConcepts: [],
     },
     "regresion-lineal": {

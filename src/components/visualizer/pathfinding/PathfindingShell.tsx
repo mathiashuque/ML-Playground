@@ -1,13 +1,13 @@
 "use client";
 
-import { usePathfindingRun } from "@/hooks/usePathfindingRun";
+import { usePathfindingRun } from "@/lib/hooks/use-pathfinding-run";
 import { PathfindingPseudocode } from "@/components/visualizer/pathfinding/PathfindingPseudocode";
 import { PathfindingAlgorithmInfo } from "./PathfindingAlgorithmInfo";
 import { GridCanvas } from "./GridCanvas";
 import { PathEditMode, PathfindingControls } from "./PathfindingControls";
 import { describePathfindingStatus } from "@/lib/pathfinding/describe";
 import type { GridPos } from "@/lib/pathfinding/types";
-import { VisualizerShell } from "../VisualizerShellProps";
+import { VisualizerShell } from "../VisualizerShell";
 
 export function PathfindingShell({ algorithmKey }: { algorithmKey: string }) {
   return (

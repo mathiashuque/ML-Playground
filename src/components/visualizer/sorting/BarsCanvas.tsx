@@ -115,7 +115,7 @@ export function BarsCanvas({
               role="dialog"
               aria-label="Sorting settings"
               className={cn(
-                "absolute right-0 mt-2",
+                "absolute right-0 mt-2 z-50",
                 "w-64 max-w-[calc(100vw-2rem)]", // replaces w-65
                 "bg-surface",
                 "border border-border",

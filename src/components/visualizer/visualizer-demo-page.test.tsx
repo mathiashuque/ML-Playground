@@ -27,6 +27,11 @@ describe("visualizer demo pages", () => {
     expect(pseudocode()[0]).toBe("for i from 0 to n-1");
   });
 
+  it("shows depth-first search with its own Spanish pseudocode", async () => {
+    await renderDemo("dfs", "es");
+    expect(pseudocode()[0]).toBe("pila ← [inicio]");
+  });
+
   const visualizerDemos = getDemos("en").filter((demo) => demo.area !== "machine-learning");
 
   it.each(visualizerDemos.map((demo) => demo.slug))("renders %s with its own text", async (slug) => {
@@ -43,6 +48,15 @@ describe("visualizer demo pages", () => {
       "merge-sort",
       "quick-sort",
       "heap-sort",
+    ]);
+  });
+
+  it("covers every pathfinding algorithm", () => {
+    expect(getDemos("es").filter((d) => d.area === "pathfinding").map((d) => d.slug)).toEqual([
+      "bfs",
+      "dfs",
+      "dijkstra",
+      "astar",
     ]);
   });
 });

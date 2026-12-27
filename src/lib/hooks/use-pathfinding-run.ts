@@ -63,6 +63,17 @@ export function usePathfindingRun({
     timerRef.current = null;
   };
 
+  // The generator gets its own copy, so later grid edits cannot reach a running search.
+  const generateFrom = (grid: ReturnType<typeof makeGrid>) =>
+    algorithm.generate({
+      rows: grid.rows,
+      cols: grid.cols,
+      start: grid.start,
+      goal: grid.goal,
+      walls: new Set(grid.walls),
+      weights: new Map(grid.weights),
+    });
+
   const startNewRun = (grid: ReturnType<typeof makeGrid>) => {
     stop();
 
@@ -80,15 +91,7 @@ export function usePathfindingRun({
     cursorRef.current = 0;
     setRun(initial);
 
-    // generator needs a snapshot
-    genRef.current = algorithm.generate({
-      rows: grid.rows,
-      cols: grid.cols,
-      start: grid.start,
-      goal: grid.goal,
-      walls: new Set(grid.walls),
-      weights: new Map(grid.weights),
-    });
+    genRef.current = generateFrom(grid);
   };
 
   const makeCurrentGrid = (
@@ -130,10 +133,10 @@ export function usePathfindingRun({
       return;
     }
 
-    const gen = genRef.current;
-    if (!gen) return;
+    // Created on demand, so Play and Step work before any reset or edit.
+    genRef.current ??= generateFrom(initialGridRef.current);
 
-    const { value, done } = gen.next();
+    const { value, done } = genRef.current.next();
 
     if (value) {
       const current = history[history.length - 1];

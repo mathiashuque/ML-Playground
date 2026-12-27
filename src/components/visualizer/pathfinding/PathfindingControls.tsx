@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { cn } from "@/components/navbar/utils";
+import { cn } from "@/lib/cn";
 import { PlaybackControls } from "@/components/visualizer/PlaybackControls";
 import { Eraser, Square, Weight, Flag, MapPin, Dices } from "lucide-react";
 
@@ -41,8 +41,8 @@ export function PathfindingControls({
       "transition-all duration-200",
       "active:scale-95",
       active
-        ? "bg-accent text-white "
-        : "bg-surface hover:bg-accent/10  text-slate-700 dark:text-slate-200",
+        ? "bg-accent text-accent-foreground "
+        : "bg-surface hover:bg-accent/10  text-foreground",
     );
 
   const toolBtn = cn(
@@ -50,7 +50,7 @@ export function PathfindingControls({
     "h-8 w-8 rounded-full",
     "border border-accent/30",
     "bg-surface hover:bg-accent/10",
-    "text-slate-700 dark:text-slate-200",
+    "text-foreground",
     "transition-all duration-200",
     "active:scale-95",
   );

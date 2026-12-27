@@ -24,6 +24,7 @@
         "status": {
           "init": "Iniciando BFS en {node}.",
           "dequeue": "Expandiendo {node}.",
+          "loop": "Mientras la cola no esté vacía…",
           "visit": "Visitando {node}.",
           "expand": "Revisando vecinos de {node}.",
           "enqueue": "Agregando {to} a la frontera.",
@@ -41,7 +42,9 @@
             "Encuentra el camino más corto (sin pesos)",
             "Simple y confiable"
           ],
-          "cons": ["Puede explorar muchos nodos en áreas grandes"],
+          "cons": [
+            "Puede explorar muchos nodos en áreas grandes"
+          ],
           "complexity": {
             "time": {
               "best": "O(V+E)",
@@ -123,28 +126,26 @@
           "title": "Pseudocódigo",
           "empty": "No hay pseudocódigo disponible",
           "order": [
-            "initDist",
-            "initPQ",
+            "initStack",
             "initParent",
             "loop",
-            "extract",
+            "pop",
             "neighbors",
-            "compute",
-            "check",
-            "relax",
+            "checkSeen",
+            "setParent",
+            "push",
             "done"
           ],
           "lines": {
-            "initDist": "dist[inicio] ← 0",
-            "initPQ": "pq ← [(0, inicio)]",
+            "initStack": "pila ← [inicio]",
             "initParent": "padre[inicio] ← null",
-            "loop": "mientras pq no vacía:",
-            "extract": "  v ← extraer_mínimo(pq)",
+            "loop": "mientras pila no vacía:",
+            "pop": "  v ← sacar(pila)",
             "neighbors": "  por cada vecino u de v:",
-            "compute": "    nueva ← dist[v] + w(v,u)",
-            "check": "    si nueva < dist[u]:",
-            "relax": "      dist[u] ← nueva; padre[u] ← v; agregar pq",
-            "done": "si se extrajo la meta: reconstruir camino"
+            "checkSeen": "    si u no fue visto:",
+            "setParent": "      padre[u] ← v",
+            "push": "      agregar(pila, u)",
+            "done": "si se alcanzó la meta: reconstruir camino"
           }
         }
       },
@@ -192,28 +193,29 @@
           "title": "Pseudocódigo",
           "empty": "No hay pseudocódigo disponible",
           "order": [
-            "init1",
-            "init2",
-            "init3",
+            "initDist",
+            "initPQ",
+            "initParent",
             "loop",
             "extract",
             "neighbors",
+            "compute",
             "check",
             "relax1",
             "relax2",
             "done"
           ],
           "lines": {
-            "init1": "dist[inicio] ← 0; pq ← [(0, inicio)]",
-            "init2": "padre[inicio] ← null",
-            "init3": "dist[meta] ← ∞",
+            "initDist": "dist[inicio] ← 0",
+            "initPQ": "pq ← [(0, inicio)]",
+            "initParent": "padre[inicio] ← null",
             "loop": "mientras pq no vacía:",
             "extract": "  v ← extraer_mínimo(pq)",
             "neighbors": "  por cada vecino u de v:",
-
-            "check": "    si dist[v] + w(v,u) < dist[u]:",
-            "relax1": "actualizar dist[u]",
-            "relax2": "    padre[u] ← v; agregar pq",
+            "compute": "    nueva ← dist[v] + w(v,u)",
+            "check": "    si nueva < dist[u]:",
+            "relax1": "      dist[u] ← nueva; padre[u] ← v;",
+            "relax2": "      padre[u] ← v; agregar pq",
             "done": "si se extrajo la meta: reconstruir camino"
           }
         }
@@ -302,13 +304,7 @@
     "status": {
       "waiting": "Esperando para iniciar…",
       "processing": "Procesando…",
-      "done": "Listo.",
-      "visit": "Visitando {node}.",
-      "enqueue": "Agregando {node} a la frontera.",
-      "dequeue": "Quitando {node} de la frontera.",
-      "relax": "Relajando arista {from} → {to} (nueva dist: {dist}).",
-      "found": "Camino encontrado.",
-      "noPath": "No se encontró un camino."
+      "done": "Listo."
     }
   }
 }

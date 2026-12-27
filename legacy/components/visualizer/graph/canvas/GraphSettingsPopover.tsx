@@ -77,7 +77,7 @@ export function GraphSettingsPopover({
           role="dialog"
           aria-label="Graph settings"
           className={cn(
-            "absolute right-0 mt-2",
+            "absolute right-0 mt-2 z-50",
             "w-72 max-w-[calc(100vw-2rem)]",
             "rounded-2xl bg-surface/95 backdrop-blur",
             "shadow-lg",

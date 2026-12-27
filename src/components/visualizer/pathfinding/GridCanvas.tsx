@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useTranslator } from "@/i18n/translator-context";
 import { Settings } from "lucide-react";
-import { cn } from "@/components/navbar/utils";
+import { cn } from "@/lib/cn";
 
 export type GridPos = { r: number; c: number };
 export type GridSize = { rows: number; cols: number };
@@ -65,7 +65,7 @@ export function GridCanvas({
   // Optional interactivity (build maze, set weights, etc.)
   onCellClick?: (pos: GridPos) => void;
 }) {
-  const tControls = useTranslations("pathfinding.controls");
+  const tControls = useTranslator("pathfinding.controls");
 
   // speed mapping
   const MAX_DELAY = 1000;
@@ -121,15 +121,15 @@ export function GridCanvas({
   const _path = path ?? new Set<string>();
 
   return (
-    <div className="rounded-2xl bg-surface p-3 flex flex-col">
+    <div className="bg-surface p-3 flex flex-col">
       {/* Header row (NO absolute positioning) */}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           {!!statusText && (
             <div
               className={cn(
-                "inline-flex max-w-full items-center rounded-xl px-3 py-2",
-                "bg-slate-900/70 text-white backdrop-blur",
+                "inline-flex max-w-full items-center px-3 py-2",
+                "bg-foreground text-background",
                 "text-xs md:text-sm font-mono",
 
                 "truncate",
@@ -150,9 +150,9 @@ export function GridCanvas({
             onClick={() => setOpen((v) => !v)}
             className={cn(
               "inline-flex items-center justify-center",
-              "h-9 w-9 rounded-xl",
-              "bg-surface/80 backdrop-blur",
-              "text-slate-700 dark:text-slate-200",
+              "h-9 w-9",
+              "bg-surface",
+              "text-foreground",
               "hover:bg-accent/10 transition",
             )}
           >
@@ -166,14 +166,14 @@ export function GridCanvas({
               className={cn(
                 "absolute right-0 mt-2 z-50",
                 "w-72 max-w-[calc(100vw-2rem)]",
-                "rounded-2xl bg-surface/95 backdrop-blur",
-                "shadow-lg",
+                "bg-surface",
+                "border border-border",
                 "p-3 space-y-4",
               )}
             >
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <div className="text-xs font-mono text-slate-600 dark:text-slate-400">
+                  <div className="text-xs font-mono text-muted-foreground">
                     {tControls("rows")}
                   </div>
                   <input
@@ -184,13 +184,13 @@ export function GridCanvas({
                     onChange={(e) => setRows(Number(e.target.value))}
                     className="w-full"
                   />
-                  <div className="text-[11px] font-mono text-slate-600 dark:text-slate-400">
+                  <div className="text-[11px] font-mono text-muted-foreground">
                     {rows}
                   </div>
                 </div>
 
                 <div>
-                  <div className="text-xs font-mono text-slate-600 dark:text-slate-400">
+                  <div className="text-xs font-mono text-muted-foreground">
                     {tControls("cols")}
                   </div>
                   <input
@@ -201,14 +201,14 @@ export function GridCanvas({
                     onChange={(e) => setCols(Number(e.target.value))}
                     className="w-full"
                   />
-                  <div className="text-[11px] font-mono text-slate-600 dark:text-slate-400">
+                  <div className="text-[11px] font-mono text-muted-foreground">
                     {cols}
                   </div>
                 </div>
               </div>
 
               <div>
-                <div className="text-xs font-mono text-slate-600 dark:text-slate-400">
+                <div className="text-xs font-mono text-muted-foreground">
                   {tControls("speed")}
                 </div>
                 <input
@@ -219,7 +219,7 @@ export function GridCanvas({
                   onChange={(e) => handleSpeedChange(Number(e.target.value))}
                   className="w-full"
                 />
-                <div className="text-[11px] font-mono text-slate-600 dark:text-slate-400">
+                <div className="text-[11px] font-mono text-muted-foreground">
                   {Math.round(sliderValue)}%
                 </div>
               </div>
@@ -322,22 +322,18 @@ function NodeCell({
     onClick && "cursor-pointer hover:brightness-110 active:scale-[0.98]",
   );
 
-  const cls =
-    state === "empty"
-      ? "bg-slate-50 dark:bg-slate-950"
-      : state === "wall"
-        ? "bg-slate-300 dark:bg-slate-700"
-        : state === "start"
-          ? "bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.35)] dark:shadow-[0_0_12px_rgba(16,185,129,0.55)]"
-          : state === "goal"
-            ? "bg-rose-500 shadow-[0_0_10px_rgba(244,63,94,0.35)] dark:shadow-[0_0_12px_rgba(244,63,94,0.55)]"
-            : state === "visited"
-              ? "bg-sky-300/70 dark:bg-sky-500/35"
-              : state === "frontier"
-                ? "bg-amber-300 dark:bg-amber-400/80"
-                : state === "path"
-                  ? "bg-violet-500 shadow-[0_0_10px_rgba(139,92,246,0.35)] dark:shadow-[0_0_12px_rgba(139,92,246,0.6)]"
-                  : "bg-white dark:bg-slate-950 ring-2 ring-fuchsia-500/70 dark:ring-fuchsia-400/80";
+  const cls = {
+    empty: "bg-background",
+    wall: "bg-viz-wall",
+    start: "bg-viz-start",
+    goal: "bg-viz-goal",
+    visited: "bg-viz-visited",
+    frontier: "bg-viz-frontier",
+    path: "bg-viz-path",
+    current: "bg-surface ring-2 ring-inset ring-viz-current",
+  }[state];
+
+  const onStrongFill = ["start", "goal", "frontier", "path"].includes(state);
 
   const showWeight = typeof weight === "number" && state !== "wall";
 
@@ -352,7 +348,7 @@ function NodeCell({
           className={cn(
             "absolute inset-0 flex items-center justify-center",
             "text-[10px] md:text-[11px] font-mono",
-            "text-slate-900/80 dark:text-slate-100/80",
+            onStrongFill ? "text-surface" : "text-foreground",
             "select-none pointer-events-none",
           )}
           title={`weight: ${weight}`}

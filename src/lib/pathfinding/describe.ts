@@ -1,4 +1,4 @@
-import type { useTranslations } from "next-intl";
+import type { Translator } from "@/i18n/translator";
 
 // Local type: lets components call describe() without importing UI state types.
 export type DescribePathRun = {
@@ -11,7 +11,7 @@ export type DescribePathRun = {
   meta?: Record<string, unknown>;
 };
 
-type TPath = ReturnType<typeof useTranslations<"pathfinding">>;
+type TPath = Translator;
 
 function getStepName(activeLine: string): string {
   return activeLine.includes(".") ? activeLine.split(".").pop()! : activeLine;
@@ -39,7 +39,7 @@ function stringFromMeta(
 }
 
 function addIfNum(
-  vars: Record<string, string | number | Date>,
+  vars: Record<string, string | number>,
   meta: DescribePathRun["meta"],
   key: string,
 ) {
@@ -48,7 +48,7 @@ function addIfNum(
 }
 
 function addIfStr(
-  vars: Record<string, string | number | Date>,
+  vars: Record<string, string | number>,
   meta: DescribePathRun["meta"],
   key: string,
 ) {
@@ -60,10 +60,10 @@ function posToString(pos?: { r: number; c: number }) {
   return pos ? `${pos.r},${pos.c}` : undefined;
 }
 
-function extractVars(run: DescribePathRun): Record<string, string | number | Date> {
+function extractVars(run: DescribePathRun): Record<string, string | number> {
   const { meta } = run;
 
-  const vars: Record<string, string | number | Date> = {};
+  const vars: Record<string, string | number> = {};
 
   // Common numeric vars (good for Dijkstra/A*)
   addIfNum(vars, meta, "dist");
@@ -137,18 +137,18 @@ export function safeT(
         console.debug("[path status missing vars]", { key, missing, vars, raw });
       }
 
-      const picked: Record<string, string | number | Date> = {};
+      const picked: Record<string, string | number> = {};
       for (const name of needed) {
         const v = vars[name];
 
         // If missing, avoid "…" and use a cleaner placeholder
-        picked[name] = (v ?? missingPlaceholder) as string | number | Date;
+        picked[name] = (v ?? missingPlaceholder) as string | number;
       }
 
       return t(key, picked);
     }
 
-    return t(key, vars as Record<string, string | number | Date>);
+    return t(key, vars as Record<string, string | number>);
   } catch {
     return t(fallbackKey);
   }

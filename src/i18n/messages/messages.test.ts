@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { loadVisualizerMessages, type VisualizerFamily } from "../visualizer-messages";
 
-const FAMILIES: VisualizerFamily[] = ["sorting"];
+const FAMILIES: VisualizerFamily[] = ["sorting", "pathfinding"];
 
 type Pseudocode = { order: string[]; lines: Record<string, string> };
 type FamilyMessages = Record<string, { algorithms: Record<string, { pseudocode: Pseudocode }> }>;
