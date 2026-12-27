@@ -1,8 +1,4 @@
-import {
-  GraphEdge,
-  GraphNode,
-  NodeId,
-} from "@/components/visualizer/graph/canvas/graphLayout";
+import type { GraphEdge, GraphNode, GraphRunGraph, NodeId } from "@/lib/graph/types";
 
 /**
  * Graph step/action model (analogous to sorting)
@@ -48,11 +44,6 @@ export type GraphStepMeta = {
 export type GraphStep = {
   actions: GraphAction[];
   meta?: GraphStepMeta;
-};
-
-export type GraphRunGraph = {
-  nodes: GraphNode[];
-  edges: GraphEdge[];
 };
 
 export type GraphHighlights = {

@@ -1,7 +1,7 @@
-import {
+import type {
   GraphEdge,
   NodeId,
-} from "@/components/visualizer/graph/canvas/graphLayout";
+} from "@/lib/graph/types";
 import type { GraphAlgorithm } from ".";
 import type { GraphStep } from "@/lib/graph/run";
 

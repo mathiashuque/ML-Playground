@@ -1,16 +1,8 @@
 import type { GraphStep } from "@/lib/graph/run";
 import { prim } from "./prim";
-import {
-  GraphEdge,
-  GraphNode,
-} from "@/components/visualizer/graph/canvas/graphLayout";
+import type { GraphRunGraph } from "@/lib/graph/types";
 import { kruskal } from "./kruskal";
 import { toposort } from "./topological-sort";
-
-export type GraphRunGraph = {
-  nodes: GraphNode[];
-  edges: GraphEdge[];
-};
 
 export type GraphAlgorithm = {
   key: string;

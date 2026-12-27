@@ -1,18 +1,13 @@
 "use client";
 
 import { useMemo } from "react";
-import { cn } from "@/components/navbar/utils";
+import { cn } from "@/lib/cn";
 import { useElementSize } from "./useElementSize";
-import {
-  computeRadialLayout,
-  computeResponsiveGraphMetrics,
-  type GraphEdge,
-  type GraphNode,
-  type NodeId,
-} from "./graphLayout";
+import type { GraphEdge, GraphNode, NodeId } from "@/lib/graph/types";
+import { computeRadialLayout, computeResponsiveGraphMetrics } from "./graphLayout";
 import { GraphSvg } from "./GraphSvg";
 import { GraphSettingsPopover } from "./GraphSettingsPopover";
-import { GraphResult } from "@/lib/graph/run";
+import type { GraphResult } from "@/lib/graph/run";
 
 export function GraphCanvas({
   nodes,
@@ -93,15 +88,15 @@ export function GraphCanvas({
   const topo = result?.toposort;
 
   return (
-    <div className="w-full rounded-2xl bg-surface p-4 flex flex-col">
+    <div className="w-full bg-surface p-4 flex flex-col">
       {/* Header row */}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           {!!statusText && (
             <div
               className={cn(
-                "inline-flex max-w-full items-center rounded-xl px-3 py-2",
-                "bg-slate-900/70 text-white backdrop-blur",
+                "inline-flex max-w-full items-center px-3 py-2",
+                "bg-foreground text-background",
                 "text-xs md:text-sm font-mono",
 
                 "truncate",
@@ -118,7 +113,7 @@ export function GraphCanvas({
               {/* MST */}
               {mst?.edges?.length ? (
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="inline-flex items-center rounded-xl px-3 py-2 bg-slate-900/70 text-white ring-1 ring-white/10 text-xs md:text-sm font-mono">
+                  <div className="inline-flex items-center px-3 py-2 bg-foreground text-background text-xs md:text-sm font-mono">
                     MST: {mst.edges.length} edges • W={mst.totalWeight}
                   </div>
 
@@ -126,7 +121,7 @@ export function GraphCanvas({
                     {mst.edges.map((e, i) => (
                       <span
                         key={`${e.edgeId}-${i}`}
-                        className="rounded-lg px-2 py-1 text-xs font-mono bg-slate-100/80 dark:bg-slate-800/60 ring-1 ring-black/5 dark:ring-white/10"
+                        className="px-2 py-1 text-xs font-mono border border-border bg-background"
                       >
                         {e.from}—{e.to}
                         {typeof e.weight === "number" ? `(${e.weight})` : ""}
@@ -139,7 +134,7 @@ export function GraphCanvas({
               {/* Topological Order */}
               {topo?.order?.length ? (
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="inline-flex items-center rounded-xl px-3 py-2 bg-slate-900/70 text-white ring-1 ring-white/10 text-xs md:text-sm font-mono">
+                  <div className="inline-flex items-center px-3 py-2 bg-foreground text-background text-xs md:text-sm font-mono">
                     Topological order
                   </div>
 
@@ -148,7 +143,7 @@ export function GraphCanvas({
                     {topo.order.map((id, i) => (
                       <span
                         key={`${id}-${i}`}
-                        className="rounded-lg px-2 py-1 text-xs font-mono bg-slate-100/80 dark:bg-slate-800/60 ring-1 ring-black/5 dark:ring-white/10"
+                        className="px-2 py-1 text-xs font-mono border border-border bg-background"
                       >
                         {id}
                       </span>
@@ -173,7 +168,7 @@ export function GraphCanvas({
         <div className="flex-1 min-h-0  flex justify-center">
           <div
             ref={stageRef}
-            className="w-full rounded-xl bg-slate-50/40 dark:bg-slate-900/20"
+            className="w-full bg-background"
             style={{ height: "min(420px, 100%)", minHeight: "220px" }}
           >
             <GraphSvg

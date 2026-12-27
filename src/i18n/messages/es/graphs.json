@@ -118,7 +118,7 @@
           "empty": "No hay pseudocódigo disponible",
           "order": ["init", "loop", "pickMin", "add", "relax", "done"],
           "lines": {
-            "init": "elige un nodo inicial s; MST = '{'s'}'",
+            "init": "elige un nodo inicial s; MST = {s}",
             "loop": "mientras MST no contenga todos los nodos:",
             "pickMin": "  elige la arista (u,v) de menor peso con u en MST y v fuera de MST",
             "add": "  añade v a MST",

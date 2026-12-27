@@ -1,4 +1,4 @@
-import { NodeId } from "@/components/visualizer/graph/canvas/graphLayout";
+import type { NodeId } from "@/lib/graph/types";
 import type { GraphAlgorithm } from ".";
 import type { GraphStep } from "@/lib/graph/run";
 

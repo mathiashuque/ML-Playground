@@ -1,5 +1,5 @@
-import { cn } from "@/components/navbar/utils";
-import type { GraphEdge, GraphNode, NodeId } from "./graphLayout";
+import { cn } from "@/lib/cn";
+import type { GraphEdge, GraphNode, NodeId } from "@/lib/graph/types";
 import { curvedMidpoint } from "./graphLayout";
 
 export function GraphSvg({
@@ -48,7 +48,7 @@ export function GraphSvg({
           markerHeight="7"
           orient="auto-start-reverse"
         >
-          <path d="M 0 0 L 10 5 L 0 10 z" className="fill-slate-500/70" />
+          <path d="M 0 0 L 10 5 L 0 10 z" className="fill-muted-foreground" />
         </marker>
 
         <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
@@ -82,9 +82,11 @@ export function GraphSvg({
           current === e.to;
 
         const edgeCls = cn(
-          "stroke-slate-400/20 dark:stroke-slate-500/15",
-          endpointsActive && "stroke-slate-400/35 dark:stroke-slate-500/30",
-          endpointsInPath && "stroke-violet-500/90 dark:stroke-violet-400/90",
+          endpointsInPath
+            ? "stroke-viz-path"
+            : endpointsActive
+              ? "stroke-muted-foreground"
+              : "stroke-border-strong",
         );
 
         // --- trim endpoints so arrowheads don't sit under nodes ---
@@ -149,9 +151,8 @@ export function GraphSvg({
                 fontSize={weightFont}
                 textAnchor="middle"
                 dominantBaseline="middle"
-                className="select-none font-mono fill-slate-900 dark:fill-slate-100"
-                stroke="rgba(255,255,255,0.85)"
-                strokeWidth={1.25}
+                className="select-none font-mono fill-foreground stroke-surface"
+                strokeWidth={4}
                 paintOrder="stroke"
               >
                 {e.weight}
@@ -170,7 +171,6 @@ export function GraphSvg({
         const isFrontier = frontier.has(n.id);
         const isPath = path.has(n.id);
         const isCurrent = current === n.id;
-        const endpointsInPath = isPath;
         const baseStroke = Math.max(1.5, nodeRadius * 0.06);
         const pathStroke = Math.max(3, nodeRadius * 0.1);
 
@@ -184,35 +184,27 @@ export function GraphSvg({
                 ? "visited"
                 : "idle";
 
-        const cls =
-          state === "idle"
-            ? "fill-slate-200/70 dark:fill-slate-800/70 stroke-slate-400/35 dark:stroke-slate-600/35"
-            : state === "visited"
-              ? "fill-sky-500/55 stroke-sky-400/75"
-              : state === "frontier"
-                ? "fill-amber-400/80 stroke-amber-300/80"
-                : state === "path"
-                  ? "fill-violet-500/90 stroke-violet-300/80"
-                  : "fill-white dark:fill-black stroke-fuchsia-400/85";
-
-        const ring =
-          state === "current"
-            ? "drop-shadow-[0_0_0.6rem_rgba(217,70,239,0.28)]"
-            : "drop-shadow-[0_3px_10px_rgba(0,0,0,0.08)]";
+        const { shape, label } = {
+          idle: { shape: "fill-viz-idle stroke-border-strong", label: "fill-foreground" },
+          visited: { shape: "fill-viz-visited stroke-border-strong", label: "fill-foreground" },
+          frontier: { shape: "fill-viz-frontier stroke-viz-frontier", label: "fill-surface" },
+          path: { shape: "fill-viz-path stroke-viz-path", label: "fill-surface" },
+          current: { shape: "fill-surface stroke-viz-current", label: "fill-foreground" },
+        }[state];
 
         return (
           <g
             key={n.id}
             onClick={onNodeClick ? () => onNodeClick(n.id) : undefined}
-            className={cn(onNodeClick && "cursor-pointer", ring)}
+            className={cn(onNodeClick && "cursor-pointer")}
             filter={isCurrent ? "url(#softGlow)" : undefined}
           >
             <circle
               cx={p.x}
               cy={p.y}
               r={nodeRadius}
-              className={cls}
-              strokeWidth={endpointsInPath ? pathStroke : baseStroke}
+              className={shape}
+              strokeWidth={isPath || isCurrent ? pathStroke : baseStroke}
             />
             <text
               x={p.x}
@@ -220,7 +212,7 @@ export function GraphSvg({
               fontSize={fontSize}
               textAnchor="middle"
               dominantBaseline="middle"
-              className="select-none fill-slate-900 dark:fill-slate-100 font-mono"
+              className={cn("select-none font-mono", label)}
             >
               {n.label ?? n.id}
             </text>

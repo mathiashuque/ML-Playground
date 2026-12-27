@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Settings } from "lucide-react";
-import { cn } from "@/components/navbar/utils";
-import { useTranslations } from "next-intl";
+import { cn } from "@/lib/cn";
+import { useTranslator } from "@/i18n/translator-context";
 
 export function GraphSettingsPopover({
   nodeCount,
@@ -16,7 +16,7 @@ export function GraphSettingsPopover({
   nodeCount: number;
   setNodeCount: (n: number) => void;
 }) {
-  const tControls = useTranslations("graph.controls");
+  const tControls = useTranslator("graph.controls");
 
   // speed mapping (same feel as BarsCanvas)
   const MAX_DELAY = 1000;
@@ -63,9 +63,9 @@ export function GraphSettingsPopover({
         onClick={() => setOpen((v) => !v)}
         className={cn(
           "inline-flex items-center justify-center",
-          "h-9 w-9 rounded-xl",
-          " bg-surface/80 backdrop-blur",
-          "text-slate-700 dark:text-slate-200",
+          "h-9 w-9",
+          "bg-surface",
+          "text-foreground",
           "hover:bg-accent/10 transition",
         )}
       >
@@ -79,13 +79,13 @@ export function GraphSettingsPopover({
           className={cn(
             "absolute right-0 mt-2 z-50",
             "w-72 max-w-[calc(100vw-2rem)]",
-            "rounded-2xl bg-surface/95 backdrop-blur",
-            "shadow-lg",
+            "bg-surface",
+            "border border-border",
             "p-3 space-y-4",
           )}
         >
           <div>
-            <div className="text-xs font-mono text-slate-600 dark:text-slate-400">
+            <div className="text-xs font-mono text-muted-foreground">
               {tControls("nodeCount")}
             </div>
             <input
@@ -96,13 +96,13 @@ export function GraphSettingsPopover({
               onChange={(e) => setNodeCount(Number(e.target.value))}
               className="w-full"
             />
-            <div className="text-[11px] font-mono text-slate-600 dark:text-slate-400">
+            <div className="text-[11px] font-mono text-muted-foreground">
               {nodeCount}
             </div>
           </div>
 
           <div>
-            <div className="text-xs font-mono text-slate-600 dark:text-slate-400">
+            <div className="text-xs font-mono text-muted-foreground">
               {tControls("speed")}
             </div>
             <input
@@ -113,7 +113,7 @@ export function GraphSettingsPopover({
               onChange={(e) => handleSpeedChange(Number(e.target.value))}
               className="w-full"
             />
-            <div className="text-[11px] font-mono text-slate-600 dark:text-slate-400">
+            <div className="text-[11px] font-mono text-muted-foreground">
               {Math.round(sliderValue)}%
             </div>
           </div>

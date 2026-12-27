@@ -110,10 +110,10 @@ export function useGraphRun({
       return;
     }
 
-    const gen = genRef.current;
-    if (!gen) return;
+    // Created on demand, so Play and Step work before any reset or new graph.
+    genRef.current ??= algorithm.generate(initialGraphRef.current);
 
-    const { value, done } = gen.next();
+    const { value, done } = genRef.current.next();
 
     if (value) {
       const current = history[history.length - 1];

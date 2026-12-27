@@ -1,7 +1,7 @@
 "use client";
 
-import { useGraphRun } from "@/hooks/useGraphRun";
-import { VisualizerShell } from "../VisualizerShellProps";
+import { useGraphRun } from "@/lib/hooks/use-graph-run";
+import { VisualizerShell } from "../VisualizerShell";
 import { describeGraphStatus } from "@/lib/graph/DescribeGraphRun";
 import { GraphAlgorithmInfo } from "./graphAlgorithmInfo";
 import { GraphPseudocode } from "./graphPseudocode";

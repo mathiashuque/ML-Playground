@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { demoPageRegistry } from "@/components/demos/registry";
 import { getDemoBySlug, getDemos } from "@/data/demos";
@@ -14,6 +14,18 @@ const pseudocode = () =>
   screen.getAllByTestId("pseudocode-line").map((line) => line.textContent?.trim());
 
 describe("visualizer demo pages", () => {
+  // jsdom has no layout engine; the graph canvas only needs the observer to exist.
+  beforeEach(() => {
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    );
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
   it("shows bubble sort in Spanish", async () => {
     await renderDemo("bubble-sort", "es");
     expect(screen.getByRole("heading", { level: 1, name: "Ordenamiento Burbuja" })).toBeInTheDocument();
@@ -30,6 +42,11 @@ describe("visualizer demo pages", () => {
   it("shows depth-first search with its own Spanish pseudocode", async () => {
     await renderDemo("dfs", "es");
     expect(pseudocode()[0]).toBe("pila ← [inicio]");
+  });
+
+  it("shows braces in Prim's pseudocode as written", async () => {
+    await renderDemo("prim", "en");
+    expect(pseudocode()[0]).toBe("choose start node s; MST = {s}");
   });
 
   const visualizerDemos = getDemos("en").filter((demo) => demo.area !== "machine-learning");
@@ -57,6 +74,14 @@ describe("visualizer demo pages", () => {
       "dfs",
       "dijkstra",
       "astar",
+    ]);
+  });
+
+  it("covers every graph algorithm", () => {
+    expect(getDemos("es").filter((d) => d.area === "graphs").map((d) => d.slug)).toEqual([
+      "prim",
+      "kruskal",
+      "topological-sort",
     ]);
   });
 });

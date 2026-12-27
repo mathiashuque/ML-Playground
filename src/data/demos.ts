@@ -96,6 +96,27 @@ const demoMeta: DemoMeta[] = [
     featured: true,
   },
   {
+    slug: "prim",
+    area: "graphs",
+    difficulty: "intermedio",
+    status: "disponible",
+    featured: true,
+  },
+  {
+    slug: "kruskal",
+    area: "graphs",
+    difficulty: "intermedio",
+    status: "disponible",
+    featured: false,
+  },
+  {
+    slug: "topological-sort",
+    area: "graphs",
+    difficulty: "intermedio",
+    status: "disponible",
+    featured: false,
+  },
+  {
     slug: "regresion-lineal",
     area: "machine-learning",
     category: "regresion",
@@ -213,6 +234,24 @@ const demoContent: Record<Locale, Record<string, DemoContent>> = {
         "Búsqueda del camino más corto guiada por heurística para rutas más rápidas.",
       relatedConcepts: [],
     },
+    prim: {
+      name: "Algoritmo de Prim",
+      shortDescription:
+        "Construye un árbol generador mínimo agregando la arista más barata.",
+      relatedConcepts: [],
+    },
+    kruskal: {
+      name: "Algoritmo de Kruskal",
+      shortDescription:
+        "Construye un árbol generador mínimo ordenando aristas y uniendo conjuntos.",
+      relatedConcepts: [],
+    },
+    "topological-sort": {
+      name: "Ordenamiento Topológico",
+      shortDescription:
+        "Ordena los nodos en un DAG para que todas las aristas apunten hacia adelante.",
+      relatedConcepts: [],
+    },
     "regresion-lineal": {
       name: "Regresión lineal",
       shortDescription:
@@ -319,6 +358,24 @@ const demoContent: Record<Locale, Record<string, DemoContent>> = {
       name: "A* Search",
       shortDescription:
         "Heuristic-guided shortest path search for faster routing.",
+      relatedConcepts: [],
+    },
+    prim: {
+      name: "Prim's Algorithm",
+      shortDescription:
+        "Grow a minimum spanning tree by adding the cheapest edge.",
+      relatedConcepts: [],
+    },
+    kruskal: {
+      name: "Kruskal's Algorithm",
+      shortDescription:
+        "Build a minimum spanning tree by sorting edges and unioning sets.",
+      relatedConcepts: [],
+    },
+    "topological-sort": {
+      name: "Topological Sort",
+      shortDescription:
+        "Order nodes in a DAG so all edges point forward.",
       relatedConcepts: [],
     },
     "regresion-lineal": {

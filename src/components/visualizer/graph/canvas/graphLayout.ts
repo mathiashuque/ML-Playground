@@ -1,14 +1,6 @@
-export type NodeId = string;
-export type Pt = { x: number; y: number };
+import type { GraphNode, NodeId } from "@/lib/graph/types";
 
-export type GraphNode = { id: NodeId; label?: string; x: number; y: number };
-export type GraphEdge = {
-  id?: string;
-  from: NodeId;
-  to: NodeId;
-  directed?: boolean;
-  weight?: number;
-};
+export type Pt = { x: number; y: number };
 
 function clamp(v: number, lo: number, hi: number) {
   return Math.max(lo, Math.min(hi, v));

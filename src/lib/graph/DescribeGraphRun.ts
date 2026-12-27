@@ -1,5 +1,5 @@
-import { GraphEdge, GraphNode, NodeId } from "@/components/visualizer/graph/canvas/graphLayout";
-import type { useTranslations } from "next-intl";
+import type { GraphEdge, GraphNode, NodeId } from "@/lib/graph/types";
+import type { Translator } from "@/i18n/translator";
 
 // Local type: lets components call describe() without importing UI state types.
 export type DescribeGraphRun = {
@@ -15,7 +15,7 @@ export type DescribeGraphRun = {
   meta?: Record<string, unknown>;
 };
 
-type TGraphs = ReturnType<typeof useTranslations<"graphs">>;
+type TGraphs = Translator;
 
 function getStepName(activeLine: string): string {
   return activeLine.includes(".") ? activeLine.split(".").pop()! : activeLine;
@@ -43,15 +43,15 @@ export function safeT(
         console.debug("[graph status missing vars]", { key, missing, vars, raw });
       }
 
-      const picked: Record<string, string | number | Date> = {};
+      const picked: Record<string, string | number> = {};
       for (const name of needed) {
-        picked[name] = (vars[name] ?? "…") as string | number | Date;
+        picked[name] = (vars[name] ?? "…") as string | number;
       }
 
       return t(key, picked);
     }
 
-    return t(key, vars as Record<string, string | number | Date>);
+    return t(key, vars as Record<string, string | number>);
   } catch {
     return t(fallbackKey);
   }
@@ -68,7 +68,7 @@ function numberFromMeta(meta: DescribeGraphRun["meta"], key: string): number | u
 }
 
 function addIfStr(
-  vars: Record<string, string | number | Date>,
+  vars: Record<string, string | number>,
   meta: DescribeGraphRun["meta"],
   key: string,
 ) {
@@ -77,7 +77,7 @@ function addIfStr(
 }
 
 function addIfNum(
-  vars: Record<string, string | number | Date>,
+  vars: Record<string, string | number>,
   meta: DescribeGraphRun["meta"],
   key: string,
 ) {
@@ -90,10 +90,10 @@ function edgeById(edges: GraphEdge[], edgeId?: string) {
   return edges.find((e) => (e.id ?? "") === edgeId);
 }
 
-function extractVars(run: DescribeGraphRun): Record<string, string | number | Date> {
+function extractVars(run: DescribeGraphRun): Record<string, string | number> {
   const { graph, highlights, meta } = run;
 
-  const vars: Record<string, string | number | Date> = {};
+  const vars: Record<string, string | number> = {};
 
   // Common meta vars used in translations
   addIfStr(vars, meta, "from");

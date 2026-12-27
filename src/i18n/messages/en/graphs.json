@@ -118,7 +118,7 @@
           "empty": "No pseudocode available",
           "order": ["init", "loop", "pickMin", "add", "relax", "done"],
           "lines": {
-            "init": "choose start node s; MST = '{'s'}'",
+            "init": "choose start node s; MST = {s}",
             "loop": "while MST does not contain all nodes:",
             "pickMin": "  pick minimum-weight edge (u,v) with u in MST and v not in MST",
             "add": "  add v to MST",
