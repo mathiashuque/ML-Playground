@@ -121,13 +121,13 @@ const es: Dictionary = {
     toEn: "Switch to English",
   },
   footer: {
-    tagline: "ML Playground · showcase de portfolio, en construcción activa.",
+    tagline: "Algorithms Playground · showcase de portfolio, en construcción activa.",
     ariaLabel: "Enlaces del pie de página",
     catalogLink: "Catálogo",
   },
   skipLink: "Saltar al contenido principal",
   home: {
-    eyebrow: "Showcase interactivo de Machine Learning",
+    eyebrow: "Laboratorio interactivo de algoritmos",
     subheadSuffix:
       "Cada demo es interactiva: no son capturas de pantalla ni notebooks estáticos, son experimentos que puedes tocar.",
     cta: "Explorar el catálogo",
@@ -139,25 +139,25 @@ const es: Dictionary = {
         step: "01",
         title: "Explorar",
         description:
-          "Recorre el catálogo de demos organizadas por categoría, nivel y modalidad de aprendizaje.",
+          "Recorre el catálogo de demos organizadas por área y nivel.",
       },
       {
         step: "02",
         title: "Experimentar",
         description:
-          "Modifica hiperparámetros, semillas y datos de entrada, y observa el resultado en tiempo real.",
+          "Modifica parámetros y datos de entrada, avanza paso a paso y observa el resultado en tiempo real.",
       },
       {
         step: "03",
         title: "Entender",
         description:
-          "Lee cómo funciona cada algoritmo, sus métricas, sus límites y sus consideraciones en producción.",
+          "Lee cómo funciona cada algoritmo, cuánto cuesta, cuándo usarlo y cuáles son sus límites.",
       },
     ],
     featuredHeading: "Demos destacadas",
     featuredLink: "Ver catálogo completo →",
     featuredParagraph:
-      "Una selección de demos representativas del catálogo: aprendizaje supervisado, no supervisado y procesamiento de texto, todas ejecutándose por completo en el navegador.",
+      "Una selección de demos representativas del catálogo: ordenamiento, búsqueda de caminos, grafos y Machine Learning, todas ejecutándose por completo en el navegador.",
   },
   notFound: {
     title: "Página no encontrada",
@@ -170,9 +170,9 @@ const es: Dictionary = {
   demosCatalog: {
     title: "Catálogo de demos",
     description:
-      "Explora el catálogo de demos de ML Playground filtrando por categoría y nivel de dificultad.",
+      "Explora el catálogo de demos de Algorithms Playground filtrando por área y nivel de dificultad.",
     pageIntro:
-      "Filtra por categoría y nivel para encontrar la demo adecuada. Cada demo disponible ejecuta un algoritmo de ML real en el navegador, con su propio playground interactivo. Las demos marcadas como planificadas o próximamente todavía no implementan un algoritmo real y se añadirán en fases posteriores.",
+      "Filtra por área y nivel para encontrar la demo adecuada. Cada demo disponible ejecuta un algoritmo real en el navegador, con su propio playground interactivo. Las demos marcadas como planificadas o próximamente todavía no implementan un algoritmo real y se añadirán en fases posteriores.",
     filters: {
       area: "Área",
       level: "Nivel",
@@ -185,13 +185,13 @@ const es: Dictionary = {
       eyebrow: "Sin resultados",
       title: "No hay demos con esta combinación de filtros",
       description:
-        "Prueba a cambiar la categoría o el nivel, o restablece los filtros para ver el catálogo completo.",
+        "Prueba a cambiar el área o el nivel, o restablece los filtros para ver el catálogo completo.",
     },
   },
   glosario: {
     title: "Glosario",
     description:
-      "Definiciones breves de los conceptos que aparecen en las demos de ML Playground.",
+      "Definiciones breves de los conceptos que aparecen en las demos de Algorithms Playground.",
     pageIntro:
       "Una entrada por cada concepto listado en «Conceptos relacionados» a través de las demos y la sección de fundamentos. Busca por término o filtra por contenido; cada término enlaza de vuelta al lugar donde aparece.",
     eyebrow: "Referencia",
@@ -232,7 +232,7 @@ const es: Dictionary = {
     pathCompleteEyebrow: "Recorrido completado",
     pathCompleteTitle: "Ya recorriste todos los algoritmos",
     pathCompleteBody:
-      "Puedes volver al catálogo para repetir una demo, comparar modelos o explorar por categoría.",
+      "Puedes volver al catálogo para repetir una demo, comparar modelos o explorar por área.",
     backToCatalog: "Volver al catálogo",
     backToTemplate: "Volver a {name}",
   },
@@ -253,13 +253,13 @@ const en: Dictionary = {
     toEn: "Switch to English",
   },
   footer: {
-    tagline: "ML Playground · portfolio showcase, actively under construction.",
+    tagline: "Algorithms Playground · portfolio showcase, actively under construction.",
     ariaLabel: "Footer links",
     catalogLink: "Catalog",
   },
   skipLink: "Skip to main content",
   home: {
-    eyebrow: "Interactive Machine Learning showcase",
+    eyebrow: "Interactive algorithms lab",
     subheadSuffix:
       "Every demo is interactive: not screenshots or static notebooks, but experiments you can actually touch.",
     cta: "Explore the catalog",
@@ -271,25 +271,25 @@ const en: Dictionary = {
         step: "01",
         title: "Explore",
         description:
-          "Browse the demo catalog, organized by category, level, and learning style.",
+          "Browse the demo catalog, organized by area and level.",
       },
       {
         step: "02",
         title: "Experiment",
         description:
-          "Tweak hyperparameters, seeds, and input data, and watch the result update in real time.",
+          "Tweak parameters and input data, move step by step, and watch the result update in real time.",
       },
       {
         step: "03",
         title: "Understand",
         description:
-          "Read how each algorithm works, its metrics, its limits, and its production considerations.",
+          "Read how each algorithm works, what it costs, when to use it, and where its limits are.",
       },
     ],
     featuredHeading: "Featured demos",
     featuredLink: "View full catalog →",
     featuredParagraph:
-      "A selection of demos representative of the catalog: supervised learning, unsupervised learning, and text processing, all running entirely in the browser.",
+      "A selection of demos representative of the catalog: sorting, pathfinding, graphs, and Machine Learning, all running entirely in the browser.",
   },
   notFound: {
     title: "Page not found",
@@ -302,9 +302,9 @@ const en: Dictionary = {
   demosCatalog: {
     title: "Demo catalog",
     description:
-      "Explore the ML Playground demo catalog, filtering by category and difficulty level.",
+      "Explore the Algorithms Playground demo catalog, filtering by area and difficulty level.",
     pageIntro:
-      "Filter by category and level to find the right demo. Each available demo runs a real ML algorithm in the browser, with its own interactive playground. Demos marked as planned or coming soon don't implement a real algorithm yet and will be added in later phases.",
+      "Filter by area and level to find the right demo. Each available demo runs a real algorithm in the browser, with its own interactive playground. Demos marked as planned or coming soon don't implement a real algorithm yet and will be added in later phases.",
     filters: {
       area: "Area",
       level: "Level",
@@ -317,12 +317,12 @@ const en: Dictionary = {
       eyebrow: "No results",
       title: "No demos match this filter combination",
       description:
-        "Try changing the category or level, or reset the filters to see the full catalog.",
+        "Try changing the area or level, or reset the filters to see the full catalog.",
     },
   },
   glosario: {
     title: "Glossary",
-    description: "Short definitions of the concepts that appear across ML Playground demos.",
+    description: "Short definitions of the concepts that appear across Algorithms Playground demos.",
     pageIntro:
       "One entry per concept listed under “Related concepts” across the demos and the fundamentals section. Search by term or filter by content; each term links back to where it appears.",
     eyebrow: "Reference",
@@ -363,7 +363,7 @@ const en: Dictionary = {
     pathCompleteEyebrow: "Path completed",
     pathCompleteTitle: "You've gone through every algorithm",
     pathCompleteBody:
-      "You can go back to the catalog to redo a demo, compare models, or explore by category.",
+      "You can go back to the catalog to redo a demo, compare models, or explore by area.",
     backToCatalog: "Back to catalog",
     backToTemplate: "Back to {name}",
   },

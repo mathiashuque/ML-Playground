@@ -5,7 +5,7 @@
  * explicit choice: `data-theme` is removed from `<html>` and
  * `prefers-color-scheme` decides, same as before this feature existed.
  */
-export const THEME_STORAGE_KEY = "ml-playground-theme";
+export const THEME_STORAGE_KEY = "algorithms-playground-theme";
 
 export const THEMES = ["light", "dark", "system"] as const;
 export type Theme = (typeof THEMES)[number];

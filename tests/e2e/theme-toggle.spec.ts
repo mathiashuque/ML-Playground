@@ -30,7 +30,7 @@ test("theme toggle persists across reload without a hydration mismatch", async (
 
   await page.getByRole("button", { name: "Sistema", exact: true }).click();
   await expect(page.locator("html")).not.toHaveAttribute("data-theme", /.+/);
-  expect(await page.evaluate(() => localStorage.getItem("ml-playground-theme"))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem("algorithms-playground-theme"))).toBeNull();
 
   expect(consoleErrors.filter((e) => /hydrat/i.test(e))).toEqual([]);
 });
