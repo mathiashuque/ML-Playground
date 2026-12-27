@@ -1,5 +1,6 @@
 import type {
   Demo,
+  DemoArea,
   DemoCategory,
   DemoDifficulty,
   DemoLearningType,
@@ -9,9 +10,10 @@ import type { Locale } from "@/i18n/config";
 
 interface DemoMeta {
   slug: string;
-  category: DemoCategory;
+  area: DemoArea;
+  category?: DemoCategory;
   difficulty: DemoDifficulty;
-  learningType: DemoLearningType;
+  learningType?: DemoLearningType;
   status: DemoStatus;
   featured: boolean;
 }
@@ -25,6 +27,7 @@ interface DemoContent {
 const demoMeta: DemoMeta[] = [
   {
     slug: "regresion-lineal",
+    area: "machine-learning",
     category: "regresion",
     difficulty: "principiante",
     learningType: "supervisado",
@@ -33,6 +36,7 @@ const demoMeta: DemoMeta[] = [
   },
   {
     slug: "knn",
+    area: "machine-learning",
     category: "clasificacion",
     difficulty: "principiante",
     learningType: "supervisado",
@@ -41,6 +45,7 @@ const demoMeta: DemoMeta[] = [
   },
   {
     slug: "arbol-decision",
+    area: "machine-learning",
     category: "clasificacion",
     difficulty: "intermedio",
     learningType: "supervisado",
@@ -49,6 +54,7 @@ const demoMeta: DemoMeta[] = [
   },
   {
     slug: "regresion-logistica",
+    area: "machine-learning",
     category: "clasificacion",
     difficulty: "intermedio",
     learningType: "supervisado",
@@ -57,6 +63,7 @@ const demoMeta: DemoMeta[] = [
   },
   {
     slug: "k-means",
+    area: "machine-learning",
     category: "clustering",
     difficulty: "intermedio",
     learningType: "no-supervisado",
@@ -65,6 +72,7 @@ const demoMeta: DemoMeta[] = [
   },
   {
     slug: "tfidf-similitud",
+    area: "machine-learning",
     category: "nlp",
     difficulty: "intermedio",
     learningType: "no-supervisado",

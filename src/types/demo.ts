@@ -1,3 +1,6 @@
+export type DemoArea = "sorting" | "pathfinding" | "graphs" | "machine-learning";
+
+/** Second-level label, only used inside machine learning. */
 export type DemoCategory =
   | "fundamentos"
   | "regresion"
@@ -15,9 +18,10 @@ export interface Demo {
   slug: string;
   name: string;
   shortDescription: string;
-  category: DemoCategory;
+  area: DemoArea;
+  category?: DemoCategory;
   difficulty: DemoDifficulty;
-  learningType: DemoLearningType;
+  learningType?: DemoLearningType;
   status: DemoStatus;
   relatedConcepts: string[];
   featured: boolean;

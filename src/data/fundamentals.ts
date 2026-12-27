@@ -22,6 +22,7 @@ const fundamentalsContent: Record<
 export function getFundamentals(locale: Locale): Demo {
   return {
     slug: "fundamentos",
+    area: "machine-learning",
     category: "fundamentos",
     difficulty: "principiante",
     learningType: "transversal",

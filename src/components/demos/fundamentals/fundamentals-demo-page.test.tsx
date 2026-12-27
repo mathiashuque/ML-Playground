@@ -7,6 +7,7 @@ const demo: Demo = {
   slug: "fundamentos",
   name: "Fundamentos: métricas, overfitting y partición de datos",
   shortDescription: "Divide manualmente un dataset en entrenamiento y test.",
+  area: "machine-learning",
   category: "fundamentos",
   difficulty: "principiante",
   learningType: "transversal",

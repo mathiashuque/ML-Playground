@@ -3,14 +3,14 @@
 import { useMemo, useState } from "react";
 import type { Demo } from "@/types/demo";
 import {
-  ALL_CATEGORIES,
+  ALL_AREAS,
   ALL_DIFFICULTIES,
   defaultDemoFilters,
   filterDemos,
   isDefaultFilters,
   type DemoFilters,
 } from "@/lib/demo-filters";
-import { categoryLabels, categoryOrder, difficultyLabels, difficultyOrder } from "@/data/taxonomy";
+import { areaLabels, areaOrder, difficultyLabels, difficultyOrder } from "@/data/taxonomy";
 import { FilterGroup } from "@/components/ui/filter-group";
 import { DemoCard } from "@/components/ui/demo-card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -38,17 +38,17 @@ export function CatalogClient({
     })),
   ];
 
-  const categoryOptions = useMemo(
+  const areaOptions = useMemo(
     () => [
-      { value: ALL_CATEGORIES, label: filterLabels.allCategories },
-      ...categoryOrder
-        .filter((category) => demos.some((demo) => demo.category === category))
-        .map((category) => ({
-          value: category,
-          label: categoryLabels[lang][category],
+      { value: ALL_AREAS, label: filterLabels.allAreas },
+      ...areaOrder
+        .filter((area) => demos.some((demo) => demo.area === area))
+        .map((area) => ({
+          value: area,
+          label: areaLabels[lang][area],
         })),
     ],
-    [demos, lang, filterLabels.allCategories],
+    [demos, lang, filterLabels.allAreas],
   );
 
   const filteredDemos = useMemo(() => filterDemos(demos, filters), [demos, filters]);
@@ -59,14 +59,14 @@ export function CatalogClient({
       <div className="flex flex-col gap-6 border border-border bg-surface p-5 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
         <div className="flex flex-col gap-6 sm:flex-row sm:gap-8">
           <FilterGroup
-            legend={filterLabels.category}
-            name="category"
-            options={categoryOptions}
-            selectedValue={filters.category}
+            legend={filterLabels.area}
+            name="area"
+            options={areaOptions}
+            selectedValue={filters.area}
             onChange={(value) =>
               setFilters((current) => ({
                 ...current,
-                category: value as DemoFilters["category"],
+                area: value as DemoFilters["area"],
               }))
             }
           />

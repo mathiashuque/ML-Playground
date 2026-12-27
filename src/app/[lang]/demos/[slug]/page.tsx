@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { getDemos, getDemoBySlug } from "@/data/demos";
-import { categoryLabels, difficultyLabels, statusLabels } from "@/data/taxonomy";
+import { areaLabels, categoryLabels, demoLabels, difficultyLabels, statusLabels } from "@/data/taxonomy";
 import { DemoShell } from "@/components/demos/demo-shell";
 import { demoPageRegistry } from "@/components/demos/registry";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -32,11 +32,7 @@ export async function generateMetadata({ params }: DemoPageProps): Promise<Metad
   return {
     title: demo.name,
     description: demo.shortDescription,
-    keywords: [
-      ...demo.relatedConcepts,
-      categoryLabels[lang][demo.category],
-      difficultyLabels[lang][demo.difficulty],
-    ],
+    keywords: [...demo.relatedConcepts, ...demoLabels(demo, lang)],
     alternates: {
       canonical: url,
       languages: { es: `/es/demos/${demo.slug}`, en: `/en/demos/${demo.slug}` },
@@ -63,7 +59,7 @@ function demoJsonLd(demo: Demo, lang: Locale) {
     description: demo.shortDescription,
     url: absoluteUrl(localeHref(lang, `/demos/${demo.slug}`)),
     educationalLevel: difficultyLabels[lang][demo.difficulty],
-    about: categoryLabels[lang][demo.category],
+    about: demo.category ? categoryLabels[lang][demo.category] : areaLabels[lang][demo.area],
     teaches: demo.relatedConcepts,
     isAccessibleForFree: true,
     learningResourceType: "Interactive demo",

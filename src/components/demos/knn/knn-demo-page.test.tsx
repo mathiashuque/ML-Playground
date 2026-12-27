@@ -7,6 +7,7 @@ const demo: Demo = {
   slug: "knn",
   name: "K-Nearest Neighbors",
   shortDescription: "Clasifica un punto nuevo según sus vecinos más cercanos.",
+  area: "machine-learning",
   category: "clasificacion",
   difficulty: "principiante",
   learningType: "supervisado",

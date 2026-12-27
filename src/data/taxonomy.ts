@@ -1,10 +1,29 @@
 import type {
+  Demo,
+  DemoArea,
   DemoCategory,
   DemoDifficulty,
   DemoLearningType,
   DemoStatus,
 } from "@/types/demo";
 import type { Locale } from "@/i18n/config";
+
+export const areaLabels: Record<Locale, Record<DemoArea, string>> = {
+  es: {
+    sorting: "Ordenamiento",
+    pathfinding: "Búsqueda de caminos",
+    graphs: "Grafos",
+    "machine-learning": "Machine Learning",
+  },
+  en: {
+    sorting: "Sorting",
+    pathfinding: "Pathfinding",
+    graphs: "Graphs",
+    "machine-learning": "Machine Learning",
+  },
+};
+
+export const areaOrder: DemoArea[] = ["sorting", "pathfinding", "graphs", "machine-learning"];
 
 export const categoryLabels: Record<Locale, Record<DemoCategory, string>> = {
   es: {
@@ -62,16 +81,17 @@ export const statusLabels: Record<Locale, Record<DemoStatus, string>> = {
   },
 };
 
-export const categoryOrder: DemoCategory[] = [
-  "fundamentos",
-  "regresion",
-  "clasificacion",
-  "clustering",
-  "nlp",
-];
-
 export const difficultyOrder: DemoDifficulty[] = [
   "principiante",
   "intermedio",
   "avanzado",
 ];
+
+/** Area, then category when the demo has one, then level. */
+export function demoLabels(demo: Demo, locale: Locale): string[] {
+  return [
+    areaLabels[locale][demo.area],
+    ...(demo.category ? [categoryLabels[locale][demo.category]] : []),
+    difficultyLabels[locale][demo.difficulty],
+  ];
+}

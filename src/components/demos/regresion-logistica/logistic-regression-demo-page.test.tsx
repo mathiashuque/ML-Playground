@@ -7,6 +7,7 @@ const demo: Demo = {
   slug: "regresion-logistica",
   name: "Regresión logística",
   shortDescription: "Ajusta una frontera lineal que separa dos clases.",
+  area: "machine-learning",
   category: "clasificacion",
   difficulty: "intermedio",
   learningType: "supervisado",

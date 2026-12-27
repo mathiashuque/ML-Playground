@@ -44,9 +44,9 @@ export interface Dictionary {
     description: string;
     pageIntro: string;
     filters: {
-      category: string;
+      area: string;
       level: string;
-      allCategories: string;
+      allAreas: string;
       allLevels: string;
       reset: string;
     };
@@ -173,9 +173,9 @@ const es: Dictionary = {
     pageIntro:
       "Filtra por categoría y nivel para encontrar la demo adecuada. Cada demo disponible ejecuta un algoritmo de ML real en el navegador, con su propio playground interactivo. Las demos marcadas como planificadas o próximamente todavía no implementan un algoritmo real y se añadirán en fases posteriores.",
     filters: {
-      category: "Categoría",
+      area: "Área",
       level: "Nivel",
-      allCategories: "Todas",
+      allAreas: "Todas las áreas",
       allLevels: "Todos",
       reset: "Restablecer filtros",
     },
@@ -304,9 +304,9 @@ const en: Dictionary = {
     pageIntro:
       "Filter by category and level to find the right demo. Each available demo runs a real ML algorithm in the browser, with its own interactive playground. Demos marked as planned or coming soon don't implement a real algorithm yet and will be added in later phases.",
     filters: {
-      category: "Category",
+      area: "Area",
       level: "Level",
-      allCategories: "All",
+      allAreas: "All areas",
       allLevels: "All",
       reset: "Reset filters",
     },
