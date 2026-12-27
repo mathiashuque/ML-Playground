@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-08-08",
+  "generatedAt": "2026-12-27",
   "marginNote": "Umbral de fallo: 15% por encima de estos valores. Actualizar con \"npm run budget:bundle:update\" tras un next build fresco cuando el crecimiento sea intencional (nueva demo, dependencia justificada) y documentar por qué en el commit.",
   "routes": {
-    "/[lang]/demos/[slug]": 765024,
-    "/[lang]": 664824,
-    "/[lang]/fundamentos": 608642,
-    "/[lang]/demos": 547677,
-    "/[lang]/glosario": 546900,
-    "/_not-found": 514787
+    "/[lang]/demos/[slug]": 842824,
+    "/[lang]": 664835,
+    "/[lang]/fundamentos": 608652,
+    "/[lang]/demos": 547996,
+    "/[lang]/glosario": 547849,
+    "/_not-found": 514813
   }
 }

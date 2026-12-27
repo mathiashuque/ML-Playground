@@ -9,7 +9,7 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],
-    exclude: ["node_modules", ".next", "tests/e2e/**", "legacy/**"],
+    exclude: ["node_modules", ".next", "tests/e2e/**"],
     coverage: {
       provider: "v8",
       reporter: ["text", "html"],
