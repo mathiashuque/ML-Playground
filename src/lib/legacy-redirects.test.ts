@@ -17,6 +17,12 @@ describe("legacy redirects", () => {
     [`${VISUALIZER}/es/algorithms/pathfinding/astar`, "/es/demos/astar"],
     [`${VISUALIZER}/en/algorithms/graph/topological-sort`, "/en/demos/topological-sort"],
     [`${VISUALIZER}/es/glossary`, "/es/glosario"],
+    // The old site also answered without a language; the proxy picks one after the redirect.
+    [`${VISUALIZER}/algorithms`, "/demos"],
+    [`${VISUALIZER}/algorithms/sorting/bubble`, "/demos/bubble-sort"],
+    [`${VISUALIZER}/algorithms/pathfinding/astar`, "/demos/astar"],
+    [`${VISUALIZER}/algorithms/graph/prim`, "/demos/prim"],
+    [`${VISUALIZER}/glossary`, "/glosario"],
   ])("sends %s to %s", async (url, path) => {
     const response = await getResponse({ url, nextConfig });
     expect(response.status).toBe(308);

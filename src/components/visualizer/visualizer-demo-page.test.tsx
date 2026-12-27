@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { demoPageRegistry } from "@/components/demos/registry";
 import { getDemoBySlug, getDemos } from "@/data/demos";
 import type { Locale } from "@/i18n/config";
@@ -47,6 +47,16 @@ describe("visualizer demo pages", () => {
   it("shows braces in Prim's pseudocode as written", async () => {
     await renderDemo("prim", "en");
     expect(pseudocode()[0]).toBe("choose start node s; MST = {s}");
+  });
+
+  it("keeps the goal on the grid at the smallest size", async () => {
+    await renderDemo("bfs", "en");
+    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+    const [rows, cols] = screen.getAllByRole<HTMLInputElement>("slider");
+    fireEvent.change(rows, { target: { value: rows.min } });
+    fireEvent.change(cols, { target: { value: cols.min } });
+    expect(document.querySelectorAll(".bg-viz-goal")).toHaveLength(1);
+    expect(document.querySelectorAll(".bg-viz-start")).toHaveLength(1);
   });
 
   const visualizerDemos = getDemos("en").filter((demo) => demo.area !== "machine-learning");

@@ -15,11 +15,17 @@ function fromHost(host: string, rules: [source: string, destination: string][]):
 export const legacyRedirects: Redirect[] = [
   ...fromHost("ml-playground.mathiashuque.dev", [["/:path*", "/:path*"]]),
   ...fromHost("algoviz.mathiashuque.dev", [
-    ["/:lang(es|en)/algorithms", "/:lang/demos"],
-    ["/:lang(es|en)/algorithms/sorting/:name", "/:lang/demos/:name-sort"],
-    ["/:lang(es|en)/algorithms/pathfinding/:name", "/:lang/demos/:name"],
-    ["/:lang(es|en)/algorithms/graph/:name", "/:lang/demos/:name"],
-    ["/:lang(es|en)/glossary", "/:lang/glosario"],
+    // With a language, then without one.
+    ...["/:lang(es|en)", ""].flatMap((source): [string, string][] => {
+      const lang = source && "/:lang";
+      return [
+        [`${source}/algorithms`, `${lang}/demos`],
+        [`${source}/algorithms/sorting/:name`, `${lang}/demos/:name-sort`],
+        [`${source}/algorithms/pathfinding/:name`, `${lang}/demos/:name`],
+        [`${source}/algorithms/graph/:name`, `${lang}/demos/:name`],
+        [`${source}/glossary`, `${lang}/glosario`],
+      ];
+    }),
     ["/:path*", "/:path*"],
   ]),
 ];

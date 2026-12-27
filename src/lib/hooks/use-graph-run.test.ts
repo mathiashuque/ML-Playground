@@ -46,6 +46,23 @@ describe("useGraphRun", () => {
 
     act(() => result.current.playPause());
     act(() => vi.advanceTimersByTime(120));
-    expect(result.current.run.metrics.steps).toBe(2);
+    expect(result.current.run.metrics.steps).toBe(1);
   });
+
+  it.each(["prim", "kruskal", "topological-sort"])(
+    "%s keeps its answer when a node is clicked after stepping back",
+    (key) => {
+      const finish = (interrupt: boolean) => {
+        const { result } = setup(key);
+        for (let i = 0; i < 14; i++) act(() => result.current.step());
+        if (interrupt) {
+          for (let i = 0; i < 10; i++) act(() => result.current.stepBack());
+          act(() => result.current.onNodeClick("2"));
+        }
+        for (let i = 0; i < 100; i++) act(() => result.current.step());
+        return result.current.run.result;
+      };
+      expect(finish(true)).toEqual(finish(false));
+    },
+  );
 });

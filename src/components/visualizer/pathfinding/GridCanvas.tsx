@@ -178,7 +178,7 @@ export function GridCanvas({
                   </div>
                   <input
                     type="range"
-                    min={5}
+                    min={8}
                     max={30}
                     value={rows}
                     onChange={(e) => setRows(Number(e.target.value))}
@@ -195,7 +195,7 @@ export function GridCanvas({
                   </div>
                   <input
                     type="range"
-                    min={5}
+                    min={8}
                     max={30}
                     value={cols}
                     onChange={(e) => setCols(Number(e.target.value))}

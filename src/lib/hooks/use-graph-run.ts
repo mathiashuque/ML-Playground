@@ -152,22 +152,10 @@ export function useGraphRun({
   const playPause = () => setIsPlaying((p) => !p);
 
   // Optional: clicking a node can set "current" (and stop autoplay)
+  // Only highlights the node: history and generator must stay in step with each other.
   const onNodeClick = (id: string) => {
     stop();
-
-    const history = historyRef.current;
-    const current = history[cursorRef.current];
-
-    // Push a synthetic step so it participates in history/stepBack.
-    const synthetic: GraphStep = {
-      actions: [{ type: "setCurrent", id }],
-      meta: { line: current.activeLine, current: id },
-    };
-
-    const next = applyGraphStep(current, synthetic);
-    historyRef.current = [...history.slice(0, cursorRef.current + 1), next];
-    cursorRef.current = historyRef.current.length - 1;
-    setRun(next);
+    setRun((prev) => ({ ...prev, highlights: { ...prev.highlights, current: id } }));
   };
 
   // playback loop

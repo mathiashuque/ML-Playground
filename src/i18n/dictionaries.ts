@@ -193,7 +193,7 @@ const es: Dictionary = {
     description:
       "Definiciones breves de los conceptos que aparecen en las demos de Algorithms Playground.",
     pageIntro:
-      "Una entrada por cada concepto listado en «Conceptos relacionados» a través de las demos y la sección de fundamentos. Busca por término o filtra por contenido; cada término enlaza de vuelta al lugar donde aparece.",
+      "Los conceptos que aparecen en las demos y en la sección de fundamentos, más algunas nociones generales sobre algoritmos. Busca por término o filtra por contenido; cuando un concepto aparece en una demo, su entrada enlaza a ella.",
     eyebrow: "Referencia",
     search: { label: "Buscar", placeholder: "Término o definición…" },
     algorithm: { label: "Algoritmo", all: "Todos" },
@@ -230,7 +230,7 @@ const es: Dictionary = {
     nextStep: "Siguiente paso",
     goToTemplate: "Ir a {name}",
     pathCompleteEyebrow: "Recorrido completado",
-    pathCompleteTitle: "Ya recorriste todos los algoritmos",
+    pathCompleteTitle: "Ya recorriste todas las demos de Machine Learning",
     pathCompleteBody:
       "Puedes volver al catálogo para repetir una demo, comparar modelos o explorar por área.",
     backToCatalog: "Volver al catálogo",
@@ -324,7 +324,7 @@ const en: Dictionary = {
     title: "Glossary",
     description: "Short definitions of the concepts that appear across Algorithms Playground demos.",
     pageIntro:
-      "One entry per concept listed under “Related concepts” across the demos and the fundamentals section. Search by term or filter by content; each term links back to where it appears.",
+      "The concepts that appear in the demos and the fundamentals section, plus a few general ideas about algorithms. Search by term or filter by content; when a concept appears in a demo, its entry links to it.",
     eyebrow: "Reference",
     search: { label: "Search", placeholder: "Term or definition…" },
     algorithm: { label: "Algorithm", all: "All" },
@@ -361,7 +361,7 @@ const en: Dictionary = {
     nextStep: "Next step",
     goToTemplate: "Go to {name}",
     pathCompleteEyebrow: "Path completed",
-    pathCompleteTitle: "You've gone through every algorithm",
+    pathCompleteTitle: "You've gone through every Machine Learning demo",
     pathCompleteBody:
       "You can go back to the catalog to redo a demo, compare models, or explore by area.",
     backToCatalog: "Back to catalog",

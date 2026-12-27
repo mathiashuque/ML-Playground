@@ -20,8 +20,8 @@ implemented from scratch and shown step by step instead of calling a library.
 ## Highlights
 
 - **Step-by-step playback:** sorting, pathfinding and graph demos can be
-  played, paused and stepped both ways, with matching pseudocode and a status
-  line for every step.
+  played, paused and stepped both ways, with a status line for every step and
+  highlighted pseudocode.
 - **Machine learning from first principles:** OLS and gradient descent, CART,
   Lloyd's algorithm with k-means++, and a full TF-IDF pipeline.
 - **Shareable state:** machine learning demos keep their dataset and settings
