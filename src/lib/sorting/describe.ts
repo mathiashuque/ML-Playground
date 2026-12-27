@@ -1,4 +1,4 @@
-import type { useTranslations } from "next-intl";
+import type { Translator } from "@/i18n/translator";
 
 // Local type: lets components call describe() without importing UI state types.
 export type DescribeRun = {
@@ -8,7 +8,7 @@ export type DescribeRun = {
   meta?: Record<string, unknown>;
 };
 
-type TSorting = ReturnType<typeof useTranslations<"sorting">>;
+type TSorting = Translator;
 
 function getStepName(activeLine: string): string {
   return activeLine.includes(".") ? activeLine.split(".").pop()! : activeLine;
@@ -36,15 +36,15 @@ export function safeT(
         console.debug("[status missing vars]", { key, missing, vars, raw });
       }
 
-      const picked: Record<string, string | number | Date> = {};
+      const picked: Record<string, string | number> = {};
       for (const name of needed) {
-        picked[name] = (vars[name] ?? "…") as string | number | Date;
+        picked[name] = (vars[name] ?? "…") as string | number;
       }
 
       return t(key, picked);
     }
 
-    return t(key, vars as Record<string, string | number | Date>);
+    return t(key, vars as Record<string, string | number>);
   } catch {
     return t(fallbackKey);
   }
@@ -55,16 +55,16 @@ function numberFromMeta(meta: DescribeRun["meta"], key: string): number | undefi
   return typeof v === "number" ? v : undefined;
 }
 
-function addIfNum(vars: Record<string, string | number | Date>, meta: DescribeRun["meta"], key: string) {
+function addIfNum(vars: Record<string, string | number>, meta: DescribeRun["meta"], key: string) {
   const v = numberFromMeta(meta, key);
   if (v !== undefined) vars[key] = v;
 }
 
-function extractVars(run: DescribeRun): Record<string, string | number | Date> {
+function extractVars(run: DescribeRun): Record<string, string | number> {
   const { array, highlights, meta } = run;
   const { compare, swap } = highlights;
 
-  const vars: Record<string, string | number | Date> = {};
+  const vars: Record<string, string | number> = {};
 
   // Common meta vars used across algorithms
   addIfNum(vars, meta, "i");

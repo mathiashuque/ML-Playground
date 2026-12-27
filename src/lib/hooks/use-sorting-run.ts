@@ -80,10 +80,10 @@ export function useSortingRun({
       return;
     }
 
-    const gen = genRef.current;
-    if (!gen) return;
+    // Created on demand, so Play and Step work before any reset or shuffle.
+    genRef.current ??= algorithm.generate(initialArrayRef.current.slice());
 
-    const { value, done } = gen.next();
+    const { value, done } = genRef.current.next();
 
     if (value) {
       const current = history[history.length - 1];

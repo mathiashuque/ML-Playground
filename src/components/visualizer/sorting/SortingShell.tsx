@@ -1,12 +1,12 @@
 "use client";
 
-import { useSortingRun } from "@/hooks/useSortingRun";
+import { useSortingRun } from "@/lib/hooks/use-sorting-run";
 import { SortingPseudocode } from "@/components/visualizer/sorting/SortingPseudocode";
 import { SortingAlgorithmInfo } from "./SortingAlgorithmInfo";
 import { BarsCanvas } from "./BarsCanvas";
 import { SortingControls } from "./SortingControls";
 import { describeStatus } from "@/lib/sorting/describe";
-import { VisualizerShell } from "../VisualizerShellProps";
+import { VisualizerShell } from "../VisualizerShell";
 
 export function SortingShell({ algorithmKey }: { algorithmKey: string }) {
   return (

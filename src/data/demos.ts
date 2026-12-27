@@ -26,6 +26,48 @@ interface DemoContent {
 
 const demoMeta: DemoMeta[] = [
   {
+    slug: "bubble-sort",
+    area: "sorting",
+    difficulty: "principiante",
+    status: "disponible",
+    featured: false,
+  },
+  {
+    slug: "selection-sort",
+    area: "sorting",
+    difficulty: "principiante",
+    status: "disponible",
+    featured: false,
+  },
+  {
+    slug: "insertion-sort",
+    area: "sorting",
+    difficulty: "principiante",
+    status: "disponible",
+    featured: false,
+  },
+  {
+    slug: "merge-sort",
+    area: "sorting",
+    difficulty: "intermedio",
+    status: "disponible",
+    featured: false,
+  },
+  {
+    slug: "quick-sort",
+    area: "sorting",
+    difficulty: "intermedio",
+    status: "disponible",
+    featured: true,
+  },
+  {
+    slug: "heap-sort",
+    area: "sorting",
+    difficulty: "intermedio",
+    status: "disponible",
+    featured: false,
+  },
+  {
     slug: "regresion-lineal",
     area: "machine-learning",
     category: "regresion",
@@ -83,6 +125,42 @@ const demoMeta: DemoMeta[] = [
 
 const demoContent: Record<Locale, Record<string, DemoContent>> = {
   es: {
+    "bubble-sort": {
+      name: "Ordenamiento Burbuja",
+      shortDescription:
+        "Intercambia repetidamente elementos adyacentes hasta que estén ordenados.",
+      relatedConcepts: [],
+    },
+    "selection-sort": {
+      name: "Ordenamiento por Selección",
+      shortDescription:
+        "Selecciona el elemento más pequeño restante y colócalo en orden.",
+      relatedConcepts: [],
+    },
+    "insertion-sort": {
+      name: "Ordenamiento por Inserción",
+      shortDescription:
+        "Construye un prefijo ordenado insertando cada elemento en su lugar.",
+      relatedConcepts: [],
+    },
+    "merge-sort": {
+      name: "Ordenamiento por Mezcla",
+      shortDescription:
+        "Divide, ordena subarreglos y luego los fusiona.",
+      relatedConcepts: [],
+    },
+    "quick-sort": {
+      name: "Ordenamiento Rápido",
+      shortDescription:
+        "Particiona alrededor de un pivote y luego ordena recursivamente.",
+      relatedConcepts: [],
+    },
+    "heap-sort": {
+      name: "Ordenamiento por Heap (Heapsort)",
+      shortDescription:
+        "Construye un max-heap y luego mueve repetidamente el máximo al final.",
+      relatedConcepts: [],
+    },
     "regresion-lineal": {
       name: "Regresión lineal",
       shortDescription:
@@ -131,6 +209,42 @@ const demoContent: Record<Locale, Record<string, DemoContent>> = {
     },
   },
   en: {
+    "bubble-sort": {
+      name: "Bubble Sort",
+      shortDescription:
+        "Repeatedly swap adjacent elements until sorted.",
+      relatedConcepts: [],
+    },
+    "selection-sort": {
+      name: "Selection Sort",
+      shortDescription:
+        "Select the smallest remaining element and place it in order.",
+      relatedConcepts: [],
+    },
+    "insertion-sort": {
+      name: "Insertion Sort",
+      shortDescription:
+        "Build a sorted prefix by inserting each element into place.",
+      relatedConcepts: [],
+    },
+    "merge-sort": {
+      name: "Merge Sort",
+      shortDescription:
+        "Divide, sort subarrays, then merge them back together.",
+      relatedConcepts: [],
+    },
+    "quick-sort": {
+      name: "Quick Sort",
+      shortDescription:
+        "Partition around a pivot, then recursively sort partitions.",
+      relatedConcepts: [],
+    },
+    "heap-sort": {
+      name: "Heap Sort",
+      shortDescription:
+        "Builds a max-heap, then repeatedly moves the maximum element to the end.",
+      relatedConcepts: [],
+    },
     "regresion-lineal": {
       name: "Linear regression",
       shortDescription:

@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useTranslations } from "next-intl";
-import { cn } from "@/components/navbar/utils";
+import { useTranslator } from "@/i18n/translator-context";
+import { cn } from "@/lib/cn";
 import { Settings } from "lucide-react";
 
 export function BarsCanvas({
@@ -31,7 +31,7 @@ export function BarsCanvas({
   speed: number;
   setSpeed: (ms: number) => void;
 }) {
-  const tControls = useTranslations("sorting.controls");
+  const tControls = useTranslator("sorting.controls");
 
   const max = Math.max(...array, 1);
 
@@ -72,7 +72,7 @@ export function BarsCanvas({
   }, [open]);
 
   return (
-    <div className="w-full rounded-2xl bg-surface flex flex-col">
+    <div className="w-full bg-surface flex flex-col">
       {" "}
       {/* Header row (NO absolute positioning) */}
       <div className="flex items-start justify-between gap-3">
@@ -80,8 +80,8 @@ export function BarsCanvas({
           {!!statusText && (
             <div
               className={cn(
-                "inline-flex max-w-full items-center rounded-xl px-3 py-2",
-                "bg-slate-900/70 text-white backdrop-blur",
+                "inline-flex max-w-full items-center px-3 py-2",
+                "bg-foreground text-background",
                 "text-xs md:text-sm font-mono",
                 "truncate",
               )}
@@ -101,9 +101,9 @@ export function BarsCanvas({
             onClick={() => setOpen((v) => !v)}
             className={cn(
               "inline-flex items-center justify-center",
-              "h-9 w-9 rounded-xl",
-              " bg-surface/80 backdrop-blur",
-              "text-slate-700 dark:text-slate-200",
+              "h-9 w-9",
+              "bg-surface",
+              "text-foreground",
               "hover:bg-accent/10 transition",
             )}
           >
@@ -117,13 +117,13 @@ export function BarsCanvas({
               className={cn(
                 "absolute right-0 mt-2",
                 "w-64 max-w-[calc(100vw-2rem)]", // replaces w-65
-                "rounded-2xl bg-surface/95 backdrop-blur",
-                "shadow-lg",
+                "bg-surface",
+                "border border-border",
                 "p-3 space-y-3",
               )}
             >
               <div>
-                <div className="text-xs font-mono text-slate-600 dark:text-slate-400">
+                <div className="text-xs font-mono text-muted-foreground">
                   {tControls("arraySize")}
                 </div>
                 <input
@@ -134,13 +134,13 @@ export function BarsCanvas({
                   onChange={(e) => setSize(Number(e.target.value))}
                   className="w-full"
                 />
-                <div className="text-[11px] font-mono text-slate-600 dark:text-slate-400">
+                <div className="text-[11px] font-mono text-muted-foreground">
                   {size}
                 </div>
               </div>
 
               <div>
-                <div className="text-xs font-mono text-slate-600 dark:text-slate-400">
+                <div className="text-xs font-mono text-muted-foreground">
                   {tControls("speed")}
                 </div>
                 <input
@@ -151,7 +151,7 @@ export function BarsCanvas({
                   onChange={(e) => handleSpeedChange(Number(e.target.value))}
                   className="w-full"
                 />
-                <div className="text-[11px] font-mono text-slate-600 dark:text-slate-400">
+                <div className="text-[11px] font-mono text-muted-foreground">
                   {Math.round(sliderValue)}%
                 </div>
               </div>
@@ -163,7 +163,7 @@ export function BarsCanvas({
       <div className="mt-4 flex-1 min-h-0 flex flex-col">
         <div className="flex-1 min-h-0 overflow-hidden flex justify-center">
           <div
-            className="w-full rounded-xl overflow-hidden"
+            className="w-full overflow-hidden"
             style={{
               height: "min(520px, 100%)", // ✅ max height so 25% zoom isn't gigantic
               minHeight: "220px", // ✅ min height so 150% zoom doesn't vanish
@@ -202,21 +202,16 @@ export function BarsCanvas({
                   <div
                     key={idx}
                     className={cn(
-                      "rounded-md transition-[height,background-color,box-shadow] duration-150",
-                      state === "unsorted" &&
-                        "bg-slate-400/40 dark:bg-slate-500/30",
-                      state === "sorted" &&
-                        "bg-emerald-500 ring-2 ring-emerald-400/60",
-                      state === "cursor" &&
-                        "bg-sky-400/60 ring-2 ring-sky-300/40",
-                      state === "compare" &&
-                        "bg-amber-400 ring-2 ring-amber-300/70",
-                      state === "swap" && "bg-red-500 ring-2 ring-red-400/70",
+                      "transition-[height,background-color,box-shadow] duration-150",
+                      state === "unsorted" && "bg-viz-idle",
+                      state === "sorted" && "bg-viz-sorted",
+                      state === "cursor" && "bg-viz-current",
+                      state === "compare" && "bg-viz-compare",
+                      state === "swap" && "bg-viz-swap",
 
                       // range visuals (independent of state)
                       isInRange && "opacity-95",
-                      isRangeEdge &&
-                        "ring-1 ring-slate-500/40 dark:ring-slate-300/20",
+                      isRangeEdge && "ring-2 ring-border-strong",
                     )}
                     style={{ height: `${h}%` }}
                     title={`${v}`}
