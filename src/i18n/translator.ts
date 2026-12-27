@@ -1,8 +1,7 @@
 import { interpolate } from "./format";
 
-export type MessageTree = {
-  [key: string]: MessageTree | string | string[] | boolean;
-};
+type MessageNode = string | number | boolean | MessageNode[] | MessageTree;
+export type MessageTree = { [key: string]: MessageNode };
 
 export type MessageValues = Record<string, string | number>;
 
